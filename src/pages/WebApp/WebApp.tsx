@@ -10,6 +10,7 @@ import {
   DateAndProvider,
   PreviousNoteSectionView,
   PreviousNoteSummary,
+  previousNoteTimeSpan,
   type PreviousNoteSection,
 } from '../../components/RTNItems/PreviousNote';
 import { samplePreviousNote } from '../../components/RTNItems/samplePreviousNote';
@@ -128,9 +129,12 @@ const VisitNote = ({
   loading = false,
   filled = false,
   showCurrent = 0,
+  encounterDate = formatRTNDate(new Date()),
   emptyPrevious = { title: 'No Previous Notes', body: 'This patient is new to the practice, so there’s no prior history.' },
 }: {
   sections: PreviousNoteSection[];
+  /** The current visit's date (as in the header), for how long ago the previous note was */
+  encounterDate?: string;
   /** Previous Note tab when there are no sections: title and line, shown like Chart Prep's empty state */
   emptyPrevious?: { title: string; body: string };
   onActivity?: () => void;
@@ -269,7 +273,8 @@ const VisitNote = ({
               device="web"
               date={samplePreviousNote.date}
               visitType={samplePreviousNote.visitType}
-              timeSpan={samplePreviousNote.timeSpan}
+              // Counted from the previous visit to this one (or to today, when this visit is today)
+              timeSpan={previousNoteTimeSpan(new Date(samplePreviousNote.date), new Date(encounterDate))}
               provider={samplePreviousNote.provider}
             />
             <CheckCounter device="web" count={added.length} onClick={() => setPreviousOpen(true)} />
@@ -461,6 +466,8 @@ export const WebApp = ({ defaultCollapsed = false, defaultSelectedId = '6', visi
   // Macros, Diagnoses and Orders, which then get 1 or 2 items each. Only then does the Web Note Bottom Bar slide up
   // with Generate Note; it slides away while recording again. Kept per visit.
   const visitId = newNote?.id ?? appointment.id;
+  // The visit date per appointment, once changed in the header
+  const [encounterDates, setEncounterDates] = useState<Record<string, string>>({});
   // Prototype: Anna Johnson has no previous note
   const noPreviousNote = !newNote && appointment.name === NO_PREVIOUS_NOTE_PATIENT;
   const micSettings = useMicSettings();
@@ -634,7 +641,8 @@ export const WebApp = ({ defaultCollapsed = false, defaultSelectedId = '6', visi
             <RTNHeader
               key={appointment.id}
               labels={[appointment.visitType ?? 'Visit', 'Room 12']}
-              date={visitDate}
+              date={encounterDates[appointment.id] ?? visitDate}
+              onDateChange={(d) => setEncounterDates((m) => ({ ...m, [appointment.id]: d }))}
               time={appointment.time}
               patient={toPatient(appointment)}
               recordLocked={!!doneAt[appointment.id]}
@@ -658,6 +666,7 @@ export const WebApp = ({ defaultCollapsed = false, defaultSelectedId = '6', visi
                 key={`${visitId}-${noteResets[visitId] ?? 0}`}
                 sections={newNote || noPreviousNote ? [] : sections}
                 emptyPrevious={noPreviousNote ? NO_PREVIOUS_NOTE : undefined}
+                encounterDate={newNote ? formatRTNDate(newNote.created) : encounterDates[appointment.id] ?? visitDate}
                 onActivity={newNote ? () => start(newNote.id) : undefined}
                 loading={processing.includes(visitId)}
                 filled={processed.includes(visitId)}

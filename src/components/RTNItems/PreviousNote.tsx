@@ -79,6 +79,37 @@ export interface DateAndProviderProps {
   provider?: string;
 }
 
+const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+
+/**
+ * How long before the current visit the previous one was. Under 30 days in days ("12 days"), under a year in months
+ * ("2 months", "11 months"), then in years and months ("1 year", "1 year and 2 months").
+ */
+export const timeBetween = (from: Date, to: Date) => {
+  const a = startOfDay(from);
+  const b = startOfDay(to);
+  const days = Math.round((b.getTime() - a.getTime()) / 86_400_000);
+  if (days < 30) return plural(Math.max(days, 0), 'day');
+  // Whole calendar months (one less when the day of the month isn't reached yet)
+  let months = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
+  if (b.getDate() < a.getDate()) months -= 1;
+  months = Math.max(months, 1);
+  if (days < 365) return plural(Math.min(months, 11), 'month');
+  const years = Math.max(Math.floor(months / 12), 1);
+  const rest = months - years * 12;
+  return rest > 0 ? `${plural(years, 'year')} and ${plural(rest, 'month')}` : plural(years, 'year');
+};
+
+/**
+ * The line under the previous note's date: "… ago" when the current visit is today, otherwise
+ * "… prior to the following appointment" (counted up to that visit's date).
+ */
+export const previousNoteTimeSpan = (previousDate: Date, visitDate: Date, today: Date = new Date()) => {
+  const span = timeBetween(previousDate, visitDate);
+  return startOfDay(visitDate).getTime() === startOfDay(today).getTime() ? `${span} ago` : `${span} prior to the following appointment`;
+};
+
 /** Date and Provider (Previous Note), 815:8237. */
 export const DateAndProvider = ({ device = 'web', date, visitType, timeSpan, provider }: DateAndProviderProps) => (
   <div className={cx('is-pn-date', `is-pn-date--${device}`)}>

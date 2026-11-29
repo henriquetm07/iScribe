@@ -124,6 +124,8 @@ export {
   type AddFromPreviousButtonProps,
   type CheckCounterProps,
   type DateAndProviderProps,
+  timeBetween,
+  previousNoteTimeSpan,
 } from './components/RTNItems/PreviousNote';
 export { PopupMessage, popupMessageDefaults, type PopupMessageProps, type PopupMessageDevice, type PopupMessageStyle } from './components/PopupMessage/PopupMessage';
 export { Toast, toastLayouts, toastDefaults, type ToastProps, type ToastDevice, type ToastLayout, type ToastTone } from './components/Toast/Toast';
