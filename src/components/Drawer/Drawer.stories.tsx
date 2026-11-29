@@ -118,7 +118,7 @@ const meta = {
   onClose={() => setOpen(false)}
   icon="${a.icon ?? 'macros'}"
   title="${a.title ?? PREVIOUS_NOTE_TITLE}"
-  description="${a.description || PREVIOUS_NOTE_DESCRIPTION}"
+  description=${a.description ? `"${a.description}"` : `{pulled ? \`You have pulled forward \${pulled} section\${pulled === 1 ? '' : 's'} into your current note\` : "${PREVIOUS_NOTE_DESCRIPTION}"}`}
   count={added.length}
   search={false}
   filter={false}

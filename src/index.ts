@@ -59,7 +59,7 @@ export { Dropdown, DropdownField, type DropdownProps, type DropdownFieldProps, t
 export { DrawerHeader, DrawerHeaderTitle, type DrawerHeaderProps, type DrawerHeaderTitleProps, type DrawerDevice } from './components/Drawer/DrawerHeader';
 export { Drawer, DRAWER_MS, type DrawerProps } from './components/Drawer/Drawer';
 export { DrawerList, DrawerListTitle, DrawerMacroListItem, DrawerDiagnosesListItem, DrawerChecklistItem, DrawerNoResults, type DrawerMacroListItemProps, type DrawerDiagnosesListItemProps, type DrawerChecklistItemProps, type DrawerItemMotion } from './components/Drawer/DrawerList';
-export { PreviousNoteDrawerSample, samplePreviousNoteSections, PREVIOUS_NOTE_TITLE, PREVIOUS_NOTE_DESCRIPTION, type PreviousNoteDrawerSampleProps, type PreviousNoteSection } from './components/Drawer/PreviousNoteDrawerSample';
+export { PreviousNoteDrawerSample, samplePreviousNoteSections, PREVIOUS_NOTE_TITLE, PREVIOUS_NOTE_DESCRIPTION, previousNotePulledDescription, type PreviousNoteDrawerSampleProps, type PreviousNoteSection } from './components/Drawer/PreviousNoteDrawerSample';
 export { DrawerSample, drawerSampleKinds, drawerSampleOptions, sampleDiagnoses, sampleOrders, type DrawerSampleProps, type DrawerSampleKind, type SampleDrawerItem } from './components/Drawer/DrawerSample';
 export { MacroDrawerSample, sampleMacros, type MacroDrawerSampleProps, type SampleMacro } from './components/Drawer/MacroDrawerSample';
 export { Tabs, TabItem, tabsGlassDefaults, type TabsProps, type TabItemProps, type TabsOption, type TabsDevice } from './components/Tabs/Tabs';

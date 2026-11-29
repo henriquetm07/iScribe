@@ -6,7 +6,8 @@ import { DrawerChecklistItem, DrawerList } from './DrawerList';
 /*
  * Working sample of Figma "Drawer - Add from Previous Note (Checklist)" (915:12884): the sections of the previous
  * note, each with a + to pull it forward into the current note. Added rows turn green with a check, and the
- * header's green badge counts them. No search or filter.
+ * header's green badge counts them. No search or filter. The line under the title says how many sections are pulled
+ * forward ("You haven’t pulled forward any sections…" while there are none).
  * A section with entries under it (Diagnoses, Orders, Billing Services) works as "all of them": adding it adds every
  * entry, removing it removes them; once every entry is added the section is too, and removing one entry un-adds it.
  */
@@ -42,6 +43,9 @@ export const samplePreviousNoteSections: PreviousNoteSection[] = [
 
 export const PREVIOUS_NOTE_TITLE = 'Add from Previous Note';
 export const PREVIOUS_NOTE_DESCRIPTION = 'You haven’t pulled forward any sections into your current note';
+/** The line under the title once sections are pulled forward */
+export const previousNotePulledDescription = (count: number) =>
+  `You have pulled forward ${count} section${count === 1 ? '' : 's'} into your current note`;
 
 export interface PreviousNoteDrawerSampleProps
   extends Omit<DrawerProps, 'children' | 'search' | 'searchValue' | 'onSearchChange' | 'filter' | 'filterCount' | 'onFilter' | 'count'> {
@@ -76,7 +80,7 @@ export const PreviousNoteDrawerSample = ({
   device = 'iphone',
   title = PREVIOUS_NOTE_TITLE,
   icon = 'macros',
-  description = PREVIOUS_NOTE_DESCRIPTION,
+  description,
   ...props
 }: PreviousNoteDrawerSampleProps) => {
   const [own, setOwn] = useState(defaultAdded);
@@ -97,12 +101,14 @@ export const PreviousNoteDrawerSample = ({
     if (addedProp === undefined) setOwn(next);
     onAddedChange?.(next);
   };
+  // Sections with anything pulled forward (the section itself or one of its entries), as in the Previous Note Summary
+  const pulledSections = sections.filter((s) => s.icon && (added.includes(s.id) || (entries.get(s.id) ?? []).some((x) => added.includes(x)))).length;
   return (
     <Drawer
       device={device}
       title={title}
       icon={icon}
-      description={description}
+      description={description ?? (pulledSections > 0 ? previousNotePulledDescription(pulledSections) : PREVIOUS_NOTE_DESCRIPTION)}
       // The badge counts what is pulled forward: a section with entries is counted through its entries
       count={added.filter((id) => !entries.get(id)?.length).length}
       search={false}
