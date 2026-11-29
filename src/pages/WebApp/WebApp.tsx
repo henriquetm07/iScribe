@@ -118,14 +118,21 @@ const randomPicks = (kind: DrawerSampleKind, have: string[]) => {
   return [...free].sort(() => Math.random() - 0.5).slice(0, n);
 };
 
+/** Prototype: the patient with no previous note, and what the Previous Note tab shows for them */
+const NO_PREVIOUS_NOTE_PATIENT = 'Anna Johnson';
+const NO_PREVIOUS_NOTE = { title: 'No Previous Note', body: 'No previous note to display for this visit.' };
+
 const VisitNote = ({
   sections,
   onActivity,
   loading = false,
   filled = false,
   showCurrent = 0,
+  emptyPrevious = { title: 'No Previous Notes', body: 'This patient is new to the practice, so there’s no prior history.' },
 }: {
   sections: PreviousNoteSection[];
+  /** Previous Note tab when there are no sections: title and line, shown like Chart Prep's empty state */
+  emptyPrevious?: { title: string; body: string };
   onActivity?: () => void;
   /** The recording is being processed: spinners instead of the + on Macros, Diagnoses and Orders */
   loading?: boolean;
@@ -248,12 +255,13 @@ const VisitNote = ({
   return (
     <div
       className={
-        previous
-          ? `is-pn-frame is-pn-frame--web is-pn-frame--${noPrevious ? 'empty' : 'default'} is-webapp__frame`
+        // No previous note: the plain note frame, with the empty state as on Chart Prep
+        previous && !noPrevious
+          ? 'is-pn-frame is-pn-frame--web is-pn-frame--default is-webapp__frame'
           : 'is-rtn-frame is-rtn-frame--web is-webapp__frame'
       }
     >
-      <div className={previous ? 'is-pn-frame__top' : 'is-rtn-frame__tabs'}>
+      <div className={previous && !noPrevious ? 'is-pn-frame__top' : 'is-rtn-frame__tabs'}>
         <Tabs device="web" options={rtnTabs} value={tab} onChange={setTab} aria-label="Note" />
         {previous && !noPrevious && (
           <div className="is-pn-frame__header">
@@ -268,17 +276,15 @@ const VisitNote = ({
           </div>
         )}
       </div>
-      {previous && <hr className="is-pn-separator" />}
-      {previous ? (
+      {previous && !noPrevious && <hr className="is-pn-separator" />}
+      {previous && noPrevious ? (
+        <div className="is-rtn-frame__note is-webapp__chart-prep">
+          <p className="is-pn-empty__title">{emptyPrevious.title}</p>
+          <p className="is-pn-empty__body">{emptyPrevious.body}</p>
+        </div>
+      ) : previous ? (
         <div className="is-pn-frame__body">
-          {noPrevious ? (
-            <div className="is-pn-empty">
-              <p className="is-pn-empty__title">No Previous Notes</p>
-              <p className="is-pn-empty__body">This patient is new to the practice, so there’s no prior history.</p>
-            </div>
-          ) : (
-            sections.map((s) => <PreviousNoteSectionView key={s.id} device="web" section={s} added={added} onAdd={toggle} />)
-          )}
+          {sections.map((s) => <PreviousNoteSectionView key={s.id} device="web" section={s} added={added} onAdd={toggle} />)}
         </div>
       ) : tab === 'current-note' ? (
         <div className="is-rtn-frame__note">
@@ -455,6 +461,8 @@ export const WebApp = ({ defaultCollapsed = false, defaultSelectedId = '6', visi
   // Macros, Diagnoses and Orders, which then get 1 or 2 items each. Only then does the Web Note Bottom Bar slide up
   // with Generate Note; it slides away while recording again. Kept per visit.
   const visitId = newNote?.id ?? appointment.id;
+  // Prototype: Anna Johnson has no previous note
+  const noPreviousNote = !newNote && appointment.name === NO_PREVIOUS_NOTE_PATIENT;
   const micSettings = useMicSettings();
   const [stoppedVisit, setStoppedVisit] = useState<string | null>(null);
   const [processing, setProcessing] = useState<string[]>([]);
@@ -648,7 +656,8 @@ export const WebApp = ({ defaultCollapsed = false, defaultSelectedId = '6', visi
             <div className="is-webapp__visit-note" hidden={isGenerating || isGenerated}>
               <VisitNote
                 key={`${visitId}-${noteResets[visitId] ?? 0}`}
-                sections={newNote ? [] : sections}
+                sections={newNote || noPreviousNote ? [] : sections}
+                emptyPrevious={noPreviousNote ? NO_PREVIOUS_NOTE : undefined}
                 onActivity={newNote ? () => start(newNote.id) : undefined}
                 loading={processing.includes(visitId)}
                 filled={processed.includes(visitId)}
