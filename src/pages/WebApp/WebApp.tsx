@@ -129,12 +129,9 @@ const VisitNote = ({
   loading = false,
   filled = false,
   showCurrent = 0,
-  encounterDate = formatRTNDate(new Date()),
   emptyPrevious = { title: 'No Previous Notes', body: 'This patient is new to the practice, so there’s no prior history.' },
 }: {
   sections: PreviousNoteSection[];
-  /** The current visit's date (as in the header), for how long ago the previous note was */
-  encounterDate?: string;
   /** Previous Note tab when there are no sections: title and line, shown like Chart Prep's empty state */
   emptyPrevious?: { title: string; body: string };
   onActivity?: () => void;
@@ -273,8 +270,8 @@ const VisitNote = ({
               device="web"
               date={samplePreviousNote.date}
               visitType={samplePreviousNote.visitType}
-              // Counted from the previous visit to this one (or to today, when this visit is today)
-              timeSpan={previousNoteTimeSpan(new Date(samplePreviousNote.date), new Date(encounterDate))}
+              // Counted from the previous visit to today
+              timeSpan={previousNoteTimeSpan(new Date(samplePreviousNote.date))}
               provider={samplePreviousNote.provider}
             />
             <CheckCounter device="web" count={added.length} onClick={() => setPreviousOpen(true)} />
@@ -674,7 +671,6 @@ export const WebApp = ({ defaultCollapsed = false, defaultSelectedId = '6', visi
                 key={`${visitId}-${noteResets[visitId] ?? 0}`}
                 sections={newNote || noPreviousNote ? [] : sections}
                 emptyPrevious={noPreviousNote ? NO_PREVIOUS_NOTE : undefined}
-                encounterDate={newNote ? formatRTNDate(newNote.created) : encounterDates[appointment.id] ?? visitDate}
                 onActivity={newNote ? () => start(newNote.id) : undefined}
                 loading={processing.includes(visitId)}
                 filled={processed.includes(visitId)}

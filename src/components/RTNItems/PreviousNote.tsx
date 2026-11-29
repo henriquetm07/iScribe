@@ -101,14 +101,8 @@ export const timeBetween = (from: Date, to: Date) => {
   return rest > 0 ? `${plural(years, 'year')} and ${plural(rest, 'month')}` : plural(years, 'year');
 };
 
-/**
- * The line under the previous note's date: "… ago" when the current visit is today, otherwise
- * "… prior to the following appointment" (counted up to that visit's date).
- */
-export const previousNoteTimeSpan = (previousDate: Date, visitDate: Date, today: Date = new Date()) => {
-  const span = timeBetween(previousDate, visitDate);
-  return startOfDay(visitDate).getTime() === startOfDay(today).getTime() ? `${span} ago` : `${span} prior to the following appointment`;
-};
+/** The line under the previous note's date: how long ago it was, counted to today ("2 months ago") */
+export const previousNoteTimeSpan = (previousDate: Date, today: Date = new Date()) => `${timeBetween(previousDate, today)} ago`;
 
 /** Date and Provider (Previous Note), 815:8237. */
 export const DateAndProvider = ({ device = 'web', date, visitType, timeSpan, provider }: DateAndProviderProps) => (
