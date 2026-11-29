@@ -121,7 +121,7 @@ const randomPicks = (kind: DrawerSampleKind, have: string[]) => {
 
 /** Prototype: the patient with no previous note, and what the Previous Note tab shows for them */
 const NO_PREVIOUS_NOTE_PATIENT = 'Anna Johnson';
-const NO_PREVIOUS_NOTE = { title: 'No Previous Note', body: 'No previous note to display for this visit.' };
+const NO_PREVIOUS_NOTE = { title: 'No Previous Note', body: 'We didn’t find an earlier note for this patient with you at this clinic.' };
 
 const VisitNote = ({
   sections,
@@ -129,7 +129,7 @@ const VisitNote = ({
   loading = false,
   filled = false,
   showCurrent = 0,
-  emptyPrevious = { title: 'No Previous Notes', body: 'This patient is new to the practice, so there’s no prior history.' },
+  emptyPrevious = NO_PREVIOUS_NOTE,
 }: {
   sections: PreviousNoteSection[];
   /** Previous Note tab when there are no sections: title and line, shown like Chart Prep's empty state */
@@ -670,7 +670,6 @@ export const WebApp = ({ defaultCollapsed = false, defaultSelectedId = '6', visi
               <VisitNote
                 key={`${visitId}-${noteResets[visitId] ?? 0}`}
                 sections={newNote || noPreviousNote ? [] : sections}
-                emptyPrevious={noPreviousNote ? NO_PREVIOUS_NOTE : undefined}
                 onActivity={newNote ? () => start(newNote.id) : undefined}
                 loading={processing.includes(visitId)}
                 filled={processed.includes(visitId)}
