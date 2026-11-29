@@ -415,12 +415,15 @@ export interface WebAppProps {
   defaultCollapsed?: boolean;
   /** The appointment open on the right */
   defaultSelectedId?: string;
-  /** Visit date shown in the RTN Header */
+  /** The day the schedule opens on (default today); the RTN Header shows the schedule's day */
   visitDate?: string;
 }
 
 /** Pages / Web App: the iScribe web app with a visit open (Figma "Web App V2" › Note Section). */
-export const WebApp = ({ defaultCollapsed = false, defaultSelectedId = '6', visitDate = 'Oct 23, 2026' }: WebAppProps) => {
+export const WebApp = ({ defaultCollapsed = false, defaultSelectedId = '6', visitDate: startDay }: WebAppProps) => {
+  // The day shown in the schedule on the left; the open visit is on that day, so the header shows it too
+  const [scheduleDay, setScheduleDay] = useState(() => (startDay ? new Date(startDay) : new Date()));
+  const visitDate = formatRTNDate(scheduleDay);
   const [selectedId, setSelectedId] = useState(defaultSelectedId);
   const [newNotes, setNewNotes] = useState<NewNote[]>([]);
   // Send to EHR / Mark as Complete: when each visit's note went out, and the status its appointment pill shows then
@@ -431,7 +434,8 @@ export const WebApp = ({ defaultCollapsed = false, defaultSelectedId = '6', visi
       Object.fromEntries(
         [...startAppointments, ...startPending].filter((a) => isDone(a.status)).map((a) => [a.id, pastNote(a, visitDate)]),
       ),
-    [visitDate],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fixed from the day the page opens on
+    [],
   );
   const [doneAt, setDoneAt] = useState<Record<string, Date>>(() => Object.fromEntries(Object.entries(past).map(([id, p]) => [id, p.doneAt])));
   const [doneStatus, setDoneStatus] = useState<Record<string, AppointmentStatusValue>>({});
@@ -577,7 +581,10 @@ export const WebApp = ({ defaultCollapsed = false, defaultSelectedId = '6', visi
   // Changing the day loads the schedule: skeleton items for 2s
   const [scheduleLoading, setScheduleLoading] = useState(false);
   const scheduleTimer = useRef<number | undefined>(undefined);
-  const changeDay = () => {
+  const changeDay = (day: Date) => {
+    setScheduleDay(day);
+    // A date changed in the header belongs to the day it was changed on
+    setEncounterDates({});
     window.clearTimeout(scheduleTimer.current);
     setScheduleLoading(true);
     scheduleTimer.current = window.setTimeout(() => setScheduleLoading(false), 2000);
@@ -611,6 +618,7 @@ export const WebApp = ({ defaultCollapsed = false, defaultSelectedId = '6', visi
           providers={sampleProviders}
           departments={sampleDepartments}
           loading={scheduleLoading}
+          date={scheduleDay}
           onDateChange={changeDay}
         />
         <section className="is-webapp__note" aria-label="Visit note">
