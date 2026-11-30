@@ -1,4 +1,4 @@
-import { Controls, Description, Primary, Stories, Subtitle, Title, useOf } from '@storybook/addon-docs/blocks';
+import { Controls, Description, Markdown, Primary, Stories, Subtitle, Title, useOf } from '@storybook/addon-docs/blocks';
 import '../src/components/Button/Button.css';
 
 /*
@@ -8,6 +8,55 @@ import '../src/components/Button/Button.css';
  */
 
 const FIGMA_FILE = 'https://www.figma.com/design/tdZfpEpkPrEt8Eakka9Lzt/Design-System--SuperConscious-';
+
+/** The short text under each page's title, by its title in the sidebar (pages not listed use their own) */
+const DESCRIPTIONS: Record<string, string> = {
+  'Components/Appointment Status': 'Patient and note statuses.',
+  'Components/Bottom Tab/Bottom Tab': 'The bar at the bottom of the screen in the iOS app.',
+  'Components/Bottom Tab/Alert': 'A short alert with an icon, shown in the Bottom Tab.',
+  'Components/Bottom Tab/Send Slider': 'Slide to send the note to the EHR.',
+  'Components/Button': 'Buttons for actions, in several styles and sizes.',
+  'Components/Connectivity Dialog': 'Checks whether iScribe can reach every service it needs.',
+  'Components/Drawer/Drawer': 'A panel over the page for adding items to the note.',
+  'Components/Drawer/Drawer Header': 'The top of a drawer: title, close, search and filter.',
+  'Components/Dropdown': 'A field that opens a list of options to pick from.',
+  'Components/EHR Icon': 'Shows whether an appointment is linked to an EHR.',
+  'Components/Icon Button': 'A button with only an icon.',
+  'Components/Mic Settings': 'The mic button, which opens the microphone settings.',
+  'Components/Popup Message': 'A small dialog that asks to confirm an action or shares a message.',
+  'Components/Record/Record Widget': 'Records the visit, then plays it back.',
+  'Components/Record/Mini Record Widget iPhone': 'A compact recorder: the time and one button.',
+  'Components/Record/Mini Record Widget Web': 'The compact recorder for the web.',
+  'Components/Record/Focus Mode': 'A full-screen recorder with a large clock.',
+  'Components/Record/Parts': 'The pieces the recorders are built from.',
+  'Components/RTN Header (Web)': 'The top of a visit: appointment details, the patient and the recording controls.',
+  'Components/RTN Notes/RTN Item (Today)': 'One section of the current note.',
+  'Components/RTN Notes/RTN Item (Generated Note)': 'One section of the generated note, with a Copy button.',
+  'Components/RTN Notes/RTN Main Frame (Today)': 'The current note and its sections.',
+  'Components/RTN Notes/RTN Main Frame (Previous Note)': 'The patient’s previous note, with sections to pull forward into the current note.',
+  'Components/RTN Notes/RTN Main Frame (Generated Note)': 'The generated note and the visit transcript.',
+  'Components/Schedule List/Schedule List': 'The day’s appointments.',
+  'Components/Schedule List/Schedule List Item': 'One appointment in the schedule.',
+  'Components/Schedule Side Bar/Schedule Side Bar': 'The provider’s agenda for any day, with filters and pending notes.',
+  'Components/Schedule Side Bar/Panels': 'The filter and sort panels of the Schedule Side Bar.',
+  'Components/Selection List/Selection List': 'A list of options with one selected.',
+  'Components/Selection List/Selection List Item': 'One option in a Selection List.',
+  'Components/Tabs/Tabs': 'Tabs allow users to alternate between different sections.',
+  'Components/Tabs/Tab Item': 'One tab, with an optional count.',
+  'Components/Toast': 'A short confirmation after an action, with an optional Undo.',
+  'Components/Toggle': 'An on / off switch.',
+  'Components/Tooltip - Web': 'A small label that explains an element.',
+  'Components/Web Nav Bar': 'The top navigation bar, for moving between pages.',
+  'Components/Web Note Bottom Bar': 'The bar under the note, with the next step: Generate Note, Mark as Complete or Send to EHR.',
+  'Pages/Web App': 'The iScribe web app, with a visit open.',
+};
+
+/** The page's short text: from DESCRIPTIONS, or the component's own */
+const PageDescription = () => {
+  const meta = useOf('meta');
+  const text = DESCRIPTIONS[meta.preparedMeta.title];
+  return text ? <Markdown>{text}</Markdown> : <Description />;
+};
 
 /** The Figma page of each component, by its title in the sidebar (the longest match wins, so a sub-component can have its own) */
 const FIGMA_PAGES: Record<string, string> = {
@@ -88,7 +137,7 @@ export const DocsPage = () => (
   <>
     <Title />
     <Subtitle />
-    <Description />
+    <PageDescription />
     <FigmaLink />
     <Primary />
     <MainControls />
