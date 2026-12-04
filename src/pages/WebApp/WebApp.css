@@ -177,31 +177,16 @@
 
 /* ---- Sticky tabs (second version) ----
    Once Chart Prep · Previous Note · Current Note scroll up to the header, a copy of them is pinned under the header
-   (WebApp's PinnedTabs): it starts as wide as the note and opens out to the whole note area. */
+   (WebApp's PinnedTabs): a bar across the note area, with the tabs the same size and in the same place as on the note. */
 .is-webapp__pinned-tabs {
   position: absolute;
   z-index: 6;
   box-sizing: border-box;
-  /* Starts over the note (its width and the tabs' 20px inset), then opens out */
+  /* The tabs keep their place: the space beside the note plus the note's 20px inset */
   padding: 12px calc(var(--from-right, 0px) + 20px) 12px calc(var(--from-left, 0px) + 20px);
-  clip-path: inset(0 var(--from-right, 0px) 0 var(--from-left, 0px));
   background: var(--is-background-elevated-background);
   border-bottom: 1px solid var(--is-surface-soft-contrast-background);
-  transition:
-    padding 0.3s cubic-bezier(0.2, 0, 0, 1),
-    clip-path 0.3s cubic-bezier(0.2, 0, 0, 1);
 }
-.is-webapp__pinned-tabs--open {
-  padding: 12px 40px;
-  clip-path: inset(0);
-}
-/* Full width: the tabs stretch across the bar */
 .is-webapp__pinned-tabs > .is-tabs {
-  max-width: none;
-  width: 100%;
-}
-@media (prefers-reduced-motion: reduce) {
-  .is-webapp__pinned-tabs {
-    transition: none;
-  }
+  max-width: 440px;
 }

@@ -104,7 +104,7 @@ export const Expanded: Story = {};
 
 /**
  * A second version of Expanded: when Chart Prep · Previous Note · Current Note scroll up to the header, they stick
- * under it and open out to the full width of the note area. Scroll back up and they return to the note.
+ * under it, in a bar across the note area (same size and place as on the note). Scroll back up and they return to the note.
  */
 export const StickyTabs: Story = { name: 'Expanded (Sticky Tabs)', args: { stickyTabs: true } };
 

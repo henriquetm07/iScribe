@@ -121,18 +121,13 @@ const randomPicks = (kind: DrawerSampleKind, have: string[]) => {
 };
 
 /**
- * Sticky tabs: the tabs pinned under the header, across the whole note area. They open out from the note's width
- * (from: the space left and right of the note) to the full width.
+ * Sticky tabs: the tabs pinned under the header, in a bar across the whole note area. The tabs keep their size and
+ * place (from: the space left and right of the note).
  */
 const PinnedTabs = ({ top, left, width, from, children }: { top: number; left: number; width: number; from: [number, number]; children: ReactNode }) => {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setOpen(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
   return (
     <div
-      className={`is-webapp__pinned-tabs${open ? ' is-webapp__pinned-tabs--open' : ''}`}
+      className="is-webapp__pinned-tabs"
       style={{ top, left, width, ['--from-left' as string]: `${from[0]}px`, ['--from-right' as string]: `${from[1]}px` }}
     >
       {children}
@@ -170,8 +165,8 @@ const VisitNote = ({
   useEffect(() => {
     if (showCurrent) setTab('current-note');
   }, [showCurrent]);
-  // Sticky tabs: once the tabs scroll up to the header, a full-width copy of them stays pinned under the header
-  // (it opens out from the note's width to the whole note area)
+  // Sticky tabs: once the tabs scroll up to the header, a copy of them stays pinned under the header, in a bar
+  // across the note area (the tabs keep their size and place)
   const tabsRef = useRef<HTMLDivElement>(null);
   const [pinned, setPinned] = useState<null | { host: HTMLElement; top: number; left: number; width: number; from: [number, number] }>(null);
   useEffect(() => {
@@ -183,7 +178,7 @@ const VisitNote = ({
       const tabs = el.querySelector('.is-tabs') ?? el;
       const b = board.getBoundingClientRect();
       if (tabs.getBoundingClientRect().top > b.top) return setPinned(null);
-      // Where the note sits in the note area: the pinned bar starts that wide and opens out to the full width
+      // Where the note sits in the note area, so the pinned tabs line up with it
       const frame = el.closest('.is-webapp__frame')?.getBoundingClientRect() ?? b;
       setPinned((p) =>
         p ?? {
