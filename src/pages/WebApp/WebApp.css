@@ -182,7 +182,8 @@
 }
 .is-webapp__sticky-tabs {
   position: sticky;
-  top: 0;
+  /* Up against the very top of the note area: the note area's 30px top padding would otherwise leave a gap above */
+  top: -30px;
   z-index: 5;
   padding: 20px;
   background: var(--is-background-elevated-background);
