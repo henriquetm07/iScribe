@@ -120,20 +120,12 @@ const randomPicks = (kind: DrawerSampleKind, have: string[]) => {
   return [...free].sort(() => Math.random() - 0.5).slice(0, n);
 };
 
-/**
- * Sticky tabs: the tabs pinned under the header, in a bar across the whole note area. The tabs keep their size and
- * place (from: the space left and right of the note).
- */
-const PinnedTabs = ({ top, left, width, from, children }: { top: number; left: number; width: number; from: [number, number]; children: ReactNode }) => {
-  return (
-    <div
-      className="is-webapp__pinned-tabs"
-      style={{ top, left, width, ['--from-left' as string]: `${from[0]}px`, ['--from-right' as string]: `${from[1]}px` }}
-    >
-      {children}
-    </div>
-  );
-};
+/** Sticky tabs: the tabs alone, pinned under the header, the same size and in the same place as on the note */
+const PinnedTabs = ({ top, left, width, children }: { top: number; left: number; width: number; children: ReactNode }) => (
+  <div className="is-webapp__pinned-tabs" style={{ top, left, width }}>
+    {children}
+  </div>
+);
 
 /** Prototype: the patient with no previous note, and what the Previous Note tab shows for them */
 const NO_PREVIOUS_NOTE_PATIENT = 'Anna Johnson';
@@ -165,10 +157,10 @@ const VisitNote = ({
   useEffect(() => {
     if (showCurrent) setTab('current-note');
   }, [showCurrent]);
-  // Sticky tabs: once the tabs scroll up to the header, a copy of them stays pinned under the header, in a bar
-  // across the note area (the tabs keep their size and place)
+  // Sticky tabs: once the tabs scroll up to the header, a copy of them stays pinned under the header (same size and
+  // place, no bar behind them)
   const tabsRef = useRef<HTMLDivElement>(null);
-  const [pinned, setPinned] = useState<null | { host: HTMLElement; top: number; left: number; width: number; from: [number, number] }>(null);
+  const [pinned, setPinned] = useState<null | { host: HTMLElement; top: number; left: number; width: number }>(null);
   useEffect(() => {
     const el = tabsRef.current;
     const board = el?.closest<HTMLElement>('.is-webapp__board');
@@ -178,17 +170,9 @@ const VisitNote = ({
       const tabs = el.querySelector('.is-tabs') ?? el;
       const b = board.getBoundingClientRect();
       if (tabs.getBoundingClientRect().top > b.top) return setPinned(null);
-      // Where the note sits in the note area, so the pinned tabs line up with it
-      const frame = el.closest('.is-webapp__frame')?.getBoundingClientRect() ?? b;
-      setPinned((p) =>
-        p ?? {
-          host,
-          top: board.offsetTop,
-          left: board.offsetLeft,
-          width: board.clientWidth,
-          from: [Math.max(frame.left - b.left, 0), Math.max(b.left + board.clientWidth - frame.right, 0)],
-        },
-      );
+      // Same size and place as the tabs on the note
+      const t = tabs.getBoundingClientRect();
+      setPinned((p) => p ?? { host, top: board.offsetTop, left: board.offsetLeft + (t.left - b.left), width: t.width });
     };
     check();
     board.addEventListener('scroll', check, { passive: true });
@@ -314,7 +298,7 @@ const VisitNote = ({
     >
       {pinned &&
         createPortal(
-          <PinnedTabs top={pinned.top} left={pinned.left} width={pinned.width} from={pinned.from}>
+          <PinnedTabs top={pinned.top} left={pinned.left} width={pinned.width}>
             {tabsBar}
           </PinnedTabs>,
           pinned.host,

@@ -176,17 +176,16 @@
 }
 
 /* ---- Sticky tabs (second version) ----
-   Once Chart Prep · Previous Note · Current Note scroll up to the header, a copy of them is pinned under the header
-   (WebApp's PinnedTabs): a bar across the note area, with the tabs the same size and in the same place as on the note. */
+   Once Chart Prep · Previous Note · Current Note scroll up to the header, a copy of them stays pinned under the header
+   (WebApp's PinnedTabs): the tabs alone, the same size and in the same place as on the note, no bar behind them. */
 .is-webapp__pinned-tabs {
   position: absolute;
   z-index: 6;
-  box-sizing: border-box;
-  /* The tabs keep their place: the space beside the note plus the note's 20px inset */
-  padding: 12px calc(var(--from-right, 0px) + 20px) 12px calc(var(--from-left, 0px) + 20px);
+  /* Solid behind the tabs' own (see-through) fill, so the note doesn't show through as it scrolls under them */
   background: var(--is-background-elevated-background);
-  border-bottom: 1px solid var(--is-surface-soft-contrast-background);
+  border-radius: 1000px;
+  box-shadow: 0 4px 12px var(--is-shadow-basic-shadow);
 }
 .is-webapp__pinned-tabs > .is-tabs {
-  max-width: 440px;
+  max-width: none;
 }
