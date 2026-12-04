@@ -174,3 +174,34 @@
     animation: none;
   }
 }
+
+/* ---- Sticky tabs (second version): Chart Prep · Previous Note · Current Note stay at the top of the note area ---- */
+/* clip (not hidden) still rounds the frame's corners but lets the tabs stick to the scrolling note area */
+.is-webapp--sticky-tabs .is-webapp__frame {
+  overflow: clip;
+}
+.is-webapp__sticky-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 20px;
+  background: var(--is-background-elevated-background);
+  /* The line shows only once the note scrolls under the tabs */
+  box-shadow: 0 1px 0 transparent;
+  transition: box-shadow 0.2s ease;
+}
+.is-webapp__sticky-tabs > .is-tabs {
+  max-width: 440px;
+}
+.is-webapp__sticky-tabs--stuck {
+  box-shadow: 0 1px 0 var(--is-surface-soft-contrast-background);
+}
+/* Previous Note: the date row keeps its place under the tabs (the 10px gap the tabs had above it) */
+.is-webapp__pn-top {
+  margin-top: -10px;
+  padding-top: 0;
+}
+/* Chart Prep / Current Note: nothing left in the tabs row once the tabs are on their own */
+.is-webapp__no-tabs {
+  display: none;
+}

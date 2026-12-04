@@ -130,8 +130,11 @@ const VisitNote = ({
   filled = false,
   showCurrent = 0,
   emptyPrevious = NO_PREVIOUS_NOTE,
+  stickyTabs = false,
 }: {
   sections: PreviousNoteSection[];
+  /** The tabs stay at the top of the note area once it's scrolled past them */
+  stickyTabs?: boolean;
   /** Previous Note tab when there are no sections: title and line, shown like Chart Prep's empty state */
   emptyPrevious?: { title: string; body: string };
   onActivity?: () => void;
@@ -146,6 +149,19 @@ const VisitNote = ({
   useEffect(() => {
     if (showCurrent) setTab('current-note');
   }, [showCurrent]);
+  // Sticky tabs: "stuck" once the note area is scrolled past them (a line under them then)
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const el = tabsRef.current;
+    const board = el?.closest('.is-webapp__board');
+    if (!stickyTabs || !el || !board) return;
+    const check = () => setStuck(el.getBoundingClientRect().top <= board.getBoundingClientRect().top + 0.5 && board.scrollTop > 0);
+    check();
+    board.addEventListener('scroll', check, { passive: true });
+    return () => board.removeEventListener('scroll', check);
+  }, [stickyTabs, tab]);
+  const tabsBar = <Tabs device="web" options={rtnTabs} value={tab} onChange={setTab} aria-label="Note" />;
   const [added, setAdded] = useState<string[]>([]);
   // + on Macros, Diagnoses or Orders opens that Drawer from the right, over the whole app
   const [picks, setPicks] = useState<Picks>(NO_PICKS);
@@ -263,8 +279,22 @@ const VisitNote = ({
           : 'is-rtn-frame is-rtn-frame--web is-webapp__frame'
       }
     >
-      <div className={previous && !noPrevious ? 'is-pn-frame__top' : 'is-rtn-frame__tabs'}>
-        <Tabs device="web" options={rtnTabs} value={tab} onChange={setTab} aria-label="Note" />
+      {stickyTabs && (
+        // Sticky tabs: on their own above the rest, so they can stay at the top while the note scrolls under them
+        <div ref={tabsRef} className={`is-webapp__sticky-tabs${stuck ? ' is-webapp__sticky-tabs--stuck' : ''}`}>
+          {tabsBar}
+        </div>
+      )}
+      <div
+        className={
+          previous && !noPrevious
+            ? `is-pn-frame__top${stickyTabs ? ' is-webapp__pn-top' : ''}`
+            : stickyTabs
+              ? 'is-webapp__no-tabs'
+              : 'is-rtn-frame__tabs'
+        }
+      >
+        {!stickyTabs && tabsBar}
         {previous && !noPrevious && (
           <div className="is-pn-frame__header">
             <DateAndProvider
@@ -415,10 +445,12 @@ export interface WebAppProps {
   defaultSelectedId?: string;
   /** The day the schedule opens on (default today); the RTN Header shows the schedule's day */
   visitDate?: string;
+  /** Chart Prep · Previous Note · Current Note stay at the top of the note area once it's scrolled past them */
+  stickyTabs?: boolean;
 }
 
 /** Pages / Web App: the iScribe web app with a visit open (Figma "Web App V2" › Note Section). */
-export const WebApp = ({ defaultCollapsed = false, defaultSelectedId = '6', visitDate: startDay }: WebAppProps) => {
+export const WebApp = ({ defaultCollapsed = false, defaultSelectedId = '6', visitDate: startDay, stickyTabs = false }: WebAppProps) => {
   // The day shown in the schedule on the left; the open visit is on that day, so the header shows it too
   const [scheduleDay, setScheduleDay] = useState(() => (startDay ? new Date(startDay) : new Date()));
   const visitDate = formatRTNDate(scheduleDay);
@@ -593,7 +625,7 @@ export const WebApp = ({ defaultCollapsed = false, defaultSelectedId = '6', visi
   const connectivity = useSampleConnectivityCheck();
 
   return (
-    <div className="is-webapp">
+    <div className={`is-webapp${stickyTabs ? ' is-webapp--sticky-tabs' : ''}`}>
       <WebNavBar
         items={webAppNavItems}
         defaultValue="visits"
@@ -669,6 +701,7 @@ export const WebApp = ({ defaultCollapsed = false, defaultSelectedId = '6', visi
             {/* Kept mounted (hidden) while the note is generated, so nothing picked is lost */}
             <div className="is-webapp__visit-note" hidden={isGenerating || isGenerated}>
               <VisitNote
+                stickyTabs={stickyTabs}
                 key={`${visitId}-${noteResets[visitId] ?? 0}`}
                 sections={newNote || noPreviousNote ? [] : sections}
                 onActivity={newNote ? () => start(newNote.id) : undefined}

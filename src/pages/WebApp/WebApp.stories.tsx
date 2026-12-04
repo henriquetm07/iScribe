@@ -72,6 +72,7 @@ const meta = {
     defaultCollapsed: { name: 'side bar collapsed', control: 'boolean' },
     defaultSelectedId: { table: { disable: true } },
     visitDate: { table: { disable: true } },
+    stickyTabs: { table: { disable: true } },
   },
   parameters: { layout: 'fullscreen' },
   render: (args, context) => (
@@ -100,6 +101,12 @@ type Story = StoryObj<typeof meta>;
  * generated note, the recording ready to play back but locked, and "Sent to EHR at …" / "Marked as Complete at …".
  */
 export const Expanded: Story = {};
+
+/**
+ * A second version of Expanded: Chart Prep · Previous Note · Current Note stay at the top of the note area once you
+ * scroll past them, with a thin line under them while the note scrolls underneath.
+ */
+export const StickyTabs: Story = { name: 'Expanded (Sticky Tabs)', args: { stickyTabs: true } };
 
 /** Side bar collapsed to 180px; the note takes the extra room. */
 export const Collapsed: Story = { args: { defaultCollapsed: true } };
