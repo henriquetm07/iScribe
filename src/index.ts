@@ -125,6 +125,7 @@ export {
   type CheckCounterProps,
   type DateAndProviderProps,
   timeBetween,
+  pulledForwardText,
   previousNoteTimeSpan,
 } from './components/RTNItems/PreviousNote';
 export { PopupMessage, popupMessageDefaults, type PopupMessageProps, type PopupMessageDevice, type PopupMessageStyle } from './components/PopupMessage/PopupMessage';

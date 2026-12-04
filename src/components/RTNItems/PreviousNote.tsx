@@ -184,20 +184,35 @@ export const PreviousNoteSectionView = ({ device = 'web', section, added = [], o
 
 export interface PreviousNoteSummaryProps {
   device?: RtnDevice;
-  /** Sections pulled forward into today's note */
-  sections: { title: string; icon: IconName }[];
+  /** Sections pulled forward into today's note; partial when only some of a section's items were pulled forward */
+  sections: { title: string; icon: IconName; partial?: boolean }[];
   /** Start expanded (the list of sections); click the summary to toggle */
   defaultExpanded?: boolean;
 }
 
 /**
- * Previous Note Summary (833:10677). Compact: up to three overlapping section icons and "N sections pulled forward".
+ * "1 section pulled forward", "1 partial section pulled forward", "2 sections and 1 partial section pulled forward":
+ * a partial section is one with only some of its items pulled forward.
+ */
+export const pulledForwardText = (sections: { partial?: boolean }[]) => {
+  const partial = sections.filter((s) => s.partial).length;
+  const whole = sections.length - partial;
+  const parts = [
+    whole > 0 && `${whole} section${whole === 1 ? '' : 's'}`,
+    partial > 0 && `${partial} partial section${partial === 1 ? '' : 's'}`,
+  ].filter(Boolean);
+  return `${parts.join(' and ')} pulled forward`;
+};
+
+/**
+ * Previous Note Summary (833:10677). Compact: up to three overlapping section icons and "N sections pulled forward"
+ * (whole and partial sections counted apart, see pulledForwardText).
  * Expanded: the previous-note badge (inverted) with the count, then one row per section. Click to toggle.
  */
 export const PreviousNoteSummary = ({ device = 'web', sections, defaultExpanded = false }: PreviousNoteSummaryProps) => {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const iconSize = device === 'ipad' ? 20 : 16;
-  const count = `${sections.length} section${sections.length === 1 ? '' : 's'} pulled forward`;
+  const count = pulledForwardText(sections);
   return (
     <button
       type="button"
