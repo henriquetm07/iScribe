@@ -103,8 +103,8 @@ type Story = StoryObj<typeof meta>;
 export const Expanded: Story = {};
 
 /**
- * A second version of Expanded: Chart Prep · Previous Note · Current Note stay at the top of the note area once you
- * scroll past them, with a thin line under them while the note scrolls underneath.
+ * A second version of Expanded: when Chart Prep · Previous Note · Current Note scroll up to the header, they stick
+ * under it and open out to the full width of the note area. Scroll back up and they return to the note.
  */
 export const StickyTabs: Story = { name: 'Expanded (Sticky Tabs)', args: { stickyTabs: true } };
 

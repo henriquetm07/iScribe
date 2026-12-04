@@ -175,34 +175,33 @@
   }
 }
 
-/* ---- Sticky tabs (second version): Chart Prep · Previous Note · Current Note stay at the top of the note area ---- */
-/* clip (not hidden) still rounds the frame's corners but lets the tabs stick to the scrolling note area */
-.is-webapp--sticky-tabs .is-webapp__frame {
-  overflow: clip;
-}
-.is-webapp__sticky-tabs {
-  position: sticky;
-  /* Up against the very top of the note area: the note area's 30px top padding would otherwise leave a gap above */
-  top: -30px;
-  z-index: 5;
-  padding: 20px;
+/* ---- Sticky tabs (second version) ----
+   Once Chart Prep · Previous Note · Current Note scroll up to the header, a copy of them is pinned under the header
+   (WebApp's PinnedTabs): it starts as wide as the note and opens out to the whole note area. */
+.is-webapp__pinned-tabs {
+  position: absolute;
+  z-index: 6;
+  box-sizing: border-box;
+  /* Starts over the note (its width and the tabs' 20px inset), then opens out */
+  padding: 12px calc(var(--from-right, 0px) + 20px) 12px calc(var(--from-left, 0px) + 20px);
+  clip-path: inset(0 var(--from-right, 0px) 0 var(--from-left, 0px));
   background: var(--is-background-elevated-background);
-  /* The line shows only once the note scrolls under the tabs */
-  box-shadow: 0 1px 0 transparent;
-  transition: box-shadow 0.2s ease;
+  border-bottom: 1px solid var(--is-surface-soft-contrast-background);
+  transition:
+    padding 0.3s cubic-bezier(0.2, 0, 0, 1),
+    clip-path 0.3s cubic-bezier(0.2, 0, 0, 1);
 }
-.is-webapp__sticky-tabs > .is-tabs {
-  max-width: 440px;
+.is-webapp__pinned-tabs--open {
+  padding: 12px 40px;
+  clip-path: inset(0);
 }
-.is-webapp__sticky-tabs--stuck {
-  box-shadow: 0 1px 0 var(--is-surface-soft-contrast-background);
+/* Full width: the tabs stretch across the bar */
+.is-webapp__pinned-tabs > .is-tabs {
+  max-width: none;
+  width: 100%;
 }
-/* Previous Note: the date row keeps its place under the tabs (the 10px gap the tabs had above it) */
-.is-webapp__pn-top {
-  margin-top: -10px;
-  padding-top: 0;
-}
-/* Chart Prep / Current Note: nothing left in the tabs row once the tabs are on their own */
-.is-webapp__no-tabs {
-  display: none;
+@media (prefers-reduced-motion: reduce) {
+  .is-webapp__pinned-tabs {
+    transition: none;
+  }
 }

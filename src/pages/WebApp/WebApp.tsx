@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from '../../icons/Icon';
 import type { IconName } from '../../icons/icons';
 import { formatRTNDate, RTNHeader, type RTNPatient } from '../../components/RTNHeader/RTNHeader';
@@ -119,6 +120,26 @@ const randomPicks = (kind: DrawerSampleKind, have: string[]) => {
   return [...free].sort(() => Math.random() - 0.5).slice(0, n);
 };
 
+/**
+ * Sticky tabs: the tabs pinned under the header, across the whole note area. They open out from the note's width
+ * (from: the space left and right of the note) to the full width.
+ */
+const PinnedTabs = ({ top, left, width, from, children }: { top: number; left: number; width: number; from: [number, number]; children: ReactNode }) => {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setOpen(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  return (
+    <div
+      className={`is-webapp__pinned-tabs${open ? ' is-webapp__pinned-tabs--open' : ''}`}
+      style={{ top, left, width, ['--from-left' as string]: `${from[0]}px`, ['--from-right' as string]: `${from[1]}px` }}
+    >
+      {children}
+    </div>
+  );
+};
+
 /** Prototype: the patient with no previous note, and what the Previous Note tab shows for them */
 const NO_PREVIOUS_NOTE_PATIENT = 'Anna Johnson';
 const NO_PREVIOUS_NOTE = { title: 'No Previous Note', body: 'We didn’t find an earlier note for this patient with you at this clinic.' };
@@ -149,14 +170,31 @@ const VisitNote = ({
   useEffect(() => {
     if (showCurrent) setTab('current-note');
   }, [showCurrent]);
-  // Sticky tabs: "stuck" once the note area is scrolled past them (a line under them then)
+  // Sticky tabs: once the tabs scroll up to the header, a full-width copy of them stays pinned under the header
+  // (it opens out from the note's width to the whole note area)
   const tabsRef = useRef<HTMLDivElement>(null);
-  const [stuck, setStuck] = useState(false);
+  const [pinned, setPinned] = useState<null | { host: HTMLElement; top: number; left: number; width: number; from: [number, number] }>(null);
   useEffect(() => {
     const el = tabsRef.current;
-    const board = el?.closest('.is-webapp__board');
-    if (!stickyTabs || !el || !board) return;
-    const check = () => setStuck(el.getBoundingClientRect().top <= board.getBoundingClientRect().top + 0.5 && board.scrollTop > 0);
+    const board = el?.closest<HTMLElement>('.is-webapp__board');
+    const host = board?.parentElement;
+    if (!stickyTabs || !el || !board || !host) return;
+    const check = () => {
+      const tabs = el.querySelector('.is-tabs') ?? el;
+      const b = board.getBoundingClientRect();
+      if (tabs.getBoundingClientRect().top > b.top) return setPinned(null);
+      // Where the note sits in the note area: the pinned bar starts that wide and opens out to the full width
+      const frame = el.closest('.is-webapp__frame')?.getBoundingClientRect() ?? b;
+      setPinned((p) =>
+        p ?? {
+          host,
+          top: board.offsetTop,
+          left: board.offsetLeft,
+          width: board.clientWidth,
+          from: [Math.max(frame.left - b.left, 0), Math.max(b.left + board.clientWidth - frame.right, 0)],
+        },
+      );
+    };
     check();
     board.addEventListener('scroll', check, { passive: true });
     return () => board.removeEventListener('scroll', check);
@@ -279,22 +317,15 @@ const VisitNote = ({
           : 'is-rtn-frame is-rtn-frame--web is-webapp__frame'
       }
     >
-      {stickyTabs && (
-        // Sticky tabs: on their own above the rest, so they can stay at the top while the note scrolls under them
-        <div ref={tabsRef} className={`is-webapp__sticky-tabs${stuck ? ' is-webapp__sticky-tabs--stuck' : ''}`}>
-          {tabsBar}
-        </div>
-      )}
-      <div
-        className={
-          previous && !noPrevious
-            ? `is-pn-frame__top${stickyTabs ? ' is-webapp__pn-top' : ''}`
-            : stickyTabs
-              ? 'is-webapp__no-tabs'
-              : 'is-rtn-frame__tabs'
-        }
-      >
-        {!stickyTabs && tabsBar}
+      {pinned &&
+        createPortal(
+          <PinnedTabs top={pinned.top} left={pinned.left} width={pinned.width} from={pinned.from}>
+            {tabsBar}
+          </PinnedTabs>,
+          pinned.host,
+        )}
+      <div ref={tabsRef} className={previous && !noPrevious ? 'is-pn-frame__top' : 'is-rtn-frame__tabs'}>
+        {tabsBar}
         {previous && !noPrevious && (
           <div className="is-pn-frame__header">
             <DateAndProvider
