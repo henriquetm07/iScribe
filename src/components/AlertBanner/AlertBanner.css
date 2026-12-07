@@ -1,0 +1,102 @@
+/* Alert Banner — Figma "Alert Banner" (1051:7787) */
+.is-alert-banner {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 620px;
+  max-width: 100%;
+  overflow: clip;
+  background: var(--is-background-elevated-background);
+  color: var(--is-foreground-high-contrast-primary-foreground);
+  font-family: var(--is-font-ui);
+}
+
+/* In line: a card, 16px corners, a 1px edge */
+.is-alert-banner--inline {
+  gap: 20px;
+  padding: 12px 12px 12px 20px;
+  border: 1px solid var(--is-surface-soft-contrast-background);
+  border-radius: 16px;
+}
+.is-alert-banner--inline.is-alert-banner--critical {
+  border-color: var(--is-status-foreground-alert);
+}
+.is-alert-banner--inline.is-alert-banner--non-critical {
+  border-color: var(--is-foreground-high-contrast-primary-foreground);
+}
+
+/* Full width: square, only a line underneath */
+.is-alert-banner--full-width {
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--is-surface-soft-contrast-background);
+}
+
+.is-alert-banner__body {
+  display: flex;
+  flex: 1 0 0;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.is-alert-banner--full-width .is-alert-banner__body {
+  gap: 5px;
+  padding-right: 10px;
+}
+
+.is-alert-banner__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+/* Full width: the 20px icon centred in a 40px box */
+.is-alert-banner--full-width .is-alert-banner__icon {
+  width: 40px;
+  height: 40px;
+}
+.is-alert-banner--critical .is-alert-banner__icon {
+  color: var(--is-status-foreground-alert);
+}
+
+.is-alert-banner__text {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.is-alert-banner__title,
+.is-alert-banner__message {
+  margin: 0;
+  font-size: 13px;
+  line-height: normal;
+}
+/* In line, Non-critical and Upgrade: 18px lines (as in Figma) */
+.is-alert-banner--inline:not(.is-alert-banner--critical) :is(.is-alert-banner__title, .is-alert-banner__message) {
+  line-height: 18px;
+}
+.is-alert-banner__title {
+  font-weight: 600;
+}
+.is-alert-banner__message a {
+  color: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+.is-alert-banner__side {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Upgrade now: the Primary button painted Button Accent */
+.is-alert-banner .is-button.is-alert-banner__accent {
+  --btn-bg: var(--is-button-accent);
+  --btn-fg: var(--is-foreground-high-contrast-secondary-foreground-2);
+}

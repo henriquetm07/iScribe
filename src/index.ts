@@ -128,6 +128,7 @@ export {
   pulledForwardText,
   previousNoteTimeSpan,
 } from './components/RTNItems/PreviousNote';
+export { AlertBanner, alertBannerDefaults, type AlertBannerProps, type AlertBannerKind, type AlertBannerLayout } from './components/AlertBanner/AlertBanner';
 export { PopupMessage, popupMessageDefaults, type PopupMessageProps, type PopupMessageDevice, type PopupMessageStyle } from './components/PopupMessage/PopupMessage';
 export { Toast, toastLayouts, toastDefaults, type ToastProps, type ToastDevice, type ToastLayout, type ToastTone } from './components/Toast/Toast';
 export { ConnectivityDialog, ConnectivityRow, CONNECTIVITY_UNREACHABLE, type ConnectivityDialogProps, type ConnectivityGroup, type ConnectivityHost, type ConnectivityStatus } from './components/ConnectivityDialog/ConnectivityDialog';

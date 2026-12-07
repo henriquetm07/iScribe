@@ -11,6 +11,7 @@ const FIGMA_FILE = 'https://www.figma.com/design/tdZfpEpkPrEt8Eakka9Lzt/Design-S
 
 /** The short text under each page's title, by its title in the sidebar (pages not listed use their own) */
 const DESCRIPTIONS: Record<string, string> = {
+  'Components/Alert Banner': 'A message across the top of a page: something went wrong, or an upgrade reminder.',
   'Components/Appointment Status': 'Patient and note statuses.',
   'Components/Bottom Tab/Bottom Tab': 'The bar at the bottom of the screen in the iOS app.',
   'Components/Bottom Tab/Alert': 'A short alert with an icon, shown in the Bottom Tab.',
@@ -60,6 +61,7 @@ const PageDescription = () => {
 
 /** The Figma page of each component, by its title in the sidebar (the longest match wins, so a sub-component can have its own) */
 const FIGMA_PAGES: Record<string, string> = {
+  'Components/Alert Banner': '1051:7787',
   'Components/Appointment Status': '1067:23721',
   'Components/Bottom Tab': '697:6493',
   'Components/Button': '679:6184',
