@@ -280,8 +280,8 @@ const VisitNote = ({
   // Sections with something added from the previous note are "pulled forward" into today's note
   const pulled = sections
     .filter((s) => s.entries.some((e) => added.includes(e.id)))
-    // Partial: only some of the section's items pulled forward
-    .map((s) => ({ title: s.title, icon: s.icon as IconName, partial: !s.entries.every((e) => added.includes(e.id)) }));
+    // A section counts once, however many of its items were pulled forward
+    .map((s) => ({ title: s.title, icon: s.icon as IconName }));
   const previous = tab === 'previous-note';
 
   // A new patient has no previous note
