@@ -110,7 +110,11 @@
 .is-rec-waves--mini.is-rec-waves--ipad > i {
   width: 3px;
 }
-/* While recording, each bar rises and falls, out of step with its neighbours */
+/* Long waves fade towards the ends (--o per bar) */
+.is-rec-waves--long > i {
+  opacity: var(--o, 1);
+}
+/* While recording, each bar rises and falls (long waves: a slow ripple out from the centre) */
 .is-rec-waves--live > i {
   animation: is-rec-wave var(--dur, 0.7s) ease-in-out var(--delay, 0s) infinite alternate;
 }

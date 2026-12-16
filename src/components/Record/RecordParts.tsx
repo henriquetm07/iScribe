@@ -207,8 +207,6 @@ export const PlayPauseButton = ({ playing, size, iconSize, onClick, className }:
 
 /* ---------- Waves ---------- */
 
-/** Bar heights (px, out of 39) — a fixed, natural-looking pattern repeated along the width */
-const WAVE = [22, 31, 16, 36, 24, 12, 28, 39, 20, 33, 14, 26, 37, 18, 30, 11, 25, 35, 21, 15, 32, 27, 13, 38, 23, 17, 29, 34, 19, 26];
 
 export interface WavesProps {
   /** Default = the long waveform; mini = the five-bar icon used in the Mini Record Widget */
@@ -265,9 +263,9 @@ export const Waves = ({ size = 'default', device = 'iphone', bars, live = true, 
 const PITCH = 5;
 
 /**
- * The long waveform. It fits as many bars as the width allows, then shapes them like a voice:
- * bars near the centre are tall, swing over a wide range and move fast; towards each end they get
- * shorter, move less and slow down.
+ * The long waveform. It fits as many bars as the width allows, then shapes them like a voice heard in the middle:
+ * the bars peak in the centre and fade away smoothly towards each end (shorter and fainter), and they rise and fall
+ * gently, in a slow ripple that starts in the centre and runs out to the edges.
  */
 /** Intro: each bar grows from a dot in this time, the centre first and the ends a little later */
 /** The centre bars start growing first; bars towards the ends start up to this much later (s) */
@@ -295,13 +293,17 @@ const WaveBars = ({ bars, live, intro, className, style }: { bars?: number; live
       ref={ref}
       className={`is-rec-waves is-rec-waves--long${live ? ' is-rec-waves--live' : ''}${intro ? ' is-rec-waves--intro' : ''} ${className}`} style={style} aria-hidden="true">
       {Array.from({ length: count }, (_, i) => {
-        // 0 at the ends → 1 in the centre
+        // 0 at the ends → 1 in the centre, on a smooth bell curve (no jumps between neighbours)
         const t = count > 1 ? i / (count - 1) : 0.5;
-        const centre = Math.sin(Math.PI * t) ** 1.3;
-        // Tapers down to a near-dot (2–3px) at the very ends
-        const tall = 2.5 + centre * (0.55 * 39 + 0.45 * WAVE[i % WAVE.length] - 2.5);
-        const low = Math.max(2, tall * (1 - 0.82 * centre));
-        const speed = 1.15 - 0.7 * centre;
+        const centre = Math.exp(-(((t - 0.5) / 0.24) ** 2));
+        // Peaks at 39px in the centre and fades to a dot (2px) at the ends
+        const tall = 2 + centre * 37;
+        // A gentle swing: each bar only dips to about two thirds of its height
+        const low = Math.max(2, tall * 0.65);
+        // Slow and the same for every bar, so the waveform breathes instead of bouncing
+        const speed = 1.4;
+        // The ripple: bars further from the centre follow a little later
+        const lag = Math.abs(t - 0.5) * 1.4;
         // With the intro, the bar grows from a dot to its full height, then the loop carries on from there
         const growAt = (1 - centre) * INTRO_SPREAD;
         return (
@@ -314,7 +316,9 @@ const WaveBars = ({ bars, live, intro, className, style }: { bars?: number; live
                 '--dur': `${speed.toFixed(2)}s`,
                 // The grow is the bar's first up-stroke: same length and easing as its loop, so the loop
                 // carries straight on from it with no pause
-                '--delay': intro ? `${(growAt + speed).toFixed(2)}s` : `${-((i * 0.29) % speed).toFixed(2)}s`,
+                '--delay': intro ? `${(growAt + speed + lag).toFixed(2)}s` : `${(-speed * 2 + lag).toFixed(2)}s`,
+                // Fainter towards the ends
+                '--o': (0.25 + 0.75 * centre).toFixed(2),
                 '--in-delay': `${growAt.toFixed(2)}s`,
                 '--in-dur': `${speed.toFixed(2)}s`,
               } as CSSProperties

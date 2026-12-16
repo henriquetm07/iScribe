@@ -17,9 +17,9 @@ const stateName: Record<RecordState, string> = {
 
 const sharedLines = [
   'SHARED PARTS',
-  '  Waves       2px red bars (var(--is-labels-alert)), 3px apart, up to 39px tall, round caps',
-  '              while recording: centre bars tall, wide range, fast (~0.45s);',
-  '              towards the ends shorter, narrow range, slower (~1.1s); the outermost bars are near-dots',
+  '  Waves       2px red bars (var(--is-labels-alert)), 3px apart, round caps; peak (39px) in the centre and fade',
+  '              smoothly to dots at the ends, rising and falling gently (1.4s) in a ripple out from the centre',
+  '              while recording; the bars also grow fainter towards the ends',
   '              on the first Start, every bar begins as a dot and grows out from the centre',
   '  Time        Relative Mono 10 Pitch; red (var(--is-status-foreground-alert)) while recording',
   '  Playback    track var(--is-surface-soft-contrast-background), radius 10px;',
