@@ -263,20 +263,65 @@ export const Waves = ({ size = 'default', device = 'iphone', bars, live = true, 
 const PITCH = 5;
 
 /**
- * The long waveform. It fits as many bars as the width allows, then shapes them like a voice heard in the middle:
- * the bars peak in the centre and fade away smoothly towards each end (shorter and fainter), and they rise and fall
- * gently, in a slow ripple that starts in the centre and runs out to the edges.
+ * The long waveform, driven like live microphone input from a normal conversation: words come in bursts of
+ * syllables at changing loudness, with short gaps between words and longer pauses between sentences, where the bars
+ * drop to dots. Louder bars sit in the middle and get shorter towards both ends; every bar keeps full colour.
  */
-/** Intro: each bar grows from a dot in this time, the centre first and the ends a little later */
-/** The centre bars start growing first; bars towards the ends start up to this much later (s) */
+/** Tallest bar (px) and the dot it drops to */
+const WAVE_MAX = 39;
+const WAVE_MIN = 2;
+/** Mini waves' intro: the centre bars start growing first; bars towards the ends up to this much later (s) */
 const INTRO_SPREAD = 0.2;
 /** Loop length of the five-bar mini waves (s) */
 const MINI_SPEED = 0.7;
 
+/** A made-up voice: loudness over time (0–1), with syllables, words and pauses, never repeating */
+const makeVoice = () => {
+  let t = 0;
+  // The current stretch: talking (a run of syllables) or a pause
+  let talking = false;
+  let until = 0.2;
+  let syllableStart = 0;
+  let syllableLength = 0.2;
+  let syllablePeak = 0.8;
+  let wordLoudness = 0.8;
+  const rand = (a: number, b: number) => a + Math.random() * (b - a);
+  const nextSyllable = () => {
+    syllableStart = t;
+    syllableLength = rand(0.12, 0.28);
+    syllablePeak = wordLoudness * rand(0.55, 1);
+  };
+  return (dt: number) => {
+    t += dt;
+    if (t >= until) {
+      talking = !talking;
+      if (talking) {
+        // A few words: 0.6–2.8s; sometimes a louder, emphatic stretch
+        until = t + rand(0.6, 2.8);
+        wordLoudness = rand(0.55, 1);
+        nextSyllable();
+      } else {
+        // A breath between words, or a longer pause between sentences
+        until = t + (Math.random() < 0.65 ? rand(0.12, 0.35) : rand(0.5, 1.2));
+      }
+    }
+    if (!talking) return 0.03;
+    if (t - syllableStart >= syllableLength) {
+      // Now and then a tiny gap inside the stretch, between words
+      if (Math.random() < 0.18) syllableStart = t + rand(0.05, 0.12);
+      else nextSyllable();
+    }
+    const p = (t - syllableStart) / syllableLength;
+    if (p < 0) return 0.06;
+    // Each syllable swells and falls away
+    return syllablePeak * Math.sin(Math.PI * Math.min(p, 1)) ** 0.7;
+  };
+};
+
 const WaveBars = ({ bars, live, intro, className, style }: { bars?: number; live: boolean; intro: boolean; className: string; style?: CSSProperties }) => {
   const ref = useRef<HTMLSpanElement>(null);
   const [fit, setFit] = useState(bars ?? 60);
-  // Measure before the first paint, so the intro runs once on the final set of bars
+  // Measure before the first paint, so the bars are laid out once on the final count
   useLayoutEffect(() => {
     if (bars !== undefined || !ref.current) return;
     const el = ref.current;
@@ -288,44 +333,65 @@ const WaveBars = ({ bars, live, intro, className, style }: { bars?: number; live
   }, [bars]);
   const count = bars ?? fit;
 
+  // How tall each bar can get: highest in the middle, lower towards the ends (but never faded)
+  const reach = (i: number) => {
+    const t = count > 1 ? i / (count - 1) : 0.5;
+    return 0.18 + 0.82 * Math.exp(-(((t - 0.5) / 0.3) ** 2));
+  };
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const els = Array.from(el.children) as HTMLElement[];
+    const heights = els.map(() => WAVE_MIN);
+    // Each bar's own share of the sound, re-drawn every so often so neighbours never move as one
+    const share = els.map(() => Math.random());
+    const shareTarget = els.map(() => Math.random());
+    const paint = () => els.forEach((b, i) => (b.style.height = `${heights[i].toFixed(1)}px`));
+    const still = !live || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) {
+      // Not recording (or reduced motion): one frozen moment of speech
+      els.forEach((_, i) => (heights[i] = Math.max(WAVE_MIN, WAVE_MAX * reach(i) * (0.35 + 0.65 * share[i]))));
+      paint();
+      return;
+    }
+    const voice = makeVoice();
+    let last = performance.now();
+    let sinceShuffle = 0;
+    let frame = 0;
+    const tick = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      const loud = voice(dt);
+      sinceShuffle += dt;
+      if (sinceShuffle > 0.09) {
+        sinceShuffle = 0;
+        shareTarget.forEach((_, i) => (shareTarget[i] = Math.random()));
+      }
+      els.forEach((_, i) => {
+        share[i] += (shareTarget[i] - share[i]) * 0.25;
+        const target = Math.max(WAVE_MIN, WAVE_MAX * loud * reach(i) * (0.35 + 0.65 * share[i]));
+        // Quick to rise, a little slower to fall, like a level meter
+        heights[i] += (target - heights[i]) * (target > heights[i] ? 0.45 : 0.18);
+      });
+      paint();
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- restarts when the bars or the state change
+  }, [count, live]);
+
   return (
     <span
       ref={ref}
-      className={`is-rec-waves is-rec-waves--long${live ? ' is-rec-waves--live' : ''}${intro ? ' is-rec-waves--intro' : ''} ${className}`} style={style} aria-hidden="true">
-      {Array.from({ length: count }, (_, i) => {
-        // 0 at the ends → 1 in the centre, on a smooth bell curve (no jumps between neighbours)
-        const t = count > 1 ? i / (count - 1) : 0.5;
-        const centre = Math.exp(-(((t - 0.5) / 0.24) ** 2));
-        // Peaks at 39px in the centre and fades to a dot (2px) at the ends
-        const tall = 2 + centre * 37;
-        // A gentle swing: each bar only dips to about two thirds of its height
-        const low = Math.max(2, tall * 0.65);
-        // Slow and the same for every bar, so the waveform breathes instead of bouncing
-        const speed = 1.4;
-        // The ripple: bars further from the centre follow a little later
-        const lag = Math.abs(t - 0.5) * 1.4;
-        // With the intro, the bar grows from a dot to its full height, then the loop carries on from there
-        const growAt = (1 - centre) * INTRO_SPREAD;
-        return (
-          <i
-            key={i}
-            style={
-              {
-                '--h': `${tall.toFixed(1)}px`,
-                '--lo': `${low.toFixed(1)}px`,
-                '--dur': `${speed.toFixed(2)}s`,
-                // The grow is the bar's first up-stroke: same length and easing as its loop, so the loop
-                // carries straight on from it with no pause
-                '--delay': intro ? `${(growAt + speed + lag).toFixed(2)}s` : `${(-speed * 2 + lag).toFixed(2)}s`,
-                // Fainter towards the ends
-                '--o': (0.25 + 0.75 * centre).toFixed(2),
-                '--in-delay': `${growAt.toFixed(2)}s`,
-                '--in-dur': `${speed.toFixed(2)}s`,
-              } as CSSProperties
-            }
-          />
-        );
-      })}
+      className={`is-rec-waves is-rec-waves--long${live ? ' is-rec-waves--live' : ''}${intro ? ' is-rec-waves--intro' : ''} ${className}`}
+      style={style}
+      aria-hidden="true"
+    >
+      {Array.from({ length: count }, (_, i) => (
+        <i key={i} style={{ height: WAVE_MIN }} />
+      ))}
     </span>
   );
 };

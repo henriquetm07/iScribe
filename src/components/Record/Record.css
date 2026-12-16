@@ -110,11 +110,11 @@
 .is-rec-waves--mini.is-rec-waves--ipad > i {
   width: 3px;
 }
-/* Long waves fade towards the ends (--o per bar) */
+/* While recording, each mini bar rises and falls (the long waves are moved by RecordParts' WaveBars instead,
+   like live speech) */
 .is-rec-waves--long > i {
-  opacity: var(--o, 1);
+  animation: none !important;
 }
-/* While recording, each bar rises and falls (long waves: a slow ripple out from the centre) */
 .is-rec-waves--live > i {
   animation: is-rec-wave var(--dur, 0.7s) ease-in-out var(--delay, 0s) infinite alternate;
 }
