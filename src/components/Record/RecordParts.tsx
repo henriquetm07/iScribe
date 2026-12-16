@@ -263,13 +263,15 @@ export const Waves = ({ size = 'default', device = 'iphone', bars, live = true, 
 const PITCH = 5;
 
 /**
- * The long waveform, moving like a voice-memo recorder: every bar glides on its own (eased in and out, ~0.4–0.7s)
+ * The long waveform, moving like a voice-memo recorder: every bar glides on its own (eased in and out, ~0.3–0.5s)
  * from one random height to the next, so the bars rise and fall out of step with their neighbours. The middle of the
  * row carries the voice; the reach falls off quickly towards the ends, where the bars stay dots.
  */
 /** Tallest bar (px) and the dot it drops to */
 const WAVE_MAX = 39;
 const WAVE_MIN = 2;
+/** How fast the bars glide, against the reference recording (1 = its pace) */
+const WAVE_SPEED = 1.4;
 /** Mini waves' intro: the centre bars start growing first; bars towards the ends up to this much later (s) */
 const INTRO_SPREAD = 0.2;
 /** Loop length of the five-bar mini waves (s) */
@@ -320,8 +322,8 @@ const WaveBars = ({ bars, live, intro, className, style }: { bars?: number; live
     const from = els.map(() => 0);
     const to = els.map((_, i) => pick(i));
     const start = els.map(() => 0);
-    const dur = els.map(() => rand(0.4, 0.7));
-    const rest = els.map(() => rand(0, 0.12));
+    const dur = els.map(() => rand(0.4, 0.7) / WAVE_SPEED);
+    const rest = els.map(() => rand(0, 0.12) / WAVE_SPEED);
     let t = 0;
     let last = performance.now();
     let frame = 0;
@@ -335,8 +337,8 @@ const WaveBars = ({ bars, live, intro, className, style }: { bars?: number; live
           from[i] = to[i];
           to[i] = pick(i);
           start[i] = t;
-          dur[i] = rand(0.4, 0.7);
-          rest[i] = rand(0, 0.12);
+          dur[i] = rand(0.4, 0.7) / WAVE_SPEED;
+          rest[i] = rand(0, 0.12) / WAVE_SPEED;
           p = 0;
         }
         const e = 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, p)));
