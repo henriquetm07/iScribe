@@ -263,9 +263,9 @@ export const Waves = ({ size = 'default', device = 'iphone', bars, live = true, 
 const PITCH = 5;
 
 /**
- * The long waveform, driven like live microphone input from a normal conversation: words come in bursts of
- * syllables at changing loudness, with short gaps between words and longer pauses between sentences, where the bars
- * drop to dots. Louder bars sit in the middle and get shorter towards both ends; every bar keeps full colour.
+ * The long waveform, moving like a voice-memo recorder: every bar glides on its own (eased in and out, ~0.4–0.7s)
+ * from one random height to the next, so the bars rise and fall out of step with their neighbours. The middle of the
+ * row carries the voice; the reach falls off quickly towards the ends, where the bars stay dots.
  */
 /** Tallest bar (px) and the dot it drops to */
 const WAVE_MAX = 39;
@@ -275,47 +275,10 @@ const INTRO_SPREAD = 0.2;
 /** Loop length of the five-bar mini waves (s) */
 const MINI_SPEED = 0.7;
 
-/** A made-up voice: loudness over time (0–1), with syllables, words and pauses, never repeating */
-const makeVoice = () => {
-  let t = 0;
-  // The current stretch: talking (a run of syllables) or a pause
-  let talking = false;
-  let until = 0.2;
-  let syllableStart = 0;
-  let syllableLength = 0.2;
-  let syllablePeak = 0.8;
-  let wordLoudness = 0.8;
-  const rand = (a: number, b: number) => a + Math.random() * (b - a);
-  const nextSyllable = () => {
-    syllableStart = t;
-    syllableLength = rand(0.12, 0.28);
-    syllablePeak = wordLoudness * rand(0.7, 1);
-  };
-  return (dt: number) => {
-    t += dt;
-    if (t >= until) {
-      talking = !talking;
-      if (talking) {
-        // A few words: 0.6–2.8s; sometimes a louder, emphatic stretch
-        until = t + rand(0.6, 2.8);
-        wordLoudness = rand(0.7, 1);
-        nextSyllable();
-      } else {
-        // A breath between words, or a longer pause between sentences
-        until = t + (Math.random() < 0.65 ? rand(0.12, 0.35) : rand(0.5, 1.2));
-      }
-    }
-    if (!talking) return 0.03;
-    if (t - syllableStart >= syllableLength) {
-      // Now and then a tiny gap inside the stretch, between words
-      if (Math.random() < 0.18) syllableStart = t + rand(0.05, 0.12);
-      else nextSyllable();
-    }
-    const p = (t - syllableStart) / syllableLength;
-    if (p < 0) return 0.06;
-    // Each syllable swells and falls away
-    return syllablePeak * Math.sin(Math.PI * Math.min(p, 1)) ** 0.7;
-  };
+/** How much of the row's height a bar can use, by its place (0 = left end, 1 = right end): a flat-topped hump */
+const waveReach = (t: number) => {
+  const g = Math.exp(-(((t - 0.5) / 0.22) ** 4));
+  return { low: 0.18 * g, high: 0.05 + 0.65 * g };
 };
 
 const WaveBars = ({ bars, live, intro, className, style }: { bars?: number; live: boolean; intro: boolean; className: string; style?: CSSProperties }) => {
@@ -333,53 +296,56 @@ const WaveBars = ({ bars, live, intro, className, style }: { bars?: number; live
   }, [bars]);
   const count = bars ?? fit;
 
-  // How tall each bar can get: highest in the middle, lower towards the ends (but never faded)
-  const reach = (i: number) => {
-    const t = count > 1 ? i / (count - 1) : 0.5;
-    return 0.18 + 0.82 * Math.exp(-(((t - 0.5) / 0.3) ** 2));
-  };
-
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const els = Array.from(el.children) as HTMLElement[];
-    const heights = els.map(() => WAVE_MIN);
-    // Each bar's own share of the sound, re-drawn every so often so neighbours never move as one
-    const share = els.map(() => Math.random());
-    const shareTarget = els.map(() => Math.random());
-    const paint = () => els.forEach((b, i) => (b.style.height = `${heights[i].toFixed(1)}px`));
+    const n = els.length;
+    const reach = els.map((_, i) => waveReach(n > 1 ? i / (n - 1) : 0.5));
+    const px = (f: number) => WAVE_MIN + Math.max(0, Math.min(1, f)) * (WAVE_MAX - WAVE_MIN);
+    const rand = (a: number, b: number) => a + Math.random() * (b - a);
+    // A new height for bar i: anywhere in its range, now and then a spike near the top of the row
+    const pick = (i: number) => {
+      const { low, high } = reach[i];
+      const r = Math.random() < 0.08 ? Math.min(1.45, 1 + Math.random() * 0.45) : Math.random() ** 0.9;
+      return low + r * (high - low);
+    };
     const still = !live || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still) {
-      // Not recording (or reduced motion): one frozen moment of speech
-      els.forEach((_, i) => (heights[i] = Math.max(WAVE_MIN, WAVE_MAX * reach(i) * (0.35 + 0.65 * share[i]))));
-      paint();
+      // Not recording (or reduced motion): one frozen moment
+      els.forEach((b, i) => (b.style.height = `${px(pick(i)).toFixed(1)}px`));
       return;
     }
-    const voice = makeVoice();
+    // Each bar: gliding from `from` to `to`, started at `start`, taking `dur` seconds, then resting `rest`
+    const from = els.map(() => 0);
+    const to = els.map((_, i) => pick(i));
+    const start = els.map(() => 0);
+    const dur = els.map(() => rand(0.4, 0.7));
+    const rest = els.map(() => rand(0, 0.12));
+    let t = 0;
     let last = performance.now();
-    let sinceShuffle = 0;
     let frame = 0;
     const tick = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.05);
+      t += Math.min((now - last) / 1000, 0.05);
       last = now;
-      const loud = voice(dt);
-      sinceShuffle += dt;
-      if (sinceShuffle > 0.09) {
-        sinceShuffle = 0;
-        shareTarget.forEach((_, i) => (shareTarget[i] = Math.random()));
-      }
-      els.forEach((_, i) => {
-        share[i] += (shareTarget[i] - share[i]) * 0.25;
-        const target = Math.max(WAVE_MIN, WAVE_MAX * Math.min(1, loud * 1.2) * reach(i) * (0.5 + 0.5 * share[i]));
-        // Quick to rise, a little slower to fall, like a level meter
-        heights[i] += (target - heights[i]) * (target > heights[i] ? 0.45 : 0.18);
+      els.forEach((b, i) => {
+        let p = (t - start[i]) / dur[i];
+        if (p >= 1 && t - start[i] >= dur[i] + rest[i]) {
+          // Next glide, from where it is now
+          from[i] = to[i];
+          to[i] = pick(i);
+          start[i] = t;
+          dur[i] = rand(0.4, 0.7);
+          rest[i] = rand(0, 0.12);
+          p = 0;
+        }
+        const e = 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, p)));
+        b.style.height = `${px(from[i] + (to[i] - from[i]) * e).toFixed(1)}px`;
       });
-      paint();
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- restarts when the bars or the state change
   }, [count, live]);
 
   return (

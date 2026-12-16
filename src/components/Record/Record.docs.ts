@@ -18,8 +18,8 @@ const stateName: Record<RecordState, string> = {
 const sharedLines = [
   'SHARED PARTS',
   '  Waves       2px red bars (var(--is-labels-alert)), 3px apart, round caps, full colour; while recording they',
-  '              move like live speech: bursts of syllables at changing loudness, short gaps between words and',
-  '              longer pauses (bars drop to 2px dots); up to 39px in the middle, lower towards the ends',
+  '              move like a voice-memo recorder: each bar glides on its own (eased, ~0.4–0.7s) to a new random',
+  '              height; up to 39px across the middle, falling off quickly to 2px dots towards the ends',
   '              on the first Start, every bar begins as a dot and grows out from the centre',
   '  Time        Relative Mono 10 Pitch; red (var(--is-status-foreground-alert)) while recording',
   '  Playback    track var(--is-surface-soft-contrast-background), radius 10px;',
