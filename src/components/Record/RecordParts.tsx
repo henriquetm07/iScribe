@@ -289,7 +289,7 @@ const makeVoice = () => {
   const nextSyllable = () => {
     syllableStart = t;
     syllableLength = rand(0.12, 0.28);
-    syllablePeak = wordLoudness * rand(0.55, 1);
+    syllablePeak = wordLoudness * rand(0.7, 1);
   };
   return (dt: number) => {
     t += dt;
@@ -298,7 +298,7 @@ const makeVoice = () => {
       if (talking) {
         // A few words: 0.6–2.8s; sometimes a louder, emphatic stretch
         until = t + rand(0.6, 2.8);
-        wordLoudness = rand(0.55, 1);
+        wordLoudness = rand(0.7, 1);
         nextSyllable();
       } else {
         // A breath between words, or a longer pause between sentences
@@ -370,7 +370,7 @@ const WaveBars = ({ bars, live, intro, className, style }: { bars?: number; live
       }
       els.forEach((_, i) => {
         share[i] += (shareTarget[i] - share[i]) * 0.25;
-        const target = Math.max(WAVE_MIN, WAVE_MAX * loud * reach(i) * (0.35 + 0.65 * share[i]));
+        const target = Math.max(WAVE_MIN, WAVE_MAX * Math.min(1, loud * 1.2) * reach(i) * (0.5 + 0.5 * share[i]));
         // Quick to rise, a little slower to fall, like a level meter
         heights[i] += (target - heights[i]) * (target > heights[i] ? 0.45 : 0.18);
       });
