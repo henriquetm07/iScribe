@@ -350,6 +350,16 @@
   flex: 1 1 auto;
   justify-content: center;
 }
+/* iPad (Figma Record Screen V3): the waves are 513px wide; play + playback 400px (60 + 20 + 320), centred */
+.is-rec-focus--ipad .is-rec-focus__bottom {
+  justify-content: center;
+}
+.is-rec-focus--ipad .is-rec-focus__bottom > .is-rec-waves {
+  flex: 0 1 513px;
+}
+.is-rec-focus--ipad .is-rec-focus__bottom > .is-rec-playback {
+  flex: 0 1 320px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .is-rec-waves--live > i {

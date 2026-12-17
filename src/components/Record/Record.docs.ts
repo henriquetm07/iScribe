@@ -93,7 +93,7 @@ export const focusModeSpecLines = (p: Partial<RecordFocusModeProps>) => {
     `  Hint        ${ipad ? 'Focus Mode/Hint/iPad' : 'Focus Mode/Hint/Default'} (upper case), medium contrast`,
     '              Ready to Record · Tap to Stop · Tap to Resume',
     `  Button      ${ipad ? 100 : 80}px circle: dark mic → red stop → white mic`,
-    `  Bottom      waves while recording; ${ipad ? '60px' : '50px'} play/pause + playback bar after`,
+    `  Bottom      waves while recording${ipad ? ' (513px wide)' : ''}; ${ipad ? '60px play/pause + 320px playback bar (400px, centred)' : '50px play/pause + playback bar'} after`,
     '',
     ...sharedLines,
     '',
