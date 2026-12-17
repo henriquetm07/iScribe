@@ -488,15 +488,23 @@
   color: var(--is-foreground-low-contrast-primary-foreground);
 }
 
-/* iPhone: a bottom sheet with a dragger */
-.is-rtn-frame--iphone {
-  gap: 20px;
-  min-width: 375px;
-  padding: 0 20px 60px;
+/* iPhone and iPad: a bottom sheet with a dragger and full-width tabs (Figma RTN Tabs: Dragger + Tab) */
+.is-rtn-frame--sheet {
   border: 0;
   border-radius: var(--is-roundness-30) var(--is-roundness-30) 0 0;
   overflow: visible;
 }
+.is-rtn-frame--iphone {
+  gap: 20px;
+  min-width: 375px;
+  padding: 0 20px 60px;
+}
+/* iPad: padding 10 × 40, 60 at the bottom; the 40px dragger band, then the tabs; 40px to the cards */
+.is-rtn-frame--ipad {
+  gap: 40px;
+  padding: 10px 40px 60px;
+}
+/* Dragger: 36 × 4, centred in its band (iPhone 28px, overlapping the 20px gap; iPad 40px) */
 .is-rtn-frame__dragger {
   align-self: center;
   width: 36px;
@@ -504,6 +512,19 @@
   margin: 12px 0 -8px;
   border-radius: 20px;
   background: var(--is-surface-medium-contrast-background);
+}
+.is-rtn-frame--ipad > .is-rtn-frame__dragger {
+  margin: 18px 0 -22px;
+}
+.is-rtn-frame--sheet > .is-tabs {
+  width: 100%;
+}
+/* RTN Tabs: items 34px tall on iPhone (bar 44), 46px on iPad (bar 66) */
+.is-rtn-frame--iphone .is-tab-item {
+  height: 34px;
+}
+.is-rtn-frame--ipad .is-tab-item {
+  height: 46px;
 }
 .is-rtn-frame--iphone .is-rtn-frame__list {
   gap: 10px;

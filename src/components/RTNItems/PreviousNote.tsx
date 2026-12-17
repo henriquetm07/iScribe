@@ -313,7 +313,7 @@ export const PreviousNoteFrame = ({
   return (
     <div className={cx('is-pn-frame', `is-pn-frame--${device}`, `is-pn-frame--${state}`, className)}>
       <div className="is-pn-frame__top">
-        {device === 'iphone' && <div className="is-pn-frame__dragger" aria-hidden="true" />}
+        {device !== 'web' && <div className="is-pn-frame__dragger" aria-hidden="true" />}
         <Tabs device={device} options={rtnTabs} defaultValue="previous-note" onChange={onTabChange} aria-label="Note" />
         {showHeader && (
           <div className="is-pn-frame__header">

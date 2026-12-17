@@ -37,8 +37,17 @@ export const rtnFrameSpecLines = ({ device = 'web' }: { device?: RtnDevice }) =>
         'RTN Main Frame (Today) · iPhone',
         '',
         '  Sheet       elevated background, top corners 30px, 20px side padding, 60px bottom, 20px apart',
-        '  Top         dragger 36 × 4 · Tabs (iPhone): Chart Prep · Previous Note · Current Note',
+        '  Top         dragger 36 × 4 · Tabs (iPhone, full width, 34px items): Chart Prep · Previous Note · Current Note',
         '  List        RTN Items, 10px apart',
+      ]
+    : device === 'ipad'
+    ? [
+        'RTN Main Frame (Today) · iPad',
+        '',
+        '  Sheet       elevated background, top corners 30px, padding 10 × 40, 60px bottom',
+        '  Top         40px band with the dragger 36 × 4 · Tabs (iPad, full width, 46px items):',
+        '              Chart Prep · Previous Note · Current Note',
+        '  List        40px under the tabs; RTN Items, 20px apart',
       ]
     : [
         `RTN Main Frame (Today) · ${device === 'ipad' ? 'iPad' : 'Web'}`,

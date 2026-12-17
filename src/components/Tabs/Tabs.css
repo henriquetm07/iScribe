@@ -149,6 +149,8 @@
 .is-tabs__items > .is-tab-item,
 .is-tabs__clone > .is-tab-item {
   flex: 1 0 0;
+  /* In the bar the items share the width equally and have no side padding (Figma Tab item: padding 0) */
+  padding: 0;
 }
 /* In the bar, the selected tab has no glass of its own: the sliding indicator is the glass */
 .is-tabs--has-indicator .is-tabs__items > .is-tab-item--selected {

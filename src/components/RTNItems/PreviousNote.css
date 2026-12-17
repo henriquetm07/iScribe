@@ -296,7 +296,7 @@
   gap: 10px;
   padding: 20px;
 }
-.is-pn-frame:not(.is-pn-frame--iphone) .is-pn-frame__top > .is-tabs {
+.is-pn-frame--web .is-pn-frame__top > .is-tabs {
   max-width: 440px; /* as on today's note: up to 440px, left aligned */
 }
 .is-pn-frame__header {
@@ -327,9 +327,22 @@
   padding: 0 40px;
 }
 
-/* iPhone: a bottom sheet with a dragger */
-.is-pn-frame--iphone {
+/* iPhone and iPad: a bottom sheet with a dragger and full-width tabs */
+.is-pn-frame--iphone,
+.is-pn-frame--ipad {
   border-radius: var(--is-roundness-30) var(--is-roundness-30) 0 0;
+}
+.is-pn-frame--ipad .is-pn-frame__top {
+  padding: 10px 40px 20px;
+}
+.is-pn-frame--ipad .is-pn-frame__dragger {
+  margin: 18px 0 8px;
+}
+.is-pn-frame--iphone .is-tab-item {
+  height: 34px;
+}
+.is-pn-frame--ipad .is-tab-item {
+  height: 46px;
 }
 .is-pn-frame--iphone .is-pn-frame__top {
   gap: 20px;

@@ -231,7 +231,7 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
             }}
           />
           <div className="is-nimr__scroll" ref={listRef}>
-            <RtnMainFrame device={device} tab={tab} onTabChange={setTab} autosaved={tab === 'current-note'}>
+            <RtnMainFrame device={device} tab={tab} onTabChange={setTab}>
               {tab === 'current-note' ? (
                 TOPICS.map((t) => (
                   <RtnItem
