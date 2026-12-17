@@ -1,0 +1,83 @@
+.is-type__families {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 12px 0 32px;
+}
+.is-type__family {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--is-surface-soft-contrast-background);
+  border-radius: 16px;
+  background: var(--is-background-elevated-background);
+}
+.is-type__family-sample {
+  font-size: 40px;
+  line-height: 48px;
+  color: var(--is-foreground-high-contrast-primary-foreground);
+}
+.is-type__family-name {
+  font: var(--is-text-label-default-semibold);
+  color: var(--is-foreground-high-contrast-primary-foreground);
+}
+
+.is-type__scroll {
+  overflow-x: auto;
+  margin: 12px 0 32px;
+}
+.is-type {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--is-text-label-default-regular);
+}
+.is-type th {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--is-surface-medium-contrast-background);
+  font: var(--is-text-caption-semibold);
+  text-align: left;
+  white-space: nowrap;
+  color: var(--is-foreground-low-contrast-primary-foreground);
+}
+.is-type td {
+  padding: 12px;
+  border-bottom: 1px solid var(--is-surface-soft-contrast-background);
+  vertical-align: middle;
+}
+.is-type__sample-cell {
+  max-width: 340px;
+}
+.is-type__sample {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--is-foreground-high-contrast-primary-foreground);
+}
+.is-type__name {
+  display: block;
+  font: var(--is-text-label-default-semibold);
+  white-space: nowrap;
+  color: var(--is-foreground-high-contrast-primary-foreground);
+}
+.is-type__meta {
+  display: block;
+  font: var(--is-text-caption-regular);
+  color: var(--is-foreground-low-contrast-primary-foreground);
+}
+.is-type__spec {
+  white-space: nowrap;
+  color: var(--is-foreground-medium-contrast-primary-foreground);
+}
+.is-type__token {
+  justify-self: start;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--is-surface-super-soft-contrast-background);
+  font: var(--is-text-caption-regular);
+  font-family: var(--is-font-family-mono);
+  white-space: nowrap;
+  color: var(--is-foreground-medium-contrast-primary-foreground);
+  cursor: pointer;
+}

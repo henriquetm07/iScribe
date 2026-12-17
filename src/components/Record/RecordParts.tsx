@@ -368,9 +368,16 @@ const WaveBars = ({ bars, live, intro, className, style }: { bars?: number; live
 
 export type RecordTimeSize = 'small' | 'medium' | 'large' | 'focus';
 
-const timeFont: Record<RecordDevice, Record<RecordTimeSize, number>> = {
-  iphone: { small: 12, medium: 13, large: 15, focus: 50 },
-  ipad: { small: 15, medium: 15, large: 18, focus: 80 },
+/** Font style per device and size (Foundations / Typography): Mono Default · Large · Timer · Timer Large.
+ *  The iPad mini widget's 18px time has no style in Figma. */
+const timeFont: Record<RecordDevice, Record<RecordTimeSize, string>> = {
+  iphone: { small: 'var(--is-text-mono-default)', medium: 'var(--is-text-mono-default)', large: 'var(--is-text-mono-large)', focus: 'var(--is-text-mono-timer)' },
+  ipad: {
+    small: 'var(--is-text-mono-large)',
+    medium: 'var(--is-text-mono-large)',
+    large: 'var(--is-font-weight-regular) 18px / 22px var(--is-font-family-mono)',
+    focus: 'var(--is-text-mono-timer-large)',
+  },
 };
 
 export interface RecordTimeProps {
@@ -388,7 +395,7 @@ export interface RecordTimeProps {
 export const RecordTime = ({ seconds, device = 'iphone', size = 'small', recording = false, tone = 'high', style }: RecordTimeProps) => (
   <span
     className={`is-rec-time is-rec-time--${tone}${recording ? ' is-rec-time--recording' : ''}${size === 'focus' ? ' is-rec-time--focus' : ''}`}
-    style={{ fontSize: timeFont[device][size], ...style }}
+    style={{ font: timeFont[device][size], ...style }}
   >
     {formatTime(seconds)}
   </span>

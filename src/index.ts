@@ -141,3 +141,4 @@ export { WebNoteBottomBar, webNoteBottomBarLabels, webNoteBottomBarSteps, type W
 export { ModalBackground, type ModalBackgroundProps } from './components/ModalBackground/ModalBackground';
 export { NavigationBar, type NavigationBarProps, type NavigationBarDevice } from './components/NavigationBar/NavigationBar';
 export { SuccessScreen, type SuccessScreenProps, type SuccessScreenDevice } from './components/SuccessScreen/SuccessScreen';
+export { textStyles, fontFamilies, type TextStyle, type FontFamilyKey } from './styles/typography';

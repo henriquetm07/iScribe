@@ -5,7 +5,7 @@ import './Tooltip.css';
 /*
  * Components / Tooltip - Web — Figma "Tooltip" (3404:17227).
  * Periwinkle: a 180px callout with a title, text and ×, and a tip on one side (Figma "Yellow"/"Periwinkle"
- * variants share this look). White: a small label. Red Hat Text 13px, soft shadow.
+ * variants share this look). White: a small label. Label/Default/Medium, soft shadow.
  */
 
 export type TooltipTone = 'periwinkle' | 'white';

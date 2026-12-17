@@ -5,6 +5,7 @@ import { asComment } from '../Button/Button.docs';
 import { tabsGlassDefaults, type TabItemProps, type TabsDevice, type TabsProps } from './Tabs';
 
 const deviceName: Record<TabsDevice, string> = { iphone: 'iPhone', ipad: 'iPad', web: 'Web' };
+const STYLE: Record<TabsDevice, string> = { iphone: 'Label/Default/', ipad: 'Label/iPad/', web: 'Caption/' };
 const item: Record<TabsDevice, { height: number; text: number }> = {
   iphone: { height: 40, text: 13 },
   ipad: { height: 50, text: 15 },
@@ -14,8 +15,8 @@ const barPadding: Record<TabsDevice, number> = { iphone: 5, ipad: 10, web: 4 };
 
 const itemLines = (d: TabsDevice) => [
   `  Height      ${item[d].height}px, var(--is-full-round) corners, 8px between label and badge`,
-  `  Text        ${item[d].text}px · Default: Figtree Medium, var(--is-foreground-low-contrast-primary-foreground)`,
-  '              Selected: Figtree SemiBold, var(--is-foreground-high-contrast-primary-foreground)',
+  `  Text        Default: ${STYLE[d]}Medium, var(--is-foreground-low-contrast-primary-foreground)`,
+  `              Selected: ${STYLE[d]}SemiBold, var(--is-foreground-high-contrast-primary-foreground)`,
   '  Default     no background',
   '  Selected    glass, tint="periwinkle" (default): var(--is-color-tperiwinkle-20)',
   '              + 1px var(--is-surface-soft-contrast-background) edge',

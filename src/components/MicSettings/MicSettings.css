@@ -37,14 +37,12 @@
   border-radius: var(--is-roundness-20, 20px);
   background: var(--is-background-elevated-background);
   color: var(--is-foreground-high-contrast-primary-foreground);
-  font-family: var(--is-font-ui);
+  font-family: var(--is-font-family-sans);
   font-weight: 500;
 }
 .is-mic-settings-panel__title {
   margin: 0;
-  font-size: 20px;
-  font-weight: 500;
-  line-height: normal;
+  font: var(--is-text-display-small);
   white-space: nowrap;
 }
 .is-mic-settings-panel__close {
@@ -82,9 +80,7 @@
 }
 .is-mic-settings-panel__label {
   margin: 0;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: normal;
+  font: var(--is-text-list-item-default);
   white-space: nowrap;
 }
 

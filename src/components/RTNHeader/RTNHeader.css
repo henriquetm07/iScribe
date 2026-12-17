@@ -7,10 +7,10 @@
 .is-rtn-details,
 .is-rtn-patient,
 .is-rtn-rec {
-  --is-rtn-mono: 'Relative Mono Pro 10 Pitch', 'Relative Mono 10 Pitch', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
-  --is-rtn-display: 'Season Mix', var(--is-font-ui);
+  --is-rtn-mono: var(--is-font-family-mono);
+  --is-rtn-display: var(--is-font-family-display);
   box-sizing: border-box;
-  font-family: var(--is-font-ui);
+  font-family: var(--is-font-family-sans);
 }
 .is-rtn *,
 .is-rtn-details *,
@@ -99,21 +99,18 @@
   border-radius: 100px;
   background: var(--is-labels-low-contrast);
   color: var(--is-foreground-high-contrast-primary-foreground);
-  font-family: var(--is-rtn-mono);
-  font-size: 13px;
-  line-height: 18px;
+  font: var(--is-text-mono-default);
   white-space: nowrap;
 }
 .is-rtn-details__muted {
   color: var(--is-foreground-low-contrast-primary-foreground);
-  font-size: 13px;
+  font: var(--is-text-label-default-regular);
 }
 /* Date and time: Figtree SemiBold 13px, medium contrast; edited in place (the dotted line sits closer below) */
 .is-rtn-details__when {
   display: inline-flex;
   color: var(--is-foreground-medium-contrast-primary-foreground);
-  font-size: 13px;
-  font-weight: 600;
+  font: var(--is-text-label-default-semibold);
   white-space: nowrap;
 }
 .is-rtn-details__when .is-rtn-field__line {
@@ -173,7 +170,7 @@
   height: 18px;
   min-width: 0;
   padding: 0;
-  font-size: 12px;
+  font: var(--is-text-caption-regular);
 }
 
 /* The date picker opens 10px below the date, lined up with it. It sits in the details row (left / top measured
@@ -238,11 +235,8 @@
   gap: 0.25em;
   margin: 0;
   color: var(--is-foreground-high-contrast-primary-foreground);
-  font-family: var(--is-rtn-display);
-  font-size: 20px;
-  font-weight: 400;
+  font: var(--is-text-display-small);
   /* Figma: Season Mix 20px, auto line height = 25px */
-  line-height: 25px;
   white-space: nowrap;
 }
 .is-rtn-patient__demo {
@@ -251,8 +245,7 @@
   gap: 12px;
   margin: 0;
   color: var(--is-foreground-medium-contrast-primary-foreground);
-  font-size: 16px;
-  line-height: 18px;
+  font: var(--is-text-body-default);
   white-space: nowrap;
 }
 /* Empty profile: fields 10px apart, each 5px taller for the dotted line under it (in the flow, as in Figma) */
@@ -400,7 +393,7 @@
 .is-rtn-rec__time {
   flex: none;
   color: var(--is-status-foreground-alert);
-  font-family: var(--is-rtn-mono);
+  font-family: var(--is-font-family-mono);
   font-size: 18px;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.5px;
@@ -452,8 +445,7 @@
   overflow: hidden;
   margin: 0;
   color: var(--is-foreground-medium-contrast-primary-foreground);
-  font-size: 14px;
-  line-height: 18px;
+  font: var(--is-text-label-default-regular);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -487,8 +479,7 @@
   display: flex;
   justify-content: space-between;
   color: var(--is-foreground-medium-contrast-primary-foreground);
-  font-family: var(--is-rtn-mono);
-  font-size: 10px;
+  font: var(--is-text-mono-small);
   font-variant-numeric: tabular-nums;
 }
 

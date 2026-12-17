@@ -21,10 +21,7 @@
   border-radius: var(--dd-radius);
   background: var(--is-surface-super-soft-contrast-background);
   color: var(--is-foreground-high-contrast-primary-foreground);
-  font-family: var(--is-font-ui);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
+  font: var(--is-text-label-default-medium);
   text-align: left;
   cursor: pointer;
   transition:
@@ -42,7 +39,7 @@
   --dd-height: 60px;
   --dd-radius: var(--is-round-xl);
   padding: 15px 20px;
-  font-size: 14px;
+  font: var(--is-text-label-ipad-medium);
 }
 
 /* Rounded: pill corners (they stay pill on hover) */

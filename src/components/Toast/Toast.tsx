@@ -49,7 +49,7 @@ export interface ToastProps {
 
 /**
  * Toast: a white card with a 20px soft shadow. Full width: 355px, 20px corners, padding 15 × 20, icon (16 / 20px),
- * the message (Red Hat Text SemiBold 13 / 15px) and a ghost Button (40 / 50px). Compact: a pill (20px corners on
+ * the message (Label/Default/SemiBold, iPad and web Label/iPad/SemiBold) and a ghost Button (40 / 50px). Compact: a pill (20px corners on
  * Web) hugging the icon (20 / 24px) and the message; 80px tall on iPad and Web.
  */
 export const Toast = ({ device = 'iphone', layout = 'full', icon, iconElement, tone, message, actionLabel, onAction, className = '' }: ToastProps) => {

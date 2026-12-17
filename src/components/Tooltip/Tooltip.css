@@ -1,6 +1,6 @@
 /*
  * Tooltip - Web — Figma "Tooltip" (3404:17227). Colors are the --is- variables, so light and dark mode follow
- * data-theme. Red Hat Text (Figtree where it isn't loaded).
+ * data-theme. Label/Default/Medium (Foundations / Typography).
  */
 .is-tooltip {
   position: relative;
@@ -8,10 +8,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  font-family: 'Red Hat Text', var(--is-font-ui);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: normal;
+  font: var(--is-text-label-default-medium);
   filter: drop-shadow(0 0 10px var(--is-shadow-basic-shadow));
   --is-tooltip-bg: var(--is-background-elevated-background);
   background: var(--is-tooltip-bg);
@@ -33,7 +30,7 @@
   width: 100%;
 }
 .is-tooltip__title {
-  font-weight: 600;
+  font-weight: var(--is-font-weight-semibold);
   white-space: nowrap;
 }
 .is-tooltip__text {

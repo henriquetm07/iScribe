@@ -13,7 +13,7 @@
   background: var(--is-background-elevated-background);
   border-top: 1px solid var(--is-surface-super-soft-contrast-background);
   border-radius: 0; /* Figma: No Round */
-  font-family: var(--is-font-ui);
+  font-family: var(--is-font-family-sans);
 }
 
 /* iPhone */
@@ -44,7 +44,7 @@
   --slider-pad: 3px;
   --knob: 54px;
   --knob-icon: 24px;
-  --slider-font: 15px;
+  --slider-text: var(--is-text-list-item-default);
 
   position: relative;
   box-sizing: border-box;
@@ -57,7 +57,7 @@
   padding: var(--slider-pad);
   border-radius: var(--is-full-round);
   background: var(--is-surface-soft-contrast-background);
-  font-family: var(--is-font-ui);
+  font-family: var(--is-font-family-sans);
   user-select: none;
 }
 .is-send-slider--ipad {
@@ -65,14 +65,13 @@
   --slider-pad: 5px;
   --knob: 70px;
   --knob-icon: 32px;
-  --slider-font: 16px;
+  --slider-text: var(--is-text-list-item-ipad);
   flex: 0 0 320px;
   width: 320px;
 }
 
 .is-send-slider__label {
-  font-size: var(--slider-font);
-  font-weight: 500;
+  font: var(--slider-text);
   color: var(--is-foreground-high-contrast-primary-foreground);
   white-space: nowrap;
   pointer-events: none;
@@ -133,10 +132,7 @@
   justify-content: center;
   gap: 5px;
   margin: 0;
-  font-family: var(--is-font-ui);
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 20px;
+  font: var(--is-text-list-item-default);
   color: var(--is-foreground-medium-contrast-primary-foreground);
 }
 .is-bottom-tab-alert__icon {
@@ -145,7 +141,7 @@
   height: 16px;
 }
 .is-bottom-tab-alert--ipad {
-  font-size: 16px;
+  font: var(--is-text-list-item-ipad);
 }
 .is-bottom-tab-alert--ipad .is-bottom-tab-alert__icon {
   width: 22px;

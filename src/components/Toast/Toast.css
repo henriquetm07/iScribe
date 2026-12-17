@@ -28,15 +28,12 @@
 }
 .is-toast__message {
   margin: 0;
-  font-family: 'Red Hat Text', var(--is-font-ui);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: normal;
+  font: var(--is-text-label-default-semibold);
   overflow-wrap: anywhere;
 }
 .is-toast--ipad .is-toast__message,
 .is-toast--web .is-toast__message {
-  font-size: 15px;
+  font: var(--is-text-label-ipad-semibold);
 }
 .is-toast__action {
   flex: none;

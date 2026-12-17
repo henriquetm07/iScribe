@@ -3,9 +3,9 @@
  * mode follow data-theme. Times use Relative Mono 10 Pitch, as in Figma (with system monospace as fallback).
  */
 .is-rec {
-  --is-rec-mono: 'Relative Mono Pro 10 Pitch', 'Relative Mono 10 Pitch', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+  --is-rec-mono: var(--is-font-family-mono);
   box-sizing: border-box;
-  font-family: var(--is-font-ui);
+  font-family: var(--is-font-family-sans);
   color: var(--is-foreground-high-contrast-primary-foreground);
 }
 .is-rec *,
@@ -25,7 +25,7 @@
   border: 1px solid transparent;
   background: var(--rec-btn-bg);
   color: var(--rec-btn-fg);
-  font-family: var(--is-font-ui);
+  font-family: var(--is-font-family-sans);
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -146,10 +146,8 @@
 /* ---------- Time ---------- */
 .is-rec-time {
   flex: none;
-  font-family: var(--is-rec-mono, 'Relative Mono Pro 10 Pitch', ui-monospace, Menlo, monospace);
+  font-family: var(--is-font-family-mono);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
-  line-height: 1.25;
   white-space: nowrap;
 }
 .is-rec-time--high {
@@ -164,9 +162,9 @@
 .is-rec-time--recording {
   color: var(--is-status-foreground-alert);
 }
+/* Focus Mode clock: Mono Timer (iPad Timer Large), -1% letter spacing */
 .is-rec-time--focus {
-  letter-spacing: -0.01em;
-  line-height: 1.28;
+  letter-spacing: var(--is-text-mono-timer-letter-spacing);
 }
 
 /* ---------- Playback ---------- */
@@ -335,15 +333,11 @@
 .is-rec-focus__hint {
   margin: 0;
   color: var(--is-foreground-medium-contrast-primary-foreground);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  line-height: 1.5;
+  font: var(--is-text-list-item-default);
   text-transform: uppercase;
 }
 .is-rec-focus--ipad .is-rec-focus__hint {
-  font-size: 18px;
-  line-height: 1.22;
+  font: var(--is-text-list-item-ipad);
 }
 .is-rec-focus__bottom {
   display: flex;

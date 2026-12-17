@@ -9,7 +9,7 @@ export const successScreenSpecComment = (device: SuccessScreenDevice = 'iphone')
     '',
     '  Screen      elevated background, fills its container, content centred, padding 0 20, 20px gap',
     `  Icon        ${ipad ? 80 : 60}px circle, Status Background Positive; icon/check ${ipad ? 40 : 30}px, Status Foreground Positive`,
-    `  Title       Season Mix ${ipad ? '40px / 48' : '30px / 36'}, high contrast, centred`,
-    `  Message     Figtree ${ipad ? '17px / 22' : '15px / 20'}, medium contrast, up to 360px wide, 10px under the title`,
+    `  Title       ${ipad ? 'Display/XL' : 'Display/Large'}, high contrast, centred`,
+    `  Message     ${ipad ? 'Body/iPad' : 'Body/Default'}, medium contrast, up to 360px wide, 10px under the title`,
   ]);
 };

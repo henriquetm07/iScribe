@@ -9,7 +9,7 @@
   height: 40px;
   padding: 0 10px;
   overflow: clip;
-  font-family: var(--is-font-ui);
+  font-family: var(--is-font-family-sans);
 }
 .is-nav-bar--ipad {
   height: 50px;
@@ -35,15 +35,12 @@
   display: flex;
   gap: 10px;
   margin: 0;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 18px;
+  font: var(--is-text-label-default-regular);
   white-space: nowrap;
   color: var(--is-foreground-low-contrast-primary-foreground);
 }
 .is-nav-bar--ipad .is-nav-bar__date {
-  font-size: 15px;
-  line-height: 20px;
+  font: var(--is-text-body-default);
 }
 
 /* Centre: a title, Season Mix 20px / 24 (iPad 24px / 30), high contrast */
@@ -53,13 +50,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: center;
-  font-family: 'Season Mix', var(--is-font-ui);
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 24px;
+  font: var(--is-text-display-small);
   color: var(--is-foreground-high-contrast-primary-foreground);
 }
 .is-nav-bar--ipad .is-nav-bar__title {
-  font-size: 24px;
-  line-height: 30px;
+  font: var(--is-text-display-medium);
 }

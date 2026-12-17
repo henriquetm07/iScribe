@@ -13,7 +13,7 @@
   background: var(--is-background-elevated-background);
   box-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.15);
   color: var(--is-foreground-high-contrast-primary-foreground);
-  font-family: var(--is-font-ui);
+  font-family: var(--is-font-family-sans);
   text-align: center;
 }
 /* The 1px medium-contrast edge sits inside the card (as in Figma), drawn over the header */
@@ -32,9 +32,7 @@
 .is-popup__message {
   width: 100%;
   color: var(--is-foreground-medium-contrast-primary-foreground);
-  font-size: 14px;
-  font-weight: 400;
-  line-height: normal;
+  font: var(--is-text-body-default);
 }
 
 /* ---------- CTA ---------- */
@@ -61,12 +59,10 @@
   min-height: 80px;
 }
 .is-popup__header-title {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 18px;
+  font: var(--is-text-title-default);
 }
 .is-popup--ipad .is-popup__header-title {
-  font-size: 17px;
+  font: var(--is-text-title-ipad);
 }
 .is-popup__content {
   box-sizing: border-box;
@@ -78,8 +74,7 @@
   padding: 20px;
 }
 .is-popup--cta.is-popup--ipad .is-popup__message {
-  font-size: 17px;
-  line-height: 20px;
+  font: var(--is-text-body-ipad);
 }
 .is-popup__ctas {
   display: flex;
@@ -118,10 +113,7 @@
   color: var(--is-status-foreground-positive-pw);
 }
 .is-popup__title {
-  font-family: 'Season Mix', var(--is-font-ui);
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 18px;
+  font: var(--is-text-display-small);
   white-space: nowrap;
 }
 /* × in the top right: 16px, medium contrast */

@@ -1,0 +1,139 @@
+/* Font styles — Figma text styles and the Font variables they use (Family, Size, Weight, Line Height).
+ * Use a whole style with  font: var(--is-text-…);  (e.g. var(--is-text-body-default)), or the class .is-text-…
+ * Mono/Timer styles also set letter spacing: add  letter-spacing: var(--is-text-mono-timer-letter-spacing).
+ * See Foundations / Typography. */
+:root {
+  /* Family */
+  --is-font-family-sans: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --is-font-family-display: 'Season Mix', var(--is-font-family-sans);
+  --is-font-family-mono: 'Relative Mono Pro 10 Pitch', 'Relative Mono 10 Pitch', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+
+  /* Size */
+  --is-font-size-10: 10px;
+  --is-font-size-12: 12px;
+  --is-font-size-13: 13px;
+  --is-font-size-15: 15px;
+  --is-font-size-17: 17px;
+  --is-font-size-20: 20px;
+  --is-font-size-24: 24px;
+  --is-font-size-30: 30px;
+  --is-font-size-40: 40px;
+  --is-font-size-60: 60px;
+
+  /* Weight */
+  --is-font-weight-regular: 400;
+  --is-font-weight-medium: 500;
+  --is-font-weight-semibold: 600;
+
+  /* Line Height */
+  --is-line-height-14: 14px;
+  --is-line-height-16: 16px;
+  --is-line-height-18: 18px;
+  --is-line-height-20: 20px;
+  --is-line-height-22: 22px;
+  --is-line-height-24: 24px;
+  --is-line-height-30: 30px;
+  --is-line-height-36: 36px;
+  --is-line-height-48: 48px;
+  --is-line-height-72: 72px;
+
+  /* Styles */
+  --is-text-display-xl: var(--is-font-weight-regular) var(--is-font-size-40) / var(--is-line-height-48) var(--is-font-family-display);
+  --is-text-display-large: var(--is-font-weight-regular) var(--is-font-size-30) / var(--is-line-height-36) var(--is-font-family-display);
+  --is-text-display-medium: var(--is-font-weight-regular) var(--is-font-size-24) / var(--is-line-height-30) var(--is-font-family-display);
+  --is-text-display-small: var(--is-font-weight-regular) var(--is-font-size-20) / var(--is-line-height-24) var(--is-font-family-display);
+  --is-text-title-ipad: var(--is-font-weight-semibold) var(--is-font-size-17) / var(--is-line-height-22) var(--is-font-family-sans);
+  --is-text-title-default: var(--is-font-weight-semibold) var(--is-font-size-15) / var(--is-line-height-20) var(--is-font-family-sans);
+  --is-text-list-item-ipad: var(--is-font-weight-medium) var(--is-font-size-17) / var(--is-line-height-22) var(--is-font-family-sans);
+  --is-text-list-item-default: var(--is-font-weight-medium) var(--is-font-size-15) / var(--is-line-height-20) var(--is-font-family-sans);
+  --is-text-body-ipad: var(--is-font-weight-regular) var(--is-font-size-17) / var(--is-line-height-22) var(--is-font-family-sans);
+  --is-text-body-default: var(--is-font-weight-regular) var(--is-font-size-15) / var(--is-line-height-20) var(--is-font-family-sans);
+  --is-text-label-ipad-semibold: var(--is-font-weight-semibold) var(--is-font-size-15) / var(--is-line-height-20) var(--is-font-family-sans);
+  --is-text-label-ipad-medium: var(--is-font-weight-medium) var(--is-font-size-15) / var(--is-line-height-20) var(--is-font-family-sans);
+  --is-text-label-default-semibold: var(--is-font-weight-semibold) var(--is-font-size-13) / var(--is-line-height-18) var(--is-font-family-sans);
+  --is-text-label-default-medium: var(--is-font-weight-medium) var(--is-font-size-13) / var(--is-line-height-18) var(--is-font-family-sans);
+  --is-text-label-default-regular: var(--is-font-weight-regular) var(--is-font-size-13) / var(--is-line-height-18) var(--is-font-family-sans);
+  --is-text-caption-semibold: var(--is-font-weight-semibold) var(--is-font-size-12) / var(--is-line-height-16) var(--is-font-family-sans);
+  --is-text-caption-medium: var(--is-font-weight-medium) var(--is-font-size-12) / var(--is-line-height-16) var(--is-font-family-sans);
+  --is-text-caption-regular: var(--is-font-weight-regular) var(--is-font-size-12) / var(--is-line-height-16) var(--is-font-family-sans);
+  --is-text-mono-timer-large: var(--is-font-weight-regular) var(--is-font-size-60) / var(--is-line-height-72) var(--is-font-family-mono);
+  --is-text-mono-timer-large-letter-spacing: -0.01em;
+  --is-text-mono-timer: var(--is-font-weight-regular) var(--is-font-size-30) / var(--is-line-height-36) var(--is-font-family-mono);
+  --is-text-mono-timer-letter-spacing: -0.01em;
+  --is-text-mono-large: var(--is-font-weight-regular) var(--is-font-size-15) / var(--is-line-height-20) var(--is-font-family-mono);
+  --is-text-mono-default: var(--is-font-weight-regular) var(--is-font-size-13) / var(--is-line-height-18) var(--is-font-family-mono);
+  --is-text-mono-small: var(--is-font-weight-regular) var(--is-font-size-10) / var(--is-line-height-14) var(--is-font-family-mono);
+}
+
+/* One class per style */
+.is-text-display-xl {
+  font: var(--is-text-display-xl);
+}
+.is-text-display-large {
+  font: var(--is-text-display-large);
+}
+.is-text-display-medium {
+  font: var(--is-text-display-medium);
+}
+.is-text-display-small {
+  font: var(--is-text-display-small);
+}
+.is-text-title-ipad {
+  font: var(--is-text-title-ipad);
+}
+.is-text-title-default {
+  font: var(--is-text-title-default);
+}
+.is-text-list-item-ipad {
+  font: var(--is-text-list-item-ipad);
+}
+.is-text-list-item-default {
+  font: var(--is-text-list-item-default);
+}
+.is-text-body-ipad {
+  font: var(--is-text-body-ipad);
+}
+.is-text-body-default {
+  font: var(--is-text-body-default);
+}
+.is-text-label-ipad-semibold {
+  font: var(--is-text-label-ipad-semibold);
+}
+.is-text-label-ipad-medium {
+  font: var(--is-text-label-ipad-medium);
+}
+.is-text-label-default-semibold {
+  font: var(--is-text-label-default-semibold);
+}
+.is-text-label-default-medium {
+  font: var(--is-text-label-default-medium);
+}
+.is-text-label-default-regular {
+  font: var(--is-text-label-default-regular);
+}
+.is-text-caption-semibold {
+  font: var(--is-text-caption-semibold);
+}
+.is-text-caption-medium {
+  font: var(--is-text-caption-medium);
+}
+.is-text-caption-regular {
+  font: var(--is-text-caption-regular);
+}
+.is-text-mono-timer-large {
+  font: var(--is-text-mono-timer-large);
+  letter-spacing: var(--is-text-mono-timer-large-letter-spacing);
+}
+.is-text-mono-timer {
+  font: var(--is-text-mono-timer);
+  letter-spacing: var(--is-text-mono-timer-letter-spacing);
+}
+.is-text-mono-large {
+  font: var(--is-text-mono-large);
+}
+.is-text-mono-default {
+  font: var(--is-text-mono-default);
+}
+.is-text-mono-small {
+  font: var(--is-text-mono-small);
+}

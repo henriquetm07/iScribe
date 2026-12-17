@@ -9,7 +9,7 @@
 .is-rtn-counter,
 .is-rtn-label,
 .is-billing-code {
-  --is-rtn-mono: 'Relative Mono Pro 10 Pitch', 'Relative Mono 10 Pitch', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+  --is-rtn-mono: var(--is-font-family-mono);
 }
 
 /* ---------- Card ---------- */
@@ -22,7 +22,7 @@
   width: 100%;
   padding: 20px;
   overflow: hidden;
-  font-family: var(--is-font-ui);
+  font-family: var(--is-font-family-sans);
   color: var(--is-foreground-high-contrast-primary-foreground);
   background: var(--is-surface-super-soft-contrast-background);
   border: 1px solid var(--is-surface-medium-contrast-background);
@@ -56,13 +56,11 @@
   flex-shrink: 0;
 }
 .is-rtn-header__title {
-  font-weight: 500;
-  font-size: 17px;
-  line-height: 18px;
+  font: var(--is-text-list-item-ipad);
   white-space: nowrap;
 }
 .is-rtn-header--iphone .is-rtn-header__title {
-  font-size: 16px;
+  font: var(--is-text-list-item-default);
 }
 
 /* Counter Label: 6 × 3 padding, Relative Mono 15px (13px on iPhone), low contrast */
@@ -72,13 +70,11 @@
   justify-content: center;
   padding: 3px 6px;
   border-radius: var(--is-roundness-8);
-  font-family: var(--is-rtn-mono);
-  font-size: 15px;
-  line-height: 18px;
+  font: var(--is-text-mono-large);
   color: var(--is-foreground-low-contrast-primary-foreground);
 }
 .is-rtn-counter--iphone {
-  font-size: 13px;
+  font: var(--is-text-mono-default);
 }
 
 /* Plain icon actions (+ and ×): no background, only the pointer */
@@ -140,15 +136,14 @@
 /* ---------- Text ---------- */
 .is-rtn-text {
   margin: 0;
-  font-size: 15px;
-  line-height: 20px;
+  font: var(--is-text-body-default);
   overflow-wrap: break-word;
 }
 .is-rtn-text--large {
-  font-size: 17px;
+  font: var(--is-text-body-ipad);
 }
 .is-rtn-text--iphone {
-  font-size: 15px;
+  font: var(--is-text-body-default);
 }
 /* Pulled from the previous note: icon/previousnote/outline right before the text, 5px apart */
 .is-rtn-prev {
@@ -184,9 +179,9 @@
   padding: 2px var(--is-label-big-padding);
   height: var(--is-label-big-height);
   border-radius: 1000px;
-  font-family: var(--is-rtn-mono);
+  font-family: var(--is-font-family-mono);
   font-size: var(--is-label-big-font-size);
-  line-height: 18px;
+  line-height: var(--is-line-height-18);
   white-space: nowrap;
 }
 .is-rtn-label__icon {
@@ -245,12 +240,10 @@
   gap: 8px;
 }
 .is-rtn-active__label {
-  font-weight: 500;
-  font-size: 15px;
-  line-height: 20px;
+  font: var(--is-text-label-ipad-medium);
 }
 .is-rtn-active__label--iphone {
-  font-size: 13px;
+  font: var(--is-text-label-default-medium);
 }
 
 .is-rtn-order {
@@ -320,11 +313,8 @@
   border: 0;
   outline: none;
   background: none;
-  font-family: inherit;
+  font: var(--is-text-label-default-medium);
   font-style: italic;
-  font-weight: 500;
-  font-size: 13px;
-  line-height: 20px;
   color: var(--is-foreground-medium-contrast-primary-foreground);
 }
 .is-rtn-image__caption::placeholder {
@@ -346,8 +336,8 @@
   user-select: none;
 }
 .is-billing-code {
-  font-family: var(--is-rtn-mono);
-  font-weight: 400;
+  font-family: var(--is-font-family-mono);
+  font-weight: var(--is-font-weight-regular);
   cursor: default;
 }
 /* Drag handle: the double kebab. Its hit area reaches the code's left edge and full height. */
@@ -461,7 +451,7 @@
   width: 100%;
   max-width: 900px;
   overflow: hidden;
-  font-family: var(--is-font-ui);
+  font-family: var(--is-font-family-sans);
   color: var(--is-foreground-high-contrast-primary-foreground);
   background: var(--is-background-elevated-background);
   border: 1px solid var(--is-surface-super-soft-contrast-background);
@@ -494,7 +484,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font: var(--is-text-caption-regular);
   color: var(--is-foreground-low-contrast-primary-foreground);
 }
 

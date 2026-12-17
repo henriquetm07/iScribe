@@ -18,7 +18,7 @@ export const sendSliderSpecLines = (p: Partial<SendSliderProps>) => {
     '  Background  var(--is-surface-soft-contrast-background)',
     '  Corners     var(--is-full-round) → pill',
     `  Text        "${p.label ?? 'Send to EHR'}" → "${p.sentLabel ?? 'Sent to EHR'}" once sent`,
-    `              Figtree Medium ${ipad ? 16 : 15}px, var(--is-foreground-high-contrast-primary-foreground)`,
+    `              ${ipad ? 'List Item/iPad' : 'List Item/Default'}, var(--is-foreground-high-contrast-primary-foreground)`,
     '',
     'KNOB → <IconButton rounded icon={<Icon name="arrow-right" />} />',
     `  Size        ${ipad ? '70px, icon 32px' : '54px, icon 24px'} (set on the IconButton by BottomTab.css)`,
@@ -63,7 +63,7 @@ export const bottomTabSpecLines = (p: Partial<BottomTabProps>) => {
         : `  <Button variant="outline" size="${ipad ? 'xxl' : 'xl'}" rounded>${p.reviewLabel ?? 'Review'}</Button>   ${ipad ? '80' : '60'}px, ${ipad ? 20 : 10}px after the slider`,
     );
   } else {
-    lines.push(`  <BottomTabAlert device="${p.device ?? 'iphone'}">   <Icon name="alert-flat" /> ${ipad ? '22' : '16'}px + Figtree Medium ${ipad ? 16 : 15}px,`);
+    lines.push(`  <BottomTabAlert device="${p.device ?? 'iphone'}">   <Icon name="alert-flat" /> ${ipad ? '22' : '16'}px + ${ipad ? 'List Item/iPad' : 'List Item/Default'},`);
     lines.push('              var(--is-foreground-medium-contrast-primary-foreground), centered');
     if (content === 'alert-button')
       lines.push(`  <Button variant="secondary" size="${ipad ? 'xl' : 'big'}" rounded>${p.buttonLabel ?? 'Button CTA'}</Button>   ${ipad ? '60' : '50'}px, centered under the alert`);

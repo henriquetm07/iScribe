@@ -9,7 +9,7 @@
   height: 100%;
   overflow: clip;
   background: var(--is-background-elevated-background);
-  font-family: var(--is-font-ui);
+  font-family: var(--is-font-family-sans);
 }
 .is-success__note {
   display: flex;
@@ -46,25 +46,18 @@
 }
 .is-success__title {
   margin: 0;
-  font-family: 'Season Mix', var(--is-font-ui);
-  font-size: 30px;
-  font-weight: 400;
-  line-height: 36px;
+  font: var(--is-text-display-large);
   color: var(--is-foreground-high-contrast-primary-foreground);
 }
 .is-success--ipad .is-success__title {
-  font-size: 40px;
-  line-height: 48px;
+  font: var(--is-text-display-xl);
 }
 .is-success__message {
   margin: 0;
   max-width: 360px;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 20px;
+  font: var(--is-text-body-default);
   color: var(--is-foreground-medium-contrast-primary-foreground);
 }
 .is-success--ipad .is-success__message {
-  font-size: 17px;
-  line-height: 22px;
+  font: var(--is-text-body-ipad);
 }

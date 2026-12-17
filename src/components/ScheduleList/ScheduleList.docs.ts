@@ -14,19 +14,19 @@ export const scheduleListItemSpecLines = ({ state = 'active', size = 'compact' }
       ? '  Background  var(--is-background-elevated-background), drawn in the other mode (dark on a light page)'
       : '  Background  var(--is-background-elevated-background)',
   ...(state === 'syncing'
-    ? ['  Content     phone icon 20 × 30, then "Syncing note…" Figtree SemiBold 12px, 10px apart, centred']
+    ? ['  Content     phone icon 20 × 30, then "Syncing note…" Caption/SemiBold, 10px apart, centred']
     : size === 'compact'
       ? [
           '  Content     stacked and centred, 3px apart, 10px side padding:',
-          '              status icon 20px · name Figtree SemiBold 12px (cut off with …) · time Relative Mono 13px · visit type',
+          '              status icon 20px · name Caption/SemiBold (cut off with …) · time Mono/Default · visit type',
         ]
       : [
           '  Left        120px, 1px line on the right (soft contrast; medium when selected):',
-          '              photo 30px (corners 10px) · time Relative Mono 13px · visit type, 5px apart',
-          '  Right       10px / 20px padding: name Figtree SemiBold 14px · sex, date of birth, age Figtree 11px',
+          '              photo 30px (corners 10px) · time Mono/Default · visit type, 5px apart',
+          '  Right       10px / 20px padding: name Title/Default · sex, date of birth, age Caption/Regular',
           '              medium contrast, 10px apart · 8px · Appointment Status',
         ]),
-  '  Visit type  EHR Icon 20px + label Figtree Medium 11px, 4px apart',
+  '  Visit type  EHR Icon 20px + label Caption/Medium, 4px apart',
   '  More        ⋮ Icon Button (ghost, mini), 5px from the top right corner (when onMoreInfo is set)',
 ];
 

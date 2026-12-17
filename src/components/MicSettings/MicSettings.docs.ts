@@ -8,8 +8,8 @@ export const micSettingsSpecLines = ({ error = false }: { error?: boolean }) => 
   '',
   `  Button      Icon Button Regular 40 · ${error ? 'Destructive (Alert)' : 'Secondary'} · mic icon`,
   '  Card        302px wide, padding 20, gap 10, corners 20, elevated background, soft contrast border',
-  '  Title       "Microphone Settings" Figtree Medium 20px · × 16px box (9.5px glyph, low contrast), top right',
-  '  Labels      Figtree Medium 16px',
+  '  Title       "Microphone Settings" Display/Small · × 16px box (9.5px glyph, low contrast), top right',
+  '  Labels      List Item/Default',
   `  Microphone  Dropdown (Web) 40px tall, full width; chevron medium contrast;
               its Selection List (rows 37px) opens above it, no check mark${
     error ? '\n              Error: red border when closed; the selected microphone is red with the alert icon' : ''

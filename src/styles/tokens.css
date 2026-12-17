@@ -1,6 +1,6 @@
 :root {
-  /* Figtree is the only typeface in iScribe; the other names are kept as aliases */
-  --is-font-ui: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Fonts live in typography.css (Foundations / Typography); these names are kept as aliases */
+  --is-font-ui: var(--is-font-family-sans);
   --is-font-sans: var(--is-font-ui);
   --is-font-serif: var(--is-font-ui);
 

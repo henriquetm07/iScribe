@@ -13,14 +13,14 @@ export const rtnItemSpecLines = ({ device = 'web' }: { device?: RtnDevice }) => 
     ? '  Card        padding 10, 10px apart, corners 16px, min height 60px'
     : `  Card        padding 20, 12px apart, corners 20px (Round XXL)${device === 'ipad' ? ', min height 80px' : ', min height 80px once filled'}`,
   '              super-soft contrast background, 1px medium contrast line',
-  `  Header      10px side padding · icon ${isPhone(device) ? 16 : 20}px · title Figtree Medium ${isPhone(device) ? 16 : 17}px · counter Relative Mono ${isPhone(device) ? 13 : 15}px low contrast · + ${isPhone(device) ? 16 : 18}px`,
+  `  Header      10px side padding · icon ${isPhone(device) ? 16 : 20}px · title ${isPhone(device) ? 'List Item/Default' : 'List Item/iPad'} · counter ${isPhone(device) ? 'Mono/Default' : 'Mono/Large'} low contrast · + ${isPhone(device) ? 16 : 18}px`,
   `  Entry       padding ${isPhone(device) ? 10 : 20}, corners 12px, super-soft contrast light, 1px soft contrast light 2 line; × ${isPhone(device) ? 16 : 20}px ${isPhone(device) ? 20 : 40}px from the content`,
   '',
   '  Content types (Container Content):',
-  `    Text           Figtree ${isPhone(device) ? 15 : '15 (Macros) / 17'}px, line height 20`,
+  `    Text           ${isPhone(device) ? 'Body/Default' : 'Body/Default (Macros) / Body/iPad'}`,
   '    Editable Text  the entry on an elevated (white) background',
   `    Editing        text box (elevated, 1px soft line, corners 12, 4 × 8 padding) + Discard (Button destructive-outline) and Save (Button primary), ${isPhone(device) ? 'Regular' : 'Big'}, equal width, 10px apart`,
-  '    Image          237 : 180, corners 12, "Add caption" Figtree Medium Italic 13px medium contrast',
+  '    Image          237 : 180, corners 12, "Add caption" Label/Default/Medium, italic medium contrast',
   `    Diagnosis      name · ICD code label (${isPhone(device) ? 'Small' : 'Big'}, low contrast) · Toggle ${isPhone(device) ? 'Default' : 'XL'} + "Active problem" Figtree Medium ${isPhone(device) ? 13 : 15}px`,
   `    Order + Label  name, then a red alert label with the alert icon (${isPhone(device) ? 'Medium' : 'Big'})`,
   `    Previous note  previousNote on Text / Diagnosis / Order: icon/previousnote/outline ${isPhone(device) ? 16 : 20}px right before the text, 5px apart (hidden by default)`,
@@ -46,7 +46,7 @@ export const rtnFrameSpecLines = ({ device = 'web' }: { device?: RtnDevice }) =>
         '  Panel       elevated background, 1px super-soft line, corners 30px, up to 900px wide',
         `  Tabs        20px padding · Tabs (${device === 'ipad' ? 'iPad' : 'Web'}): Chart Prep · Previous Note · Current Note, up to 440px wide, left aligned`,
         '  Note        super-soft contrast background, 20px padding, 10px apart',
-        '  List        RTN Items, 20px apart · "Autosaved ✓" Figtree 12px low contrast, right aligned',
+        '  List        RTN Items, 20px apart · "Autosaved ✓" Caption/Regular low contrast, right aligned',
       ];
 
 export const rtnFrameSpecComment = (props: { device?: RtnDevice }) => asComment(rtnFrameSpecLines(props));

@@ -8,8 +8,8 @@
 .is-pn-summary,
 .is-pn-status,
 .is-pn-counter {
-  --is-pn-mono: 'Relative Mono Pro 10 Pitch', 'Relative Mono 10 Pitch', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
-  font-family: var(--is-font-ui);
+  --is-pn-mono: var(--is-font-family-mono);
+  font-family: var(--is-font-family-sans);
   color: var(--is-foreground-high-contrast-primary-foreground);
 }
 
@@ -40,9 +40,7 @@
   border-radius: 1000px;
   background: var(--is-status-background-positive);
   color: var(--is-foreground-high-contrast-primary-foreground-2);
-  font-family: var(--is-pn-mono);
-  font-size: 10px;
-  line-height: 18px;
+  font: var(--is-text-mono-small);
   pointer-events: none;
 }
 .is-pn-counter--iphone .is-pn-counter__badge {
@@ -51,14 +49,12 @@
   height: 16px;
   min-width: 16px;
   padding: 0 1px;
-  font-size: 9px;
 }
 .is-pn-counter--ipad .is-pn-counter__badge {
   top: -10px;
   right: -10px;
   height: 20px;
   min-width: 20px;
-  font-size: 12px;
 }
 
 /* ---------- Date and Provider ---------- */
@@ -80,27 +76,23 @@
   gap: 10px;
 }
 .is-pn-date__date {
-  font-weight: 600;
-  font-size: 15px;
+  font: var(--is-text-title-default);
   white-space: nowrap;
 }
 .is-pn-date__meta {
-  font-weight: 500;
-  font-size: 14px;
+  font: var(--is-text-label-default-medium);
 }
 .is-pn-date--iphone .is-pn-date__date {
-  font-size: 14px;
-  line-height: 18px;
+  font: var(--is-text-title-default);
 }
 .is-pn-date--iphone .is-pn-date__meta {
-  font-size: 13px;
-  line-height: 18px;
+  font: var(--is-text-label-default-medium);
 }
 .is-pn-date--ipad .is-pn-date__date {
-  font-size: 16px;
+  font: var(--is-text-title-ipad);
 }
 .is-pn-date--ipad .is-pn-date__meta {
-  font-size: 15px;
+  font: var(--is-text-label-ipad-medium);
 }
 
 /* ---------- Section (header + items) ---------- */
@@ -117,8 +109,7 @@
   margin: 0;
   padding: 10px 0;
   box-sizing: border-box;
-  font-weight: 500;
-  font-size: 16px;
+  font: var(--is-text-list-item-default);
   white-space: nowrap;
 }
 .is-pn-section--iphone .is-pn-section__header {
@@ -126,7 +117,7 @@
 }
 .is-pn-section--ipad .is-pn-section__header {
   height: 44px;
-  font-size: 17px;
+  font: var(--is-text-list-item-ipad);
 }
 .is-pn-section__items {
   display: flex;
@@ -166,7 +157,7 @@
 }
 .is-pn-item__text {
   margin: 0;
-  font-size: 15px;
+  font: var(--is-text-body-default);
   overflow-wrap: break-word;
 }
 
@@ -196,12 +187,11 @@
   gap: 10px;
 }
 .is-pn-summary__text {
-  font-size: 15px;
-  line-height: 18px;
+  font: var(--is-text-body-default);
   white-space: nowrap;
 }
 .is-pn-summary--ipad .is-pn-summary__text {
-  font-size: 17px;
+  font: var(--is-text-body-ipad);
 }
 
 /* Previous note icon: a round chip; overlapping in the compact row */
@@ -265,14 +255,11 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-weight: 600;
-  font-size: 16px;
-  line-height: 18px;
+  font: var(--is-text-title-default);
 }
 .is-pn-status__body {
   margin: 0;
-  font-size: 15px;
-  line-height: 20px;
+  font: var(--is-text-body-default);
   color: var(--is-foreground-medium-contrast-primary-foreground);
 }
 .is-pn-status__retry {
@@ -376,11 +363,10 @@
 }
 .is-pn-empty__title {
   margin: 0;
-  font-family: 'Season Mix', var(--is-font-ui);
-  font-size: 20px;
+  font: var(--is-text-display-small);
 }
 .is-pn-empty__body {
   margin: 0;
-  font-size: 14px;
+  font: var(--is-text-body-default);
   color: var(--is-foreground-medium-contrast-primary-foreground);
 }

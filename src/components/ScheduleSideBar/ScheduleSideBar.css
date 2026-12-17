@@ -13,7 +13,7 @@
   min-height: 0;
   background: var(--is-background-elevated-background);
   color: var(--is-foreground-high-contrast-primary-foreground);
-  font-family: var(--is-font-ui);
+  font-family: var(--is-font-family-sans);
 }
 .is-ssb--web {
   width: 420px;
@@ -66,9 +66,7 @@
   height: 40px;
 }
 .is-ssb__title {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 18px;
+  font: var(--is-text-label-default-medium);
 }
 .is-ssb__separator {
   width: 100%;
@@ -114,7 +112,7 @@
 }
 .is-ssb__empty {
   margin: 20px 0;
-  font-size: 13px;
+  font: var(--is-text-label-default-regular);
   text-align: center;
   color: var(--is-foreground-low-contrast-primary-foreground);
 }
@@ -167,9 +165,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 18px;
+  font: var(--is-text-label-default-medium);
   white-space: nowrap;
 }
 
@@ -182,7 +178,7 @@
   background: var(--is-background-elevated-background);
   box-shadow: 0 0 20px var(--is-shadow-basic-shadow, rgba(0, 0, 0, 0.15));
   color: var(--is-foreground-high-contrast-primary-foreground);
-  font-family: var(--is-font-ui);
+  font-family: var(--is-font-family-sans);
 }
 /* Filter with a Departments / Providers list open: the list sits 10px to the right of the panel, top aligned */
 .is-sched-filter {
@@ -252,14 +248,11 @@
 }
 .is-sched-panel__title {
   margin: 0;
-  font-family: 'Season Mix', var(--is-font-ui);
-  font-size: 20px;
-  font-weight: 400;
-  line-height: normal;
+  font: var(--is-text-display-small);
 }
 .is-sched-panel__subtitle {
   margin: 0;
-  font-size: 15px;
+  font: var(--is-text-body-default);
   color: var(--is-foreground-medium-contrast-primary-foreground);
 }
 /* Close: 16px, low contrast, 20px from the top right corner */
@@ -288,9 +281,7 @@
 }
 .is-sched-panel__label {
   margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 18px;
+  font: var(--is-text-label-default-semibold);
 }
 .is-sched-panel__options {
   display: flex;
@@ -307,9 +298,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 18px;
+  font: var(--is-text-label-default-semibold);
 }
 .is-sched-panel__footer {
   flex: none;
@@ -336,7 +325,7 @@
   border: 0;
   outline: 0;
   background: none;
-  font: 500 14px var(--is-font-ui);
+  font: var(--is-text-label-default-medium);
   color: var(--is-foreground-high-contrast-primary-foreground);
 }
 .is-sched-search input::placeholder {
@@ -347,9 +336,7 @@
 }
 .is-sched-panel__list-label {
   margin: 0;
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 18px;
+  font: var(--is-text-list-item-default);
 }
 /* An option's icon wrapper: no box of its own; only carries data-theme for the selected look */
 /* A filter option that isn't picked: only its 1px edge (Figma: the Secondary button with no fill) */
@@ -367,7 +354,7 @@
 }
 .is-sched-panel__empty {
   margin: 0;
-  font-size: 13px;
+  font: var(--is-text-label-default-regular);
   color: var(--is-foreground-low-contrast-primary-foreground);
 }
 
@@ -383,9 +370,7 @@
   padding: 10px;
 }
 .is-sched-cal__month {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 18px;
+  font: var(--is-text-title-default);
 }
 .is-sched-cal__grid {
   display: grid;
@@ -399,11 +384,9 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  font-weight: 600;
-  line-height: 18px;
 }
 .is-sched-cal__weekday {
-  font-size: 14px;
+  font: var(--is-text-label-default-semibold);
   color: var(--is-foreground-low-contrast-primary-foreground);
 }
 .is-sched-cal__day {
@@ -411,8 +394,7 @@
   border: 1px solid transparent;
   border-radius: 10px; /* Round M */
   background: none;
-  font-family: var(--is-font-ui);
-  font-size: 15px;
+  font: var(--is-text-title-default);
   color: var(--is-foreground-high-contrast-primary-foreground);
   cursor: pointer;
 }
@@ -470,9 +452,6 @@
 }
 .is-applied-filters-list__title {
   margin: 0;
-  font-family: var(--is-font-ui);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 18px;
+  font: var(--is-text-label-default-semibold);
   color: var(--is-foreground-high-contrast-primary-foreground);
 }

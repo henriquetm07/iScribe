@@ -9,7 +9,7 @@ const deviceName: Record<DropdownDevice, string> = { iphone: 'iPhone', ipad: 'iP
 const spec: Record<DropdownDevice, { height: number; padding: string; radius: string; icon: number; text: number }> = {
   web: { height: 28, padding: '5px 12px', radius: 'var(--is-round-m) → 10px', icon: 12, text: 13 },
   iphone: { height: 50, padding: '10px 20px', radius: 'var(--is-round-l) → 12px', icon: 16, text: 13 },
-  ipad: { height: 60, padding: '15px 20px', radius: 'var(--is-round-xl) → 16px', icon: 20, text: 14 },
+  ipad: { height: 60, padding: '15px 20px', radius: 'var(--is-round-xl) → 16px', icon: 20, text: 15 },
 };
 
 export const dropdownSpecLines = (p: Partial<DropdownProps>) => {
@@ -26,7 +26,7 @@ export const dropdownSpecLines = (p: Partial<DropdownProps>) => {
     '  Background  Default: var(--is-surface-super-soft-contrast-background)',
     '              Hover: var(--is-button-secondary-active-bg), corners + 1/8 of the height (as the secondary Button)',
     '              Active (open): var(--is-surface-medium-contrast-background)',
-    `  Text        Figtree Medium ${s.text}px / 18px, var(--is-foreground-high-contrast-primary-foreground)`,
+    `  Text        ${s.text === 13 ? 'Label/Default/Medium' : 'Label/iPad/Medium'}, var(--is-foreground-high-contrast-primary-foreground)`,
     `  Icon        ${s.icon}px, <Icon name="chevron-down" /> · <Icon name="chevron-up" /> when active`,
     '',
     'MENU (when active) → <SelectionList /> (see Components / Selection List)',

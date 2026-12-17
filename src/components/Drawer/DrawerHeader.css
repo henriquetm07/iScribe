@@ -9,7 +9,7 @@
   align-items: flex-start;
   gap: 10px;
   width: 100%;
-  font-family: var(--is-font-ui);
+  font-family: var(--is-font-family-sans);
 }
 .is-drawer-title__icon {
   display: flex;
@@ -38,15 +38,12 @@
 }
 .is-drawer-title__name {
   margin: 0;
-  font-family: 'Season Mix', var(--is-font-ui);
-  font-size: 20px;
-  font-weight: 400;
-  line-height: normal;
+  font: var(--is-text-display-small);
   white-space: nowrap;
   color: var(--is-foreground-high-contrast-primary-foreground);
 }
 .is-drawer-title--ipad .is-drawer-title__name {
-  font-size: 24px;
+  font: var(--is-text-display-medium);
 }
 /* Title and its count badge (Figma "Name plus notification") */
 .is-drawer-title__row {
@@ -68,9 +65,7 @@
   border-radius: var(--is-full-round, 1000px);
   background: var(--is-status-background-positive);
   color: var(--is-foreground-high-contrast-primary-foreground-2);
-  font-family: 'Relative Mono Pro 10 Pitch', 'Relative Mono 10 Pitch', ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 9px;
-  line-height: 18px;
+  font: var(--is-text-mono-small);
   overflow: hidden;
 }
 .is-drawer-title--ipad .is-drawer-title__count,
@@ -78,17 +73,14 @@
   min-width: 20px;
   height: 20px;
   padding: 0 2px;
-  font-size: 12px;
 }
 .is-drawer-title__description {
   margin: 0;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: normal;
+  font: var(--is-text-body-default);
   color: var(--is-foreground-medium-contrast-primary-foreground);
 }
 .is-drawer-title--web .is-drawer-title__description {
-  font-size: 13px;
+  font: var(--is-text-label-default-regular);
 }
 
 /* ---------- Drawer Header ---------- */
@@ -103,7 +95,7 @@
   min-height: 60px;
   padding: 20px;
   background: var(--is-surface-super-soft-contrast-background);
-  font-family: var(--is-font-ui);
+  font-family: var(--is-font-family-sans);
 }
 .is-drawer-header--ipad,
 .is-drawer-header--web {
@@ -167,11 +159,11 @@
   border: 0;
   outline: 0;
   background: none;
-  font: 500 14px var(--is-font-ui);
+  font: var(--is-text-label-default-medium);
   color: var(--is-foreground-high-contrast-primary-foreground);
 }
 .is-drawer-header--ipad .is-drawer-search input {
-  font-size: 15px;
+  font: var(--is-text-label-ipad-medium);
 }
 .is-drawer-search input::placeholder {
   color: var(--is-foreground-medium-contrast-primary-foreground);
@@ -216,9 +208,7 @@
   border-radius: 1000px;
   background: var(--is-status-foreground-positive-pw);
   color: var(--is-foreground-high-contrast-secondary-foreground-2);
-  font-family: 'Relative Mono Pro 10 Pitch', 'Relative Mono 10 Pitch', ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 12px;
-  line-height: 18px;
+  font: var(--is-text-mono-small);
   pointer-events: none;
 }
 .is-drawer-header--iphone .is-drawer-header__badge {
@@ -226,5 +216,4 @@
   height: 16px;
   min-width: 16px;
   padding: 0 1px;
-  font-size: 9px;
 }

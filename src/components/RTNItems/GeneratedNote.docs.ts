@@ -6,9 +6,9 @@ import { asComment } from '../Button/Button.docs';
 
 const itemLines = [
   '  Card        var(--is-background-elevated-background), 20px corners, padding 10px 12px, 10px gaps',
-  '  Header      title Figtree Medium 16px · Copy Icon Button (secondary, Regular 40px); a check once copied',
+  '  Header      title List Item/Default · Copy Icon Button (secondary, Regular 40px); a check once copied',
   '  Divider     1px var(--is-surface-soft-contrast-background)',
-  '  Text        Figtree Regular 13px, line height 1.3, line breaks kept',
+  '  Text        Body/Default, line breaks kept',
 ];
 
 export const generatedNoteItemSpecComment = () => asComment(['RTN Item (Generated Note) · Web', '', ...itemLines]);
@@ -23,9 +23,9 @@ export const generatedNoteFrameSpecComment = (tab: string) =>
     '  Copy        copyable (default): patients not integrated with an EHR. Integrated patients: no copy buttons',
     '  Body        var(--is-surface-super-soft-contrast-background), 20px padding',
     tab === 'transcript'
-      ? '  Search      40px, elevated background, 12px corners, 20px magnifier, Red Hat Text Medium 13px;\n' +
+      ? '  Search      40px, elevated background, 12px corners, 20px magnifier, Label/Default/Medium;\n' +
         '              highlights the matches and hides the lines without any\n' +
-        '  Transcript  Red Hat Text Regular 15px, line height 1.3, "[hh:mm:ss] text", a blank line between'
+        '  Transcript  Body/Default, "[hh:mm:ss] text", a blank line between'
       : '  Sections    RTN Item (Generated Note) cards, 20px apart',
     ...(tab === 'transcript' ? [] : ['', ...itemLines]),
   ]);

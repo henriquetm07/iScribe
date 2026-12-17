@@ -14,7 +14,7 @@
   padding: 12px;
   border: 1px dashed var(--is-surface-soft-contrast-background);
   border-radius: var(--is-round-xl);
-  font-family: var(--is-font-ui);
+  font-family: var(--is-font-family-sans);
   color: var(--is-foreground-high-contrast-primary-foreground);
 }
 .is-sl-editor__head {

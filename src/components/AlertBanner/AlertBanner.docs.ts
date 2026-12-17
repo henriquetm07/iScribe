@@ -19,7 +19,7 @@ export const alertBannerSpecComment = (kind: AlertBannerKind = 'critical', layou
     `  Icon        ${kind === 'upgrade' ? 'icon/ai flat' : 'icon/alert'} 20px${kind === 'critical' ? ', Status Alert (red)' : ''}${
       layout === 'inline' ? ', 12px from the text' : ' in a 40px box, 5px from the text'
     }`,
-    '  Text        title Figtree SemiBold 13px over the message Figtree 13px, 5px apart, high contrast;',
+    '  Text        title Label/Default/SemiBold over the message Label/Default/Regular, 5px apart, high contrast;',
     '              "contact support" Figtree Medium, underlined',
     `  Right       10px apart: ${
       kind === 'upgrade' ? 'Button Primary in Button Accent "Upgrade now"' : 'Button Secondary "Reprocess" (icon/reload)'

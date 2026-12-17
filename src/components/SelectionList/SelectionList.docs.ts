@@ -23,7 +23,7 @@ export const selectionListItemSpecLines = (p: Partial<SelectionListItemProps>) =
     '  Corners     var(--is-round-l) → 12px',
     '',
     'TEXT',
-    `  Figtree SemiBold 13px, ${p.destructive ? 'var(--is-status-foreground-alert) (red)' : 'var(--is-foreground-high-contrast-primary-foreground)'}`,
+    `  Label/Default/SemiBold, ${p.destructive ? 'var(--is-status-foreground-alert) (red)' : 'var(--is-foreground-high-contrast-primary-foreground)'}`,
     '  Long labels end with …',
     '',
     'STATES',

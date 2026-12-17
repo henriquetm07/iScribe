@@ -38,7 +38,7 @@ export const appointmentStatusSpecLines = (status: AppointmentStatusValue = 'new
         '',
         'LABEL (AppointmentStatus, Figma "Appointment Status")',
         '  Layout      icon, then the label 8px to its right, centred',
-        '  Label       Figtree Medium 11px / 18px, var(--is-foreground-high-contrast-primary-foreground)',
+        '  Label       Caption/Medium, var(--is-foreground-high-contrast-primary-foreground)',
       ]
     : []),
 ];

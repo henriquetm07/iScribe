@@ -8,7 +8,7 @@
   overflow: clip;
   background: var(--is-background-elevated-background);
   color: var(--is-foreground-high-contrast-primary-foreground);
-  font-family: var(--is-font-ui);
+  font-family: var(--is-font-family-sans);
 }
 
 /* In line: a card, 16px corners, a 1px edge */
@@ -72,15 +72,11 @@
 .is-alert-banner__title,
 .is-alert-banner__message {
   margin: 0;
-  font-size: 13px;
-  line-height: normal;
+  font: var(--is-text-label-default-regular);
 }
-/* In line, Non-critical and Upgrade: 18px lines (as in Figma) */
-.is-alert-banner--inline:not(.is-alert-banner--critical) :is(.is-alert-banner__title, .is-alert-banner__message) {
-  line-height: 18px;
-}
+
 .is-alert-banner__title {
-  font-weight: 600;
+  font: var(--is-text-label-default-semibold);
 }
 .is-alert-banner__message a {
   color: inherit;
