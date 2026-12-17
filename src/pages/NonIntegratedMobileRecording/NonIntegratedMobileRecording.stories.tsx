@@ -22,7 +22,8 @@ type Story = StoryObj<typeof meta>;
  * - **Record**: tap the mic in Focus Mode; tap stop, then play back, scrub, or tap the mic to record more.
  * - **Under 5 seconds**: stopping asks to keep recording a bit longer (Modal BG + Popup Message), and Generate Note waits.
  * - **The note**: drag its top edge (or scroll) up to cover the recorder — the Mini Record Widget takes over next to
- *   Patient, on the same recording — or down to leave only the recorder and an Add button. + on Macros, Diagnoses or
+ *   Patient, on the same recording — or down to leave only the recorder and an Add button (Review Note once the note
+ *   is generated). + on Macros, Diagnoses or
  *   Orders opens its Drawer.
  * - **Menu while recording**: the sandwich asks to stop the recording first.
  * - **Stop**: as in the web app, the + on Macros, Diagnoses and Orders turns into a spinner while the recording is

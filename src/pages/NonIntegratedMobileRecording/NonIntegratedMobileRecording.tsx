@@ -258,9 +258,16 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
 
         {sheet === 'collapsed' && (
           <div className="is-nimr__add">
-            <Button variant="secondary" size={d.addSize} rounded iconLeft={<Icon name="add" />} onClick={() => setSheet('default')}>
-              Add
-            </Button>
+            {/* Before a note is generated: + Add brings the note back. After: Review Note opens the note in review */}
+            {review === 'off' ? (
+              <Button variant="secondary" size={d.addSize} rounded iconLeft={<Icon name="add" />} onClick={() => setSheet('default')}>
+                Add
+              </Button>
+            ) : (
+              <Button variant="secondary" size={d.addSize} rounded onClick={() => setSheet('expanded')}>
+                Review Note
+              </Button>
+            )}
           </div>
         )}
 
