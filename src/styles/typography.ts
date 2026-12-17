@@ -13,8 +13,10 @@ export interface TextStyle {
   size: number;
   weight: 400 | 500 | 600;
   lineHeight: number;
-  /** Letter spacing in em (Figma %), when not 0 */
-  letterSpacing?: number;
+  /** Letter spacing as CSS (Figma % → em), when not 0 */
+  letterSpacing?: string;
+  /** Figma text case Upper */
+  textTransform?: 'uppercase';
   description: string;
 }
 
@@ -31,7 +33,8 @@ const s = (
   weight: 400 | 500 | 600,
   lineHeight: number,
   description: string,
-  letterSpacing?: number,
+  letterSpacing?: string,
+  textTransform?: 'uppercase',
 ): TextStyle => ({
   name,
   cssVar: `--is-text-${name.toLowerCase().replace(/[/\s]+/g, '-')}`,
@@ -41,6 +44,7 @@ const s = (
   lineHeight,
   description,
   ...(letterSpacing ? { letterSpacing } : {}),
+  ...(textTransform ? { textTransform } : {}),
 });
 
 /** In the order of the Figma style list, grouped */
@@ -63,9 +67,13 @@ export const textStyles: TextStyle[] = [
   s('Caption/SemiBold', 'sans', 12, 600, 16, 'Small tabs and compact names'),
   s('Caption/Medium', 'sans', 12, 500, 16, 'Emphasised captions and status'),
   s('Caption/Regular', 'sans', 12, 400, 16, 'Captions, status and metadata'),
-  s('Mono/Timer Large', 'mono', 60, 400, 72, 'Recording timer (iPad)', -0.01),
-  s('Mono/Timer', 'mono', 30, 400, 36, 'Recording timer', -0.01),
+  s('Mono/Timer Large', 'mono', 60, 400, 72, 'Recording timer (iPad)', '-0.01em'),
+  s('Mono/Timer', 'mono', 30, 400, 36, 'Recording timer', '-0.01em'),
   s('Mono/Large', 'mono', 15, 400, 20, 'Times, counts and codes (iPad)'),
   s('Mono/Default', 'mono', 13, 400, 18, 'Times, counts and codes'),
   s('Mono/Small', 'mono', 10, 400, 14, 'Small counts and times'),
+  s('Focus Mode/Clock/iPad', 'mono', 80, 400, 96, 'Focus mode recording clock (iPad)', '-0.01em'),
+  s('Focus Mode/Clock/Default', 'mono', 50, 400, 60, 'Focus mode recording clock (iPhone)', '-0.01em'),
+  s('Focus Mode/Hint/iPad', 'sans', 17, 500, 22, 'Focus mode hint (iPad)', '0.75px', 'uppercase'),
+  s('Focus Mode/Hint/Default', 'sans', 15, 500, 20, 'Focus mode hint (iPhone)', '0.75px', 'uppercase'),
 ];

@@ -162,9 +162,9 @@
 .is-rec-time--recording {
   color: var(--is-status-foreground-alert);
 }
-/* Focus Mode clock: Mono Timer (iPad Timer Large), -1% letter spacing */
+/* Focus Mode clock: Focus Mode / Clock (Default · iPad), -1% letter spacing */
 .is-rec-time--focus {
-  letter-spacing: var(--is-text-mono-timer-letter-spacing);
+  letter-spacing: var(--is-text-focus-mode-clock-default-letter-spacing);
 }
 
 /* ---------- Playback ---------- */
@@ -333,11 +333,12 @@
 .is-rec-focus__hint {
   margin: 0;
   color: var(--is-foreground-medium-contrast-primary-foreground);
-  font: var(--is-text-list-item-default);
-  text-transform: uppercase;
+  font: var(--is-text-focus-mode-hint-default);
+  letter-spacing: var(--is-text-focus-mode-hint-default-letter-spacing);
+  text-transform: var(--is-text-focus-mode-hint-default-text-transform);
 }
 .is-rec-focus--ipad .is-rec-focus__hint {
-  font: var(--is-text-list-item-ipad);
+  font: var(--is-text-focus-mode-hint-ipad);
 }
 .is-rec-focus__bottom {
   display: flex;

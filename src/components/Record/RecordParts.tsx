@@ -368,15 +368,15 @@ const WaveBars = ({ bars, live, intro, className, style }: { bars?: number; live
 
 export type RecordTimeSize = 'small' | 'medium' | 'large' | 'focus';
 
-/** Font style per device and size (Foundations / Typography): Mono Default · Large · Timer · Timer Large.
+/** Font style per device and size (Foundations / Typography): Mono Default · Large · Focus Mode Clock.
  *  The iPad mini widget's 18px time has no style in Figma. */
 const timeFont: Record<RecordDevice, Record<RecordTimeSize, string>> = {
-  iphone: { small: 'var(--is-text-mono-default)', medium: 'var(--is-text-mono-default)', large: 'var(--is-text-mono-large)', focus: 'var(--is-text-mono-timer)' },
+  iphone: { small: 'var(--is-text-mono-default)', medium: 'var(--is-text-mono-default)', large: 'var(--is-text-mono-large)', focus: 'var(--is-text-focus-mode-clock-default)' },
   ipad: {
     small: 'var(--is-text-mono-large)',
     medium: 'var(--is-text-mono-large)',
     large: 'var(--is-font-weight-regular) 18px / 22px var(--is-font-family-mono)',
-    focus: 'var(--is-text-mono-timer-large)',
+    focus: 'var(--is-text-focus-mode-clock-ipad)',
   },
 };
 

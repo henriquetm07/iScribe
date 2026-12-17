@@ -1,7 +1,7 @@
 /* Font styles — Figma text styles and the Font variables they use (Family, Size, Weight, Line Height).
  * Use a whole style with  font: var(--is-text-…);  (e.g. var(--is-text-body-default)), or the class .is-text-…
- * Mono/Timer styles also set letter spacing: add  letter-spacing: var(--is-text-mono-timer-letter-spacing).
- * See Foundations / Typography. */
+ * Styles with letter spacing or upper case (Mono/Timer, Focus Mode) also have  --is-text-…-letter-spacing
+ * and  --is-text-…-text-transform; the classes apply them. See Foundations / Typography. */
 :root {
   /* Family */
   --is-font-family-sans: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -18,7 +18,9 @@
   --is-font-size-24: 24px;
   --is-font-size-30: 30px;
   --is-font-size-40: 40px;
+  --is-font-size-50: 50px;
   --is-font-size-60: 60px;
+  --is-font-size-80: 80px;
 
   /* Weight */
   --is-font-weight-regular: 400;
@@ -35,7 +37,9 @@
   --is-line-height-30: 30px;
   --is-line-height-36: 36px;
   --is-line-height-48: 48px;
+  --is-line-height-60: 60px;
   --is-line-height-72: 72px;
+  --is-line-height-96: 96px;
 
   /* Styles */
   --is-text-display-xl: var(--is-font-weight-regular) var(--is-font-size-40) / var(--is-line-height-48) var(--is-font-family-display);
@@ -63,6 +67,16 @@
   --is-text-mono-large: var(--is-font-weight-regular) var(--is-font-size-15) / var(--is-line-height-20) var(--is-font-family-mono);
   --is-text-mono-default: var(--is-font-weight-regular) var(--is-font-size-13) / var(--is-line-height-18) var(--is-font-family-mono);
   --is-text-mono-small: var(--is-font-weight-regular) var(--is-font-size-10) / var(--is-line-height-14) var(--is-font-family-mono);
+  --is-text-focus-mode-clock-ipad: var(--is-font-weight-regular) var(--is-font-size-80) / var(--is-line-height-96) var(--is-font-family-mono);
+  --is-text-focus-mode-clock-ipad-letter-spacing: -0.01em;
+  --is-text-focus-mode-clock-default: var(--is-font-weight-regular) var(--is-font-size-50) / var(--is-line-height-60) var(--is-font-family-mono);
+  --is-text-focus-mode-clock-default-letter-spacing: -0.01em;
+  --is-text-focus-mode-hint-ipad: var(--is-font-weight-medium) var(--is-font-size-17) / var(--is-line-height-22) var(--is-font-family-sans);
+  --is-text-focus-mode-hint-ipad-letter-spacing: 0.75px;
+  --is-text-focus-mode-hint-ipad-text-transform: uppercase;
+  --is-text-focus-mode-hint-default: var(--is-font-weight-medium) var(--is-font-size-15) / var(--is-line-height-20) var(--is-font-family-sans);
+  --is-text-focus-mode-hint-default-letter-spacing: 0.75px;
+  --is-text-focus-mode-hint-default-text-transform: uppercase;
 }
 
 /* One class per style */
@@ -136,4 +150,22 @@
 }
 .is-text-mono-small {
   font: var(--is-text-mono-small);
+}
+.is-text-focus-mode-clock-ipad {
+  font: var(--is-text-focus-mode-clock-ipad);
+  letter-spacing: var(--is-text-focus-mode-clock-ipad-letter-spacing);
+}
+.is-text-focus-mode-clock-default {
+  font: var(--is-text-focus-mode-clock-default);
+  letter-spacing: var(--is-text-focus-mode-clock-default-letter-spacing);
+}
+.is-text-focus-mode-hint-ipad {
+  font: var(--is-text-focus-mode-hint-ipad);
+  letter-spacing: var(--is-text-focus-mode-hint-ipad-letter-spacing);
+  text-transform: var(--is-text-focus-mode-hint-ipad-text-transform);
+}
+.is-text-focus-mode-hint-default {
+  font: var(--is-text-focus-mode-hint-default);
+  letter-spacing: var(--is-text-focus-mode-hint-default-letter-spacing);
+  text-transform: var(--is-text-focus-mode-hint-default-text-transform);
 }

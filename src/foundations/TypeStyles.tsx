@@ -43,9 +43,15 @@ const Row = ({ style }: { style: TextStyle }) => (
     <td className="is-type__sample-cell">
       <span
         className="is-type__sample"
-        style={{ font: `var(${style.cssVar})`, letterSpacing: style.letterSpacing ? `${style.letterSpacing}em` : undefined }}
+        style={{ font: `var(${style.cssVar})`, letterSpacing: style.letterSpacing, textTransform: style.textTransform }}
       >
-        {style.family === 'mono' ? '00:42' : style.name.split('/')[0] === 'Display' ? 'Your note is on the way' : 'Sarah Johnson, 42'}
+        {style.family === 'mono'
+          ? '00:42'
+          : style.name.startsWith('Display')
+            ? 'Your note is on the way'
+            : style.name.startsWith('Focus Mode')
+              ? 'Ready to Record'
+              : 'Sarah Johnson, 42'}
       </span>
     </td>
     <td>
@@ -55,7 +61,9 @@ const Row = ({ style }: { style: TextStyle }) => (
     <td className="is-type__spec">
       {fontFamilies[style.family].name} {style.family === 'sans' ? WEIGHT[style.weight] : ''}
       <br />
-      {style.size}px / {style.lineHeight}px{style.letterSpacing ? ` · ${style.letterSpacing * 100}%` : ''}
+      {style.size}px / {style.lineHeight}px
+      {style.letterSpacing ? ` · ${style.letterSpacing.endsWith('em') ? `${parseFloat(style.letterSpacing) * 100}%` : style.letterSpacing}` : ''}
+      {style.textTransform ? ' · Upper case' : ''}
     </td>
     <td>
       <Copy value={`font: var(${style.cssVar});`} />
@@ -63,7 +71,7 @@ const Row = ({ style }: { style: TextStyle }) => (
   </tr>
 );
 
-/** Every Figma text style in one group (Display, Title, List Item, Body, Label, Caption, Mono) */
+/** Every Figma text style in one group (Display, Title, List Item, Body, Label, Caption, Mono, Focus Mode) */
 export const TextStyleTable = ({ group }: { group: string }) => (
   <div className="is-type__scroll">
     <table className="is-type">
