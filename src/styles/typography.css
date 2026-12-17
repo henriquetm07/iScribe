@@ -14,6 +14,7 @@
   --is-font-size-13: 13px;
   --is-font-size-15: 15px;
   --is-font-size-17: 17px;
+  --is-font-size-18: 18px;
   --is-font-size-20: 20px;
   --is-font-size-24: 24px;
   --is-font-size-30: 30px;
@@ -71,10 +72,10 @@
   --is-text-focus-mode-clock-ipad-letter-spacing: -0.01em;
   --is-text-focus-mode-clock-default: var(--is-font-weight-regular) var(--is-font-size-50) / var(--is-line-height-60) var(--is-font-family-mono);
   --is-text-focus-mode-clock-default-letter-spacing: -0.01em;
-  --is-text-focus-mode-hint-ipad: var(--is-font-weight-medium) var(--is-font-size-17) / var(--is-line-height-22) var(--is-font-family-sans);
+  --is-text-focus-mode-hint-ipad: var(--is-font-weight-medium) var(--is-font-size-18) / var(--is-line-height-22) var(--is-font-family-sans);
   --is-text-focus-mode-hint-ipad-letter-spacing: 0.75px;
   --is-text-focus-mode-hint-ipad-text-transform: uppercase;
-  --is-text-focus-mode-hint-default: var(--is-font-weight-medium) var(--is-font-size-15) / var(--is-line-height-20) var(--is-font-family-sans);
+  --is-text-focus-mode-hint-default: var(--is-font-weight-medium) var(--is-font-size-12) / var(--is-line-height-16) var(--is-font-family-sans);
   --is-text-focus-mode-hint-default-letter-spacing: 0.75px;
   --is-text-focus-mode-hint-default-text-transform: uppercase;
 }

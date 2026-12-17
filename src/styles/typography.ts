@@ -74,6 +74,6 @@ export const textStyles: TextStyle[] = [
   s('Mono/Small', 'mono', 10, 400, 14, 'Small counts and times'),
   s('Focus Mode/Clock/iPad', 'mono', 80, 400, 96, 'Focus mode recording clock (iPad)', '-0.01em'),
   s('Focus Mode/Clock/Default', 'mono', 50, 400, 60, 'Focus mode recording clock (iPhone)', '-0.01em'),
-  s('Focus Mode/Hint/iPad', 'sans', 17, 500, 22, 'Focus mode hint (iPad)', '0.75px', 'uppercase'),
-  s('Focus Mode/Hint/Default', 'sans', 15, 500, 20, 'Focus mode hint (iPhone)', '0.75px', 'uppercase'),
+  s('Focus Mode/Hint/iPad', 'sans', 18, 500, 22, 'Focus mode hint (iPad)', '0.75px', 'uppercase'),
+  s('Focus Mode/Hint/Default', 'sans', 12, 500, 16, 'Focus mode hint (iPhone)', '0.75px', 'uppercase'),
 ];
