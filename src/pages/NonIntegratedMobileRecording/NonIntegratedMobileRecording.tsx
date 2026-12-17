@@ -33,9 +33,10 @@ const ORDER: Sheet[] = ['collapsed', 'default', 'expanded'];
 
 /** Recordings shorter than this can't be sent (Figma "Stopping when audio < 5s") */
 const MIN_SECONDS = 5;
-/** As in the web app: a stopped recording is processed for 3s (spinners on +), the note is generated in 3s */
+/** As in the web app: a stopped recording is processed for 3s (spinners on +) */
 const PROCESS_MS = 3000;
-const GENERATE_MS = 3000;
+/** After the Generate Note knob shows its check mark, before the bar becomes Mark as Complete */
+const CHECK_HOLD_MS = 700;
 
 /** Topics on the note, as in Figma. Their + opens the matching Drawer. */
 const TOPICS: DrawerSampleKind[] = ['macros', 'diagnoses', 'orders'];
@@ -92,6 +93,10 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
   const [processing, setProcessing] = useState(false);
   const [processed, setProcessed] = useState(false);
   const [review, setReview] = useState<'off' | 'generating' | 'ready'>('off');
+  // The bar switches to Mark as Complete only once the note has finished generating
+  const [completeBar, setCompleteBar] = useState(false);
+  // A fresh Generate Note slider each time a note is replaced
+  const [take, setTake] = useState(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms));
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -128,6 +133,8 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
   const confirmResume = () => {
     setPopup(null);
     setReview('off');
+    setCompleteBar(false);
+    setTake((t) => t + 1);
     setSheet('default');
     rec.resume();
   };
@@ -220,15 +227,18 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
     setProcessing(false);
     setProcessed(false);
     setReview('off');
+    setCompleteBar(false);
     setRound((r) => r + 1);
   };
+  // Generate Note: the note opens in review at once, with its skeleton, while the knob spins. The skeleton ends when
+  // the knob's spinner becomes the check mark; a moment later the bar becomes Mark as Complete.
   const onGenerate = () => {
-    // Let the slider's check mark play, then open the note in review over the recorder
-    later(() => {
-      setReview('generating');
-      setSheet('expanded');
-      later(() => setReview('ready'), GENERATE_MS);
-    }, 900);
+    setReview('generating');
+    setSheet('expanded');
+  };
+  const onGenerated = () => {
+    setReview('ready');
+    later(() => setCompleteBar(true), CHECK_HOLD_MS);
   };
   const onComplete = () => {
     // Marked as Complete: the next visit starts from a fresh recording
@@ -332,8 +342,17 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
       {/* Generate Note once the recording (5 seconds or more) is processed; Mark as Complete on the note in review */}
       {canSend && (
         <div className="is-nimr__bottom">
-          {review === 'off' ? (
-            <BottomTab key={`g${round}`} device={device} content="slide" sendLabel="Generate Note" sentLabel="Generating Note" showReview={false} onSend={onGenerate} />
+          {!completeBar ? (
+            <BottomTab
+              key={`g${round}-${take}`}
+              device={device}
+              content="slide"
+              sendLabel="Generate Note"
+              sentLabel="Note Generated"
+              showReview={false}
+              onSend={onGenerate}
+              onSendComplete={onGenerated}
+            />
           ) : (
             <BottomTab
               key={`c${round}`}

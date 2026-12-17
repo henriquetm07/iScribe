@@ -15,6 +15,8 @@ export interface SendSliderProps {
   sentLabel?: string;
   /** Called once when the knob is dragged all the way to the end (or Enter/Space on the knob) */
   onSend?: () => void;
+  /** Called when the knob's spinner turns into the check mark (the end of the sending animation) */
+  onCheck?: () => void;
   /** Control the sent state from outside. Leave undefined to let the slider manage it. */
   sent?: boolean;
   disabled?: boolean;
@@ -36,6 +38,7 @@ export const SendSlider = ({
   label = 'Send to EHR',
   sentLabel = 'Sent to EHR',
   onSend,
+  onCheck,
   sent: sentProp,
   disabled = false,
   progress,
@@ -123,7 +126,18 @@ export const SendSlider = ({
       <IconButton
         ref={knobRef}
         className="is-send-slider__knob"
-        icon={sent ? <ArrowToCheck onCheck={() => setCheckShown(true)} /> : <Icon name="arrow-right" />}
+        icon={
+          sent ? (
+            <ArrowToCheck
+              onCheck={() => {
+                setCheckShown(true);
+                onCheck?.();
+              }}
+            />
+          ) : (
+            <Icon name="arrow-right" />
+          )
+        }
         label={sent ? sentLabel : `${label} — drag to the end, or press Enter`}
         variant="primary"
         size={device === 'ipad' ? 'xxl' : 'xl'}
