@@ -225,12 +225,12 @@ export interface WavesProps {
   style?: CSSProperties;
 }
 
-/** Recording waveform (Figma "Waves"): 2px red bars, 3px apart */
+/** Recording waveform (Figma "Waves"): 3px red bars, 3px apart */
 export const Waves = ({ size = 'default', device = 'iphone', bars, live = true, intro = false, className = '', style }: WavesProps) => {
   if (size === 'mini') {
     // The outer bars are nearly dots (one bar-width tall); the inner three carry the wave
     const heights = device === 'ipad' ? [4, 28, 17, 35, 4] : [3, 13, 8, 16, 3];
-    const dot = device === 'ipad' ? 3 : 2;
+    const dot = 3;
     return (
       <span
         className={`is-rec-waves is-rec-waves--mini is-rec-waves--${device}${live ? ' is-rec-waves--live' : ''}${intro ? ' is-rec-waves--intro' : ''} ${className}`}
@@ -262,8 +262,8 @@ export const Waves = ({ size = 'default', device = 'iphone', bars, live = true, 
   return <WaveBars bars={bars} live={live} intro={intro} className={className} style={style} />;
 };
 
-/** Bar pitch: 2px bar + 3px gap */
-const PITCH = 5;
+/** Bar pitch: 3px bar + 3px gap */
+const PITCH = 6;
 
 /**
  * The long waveform, moving like a voice-memo recorder: every bar glides on its own (eased in and out, ~0.3–0.5s)
@@ -272,7 +272,7 @@ const PITCH = 5;
  */
 /** Tallest bar (px) and the dot it drops to */
 const WAVE_MAX = 39;
-const WAVE_MIN = 2;
+const WAVE_MIN = 3;
 /** How fast the bars glide, against the reference recording (1 = its pace) */
 const WAVE_SPEED = 1.4;
 /** Mini waves' intro: the centre bars start growing first; bars towards the ends up to this much later (s) */

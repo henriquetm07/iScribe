@@ -45,7 +45,7 @@ export const rtnHeaderSpecLines = (p: Partial<RTNHeaderProps>) => [
   '  Default     Start Recording: primary, 60px pill, padding 20px, 12px gap, 22px mic, 15px SemiBold',
   '  Recording   120px pill (var(--is-surface-super-soft-contrast-background), 1px',
   '              var(--is-surface-soft-contrast-background) border), padding 0 30px, 20px gaps:',
-  '              web mini waves (18 bars, 87 × 40px) · time Relative Mono 18px in',
+  '              web mini waves (15 bars, 87 × 40px) · time Relative Mono 18px in',
   '              var(--is-status-foreground-alert) · 60px red Stop (22px icon)',
   '  Playback    the same pill, full width: 40px play/pause ("play-pause" animated icon) ·',
   '              timeline (14px title, 5px bar var(--is-labels-accent) on',

@@ -93,22 +93,17 @@
 /* Each bar is a stick with fully rounded caps: its height changes (not a stretch), so the caps stay round */
 .is-rec-waves > i {
   flex: none;
-  width: 2px;
+  width: 3px;
   height: var(--h);
   border-radius: 999px;
   background: currentColor;
 }
 .is-rec-waves--mini {
-  gap: 2px;
   height: 20px;
   color: var(--is-status-foreground-alert);
 }
 .is-rec-waves--mini.is-rec-waves--ipad {
-  gap: 3px;
   height: 40px;
-}
-.is-rec-waves--mini.is-rec-waves--ipad > i {
-  width: 3px;
 }
 /* While recording, each mini bar rises and falls (the long waves are moved by RecordParts' WaveBars instead,
    like live speech) */
@@ -302,7 +297,7 @@
 }
 
 /* ---------- Mini Record Widget ---------- */
-/* Web mini waves (Figma Waves · Web · Mini): 18 bars, 87 × 40px */
+/* Web mini waves (Figma Waves · Web · Mini): 15 bars, 87 × 40px */
 .is-rec-waves--web-mini {
   flex: none;
   width: 87px;

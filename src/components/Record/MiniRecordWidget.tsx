@@ -22,11 +22,11 @@ export interface MiniRecordWidgetProps {
 const size = { iphone: { round: 40, icon: 16 }, ipad: { round: 80, icon: 28 }, web: { round: 40, icon: 16 } } as const;
 
 /** Bars in the web mini waves (Figma Waves · Device=Web, Size=Mini: 87 × 40px) */
-const WEB_BARS = 18;
+const WEB_BARS = 15;
 
 /**
  * Mini Record Widget (Figma "Mini Record Widget"): time and one round button, right-aligned.
- * iPhone and iPad follow Figma; Web uses the web mini waves (18 bars) while recording.
+ * iPhone and iPad follow Figma; Web uses the web mini waves (15 bars) while recording.
  * Dark mic to start, red stop while recording (with small waves), white mic to record again.
  */
 export const MiniRecordWidget = ({ device = 'iphone', state = 'idle', duration = 30, onStateChange, recorder, className = '', style }: MiniRecordWidgetProps) => {

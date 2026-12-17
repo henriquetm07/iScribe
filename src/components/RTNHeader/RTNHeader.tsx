@@ -942,7 +942,7 @@ export interface RTNHeaderRecordProps {
 }
 
 /** Bars in the web mini waves (Figma Waves · Device=Web, Size=Mini: 87 × 40px) */
-const WEB_BARS = 18;
+const WEB_BARS = 15;
 
 /**
  * Figma "RTN Header Web Record Feature": Start Recording (Default) → waves, red time and Stop (Recording) →

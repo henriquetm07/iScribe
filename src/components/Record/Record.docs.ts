@@ -17,7 +17,7 @@ const stateName: Record<RecordState, string> = {
 
 const sharedLines = [
   'SHARED PARTS',
-  '  Waves       2px red bars (var(--is-labels-alert)), 3px apart, round caps, full colour; while recording they',
+  '  Waves       3px red bars (var(--is-labels-alert)), 3px apart, round caps, full colour; while recording they',
   '              move like a voice-memo recorder: each bar glides on its own (eased, ~0.3–0.5s) to a new random',
   '              height; up to 39px across the middle, falling off quickly to 2px dots towards the ends',
   '              on the first Start, every bar begins as a dot and grows out from the centre',
@@ -74,7 +74,7 @@ export const miniRecordSpecLines = (p: Partial<MiniRecordWidgetProps>) => {
     `  Time        ${ipad ? 'Relative Mono 18px (no style in Figma)' : 'Mono/Large'}`,
     `  Button      ${ipad ? '80px circle, 28px icon' : '40px circle, 16px icon'}`,
     '  Default     dark mic (primary) — starts recording',
-    `  Recording   red time + ${web ? 'web mini waves: 18 bars 2px wide, 3px apart, 87 × 40px' : ipad ? '5 bars 3px wide, up to 35px, outer bars 4px' : '5 bars 2px wide, up to 16px, outer bars 3px'} + red Stop`,
+    `  Recording   red time + ${web ? 'web mini waves: 15 bars 3px wide, 3px apart, 87 × 40px' : ipad ? '5 bars 3px wide, 3px apart, up to 35px, outer bars 4px' : '5 bars 3px wide, 3px apart, up to 16px, outer bars 3px'} + red Stop`,
     '  Playback    white mic (secondary) — records more',
     '',
     ...sharedLines,

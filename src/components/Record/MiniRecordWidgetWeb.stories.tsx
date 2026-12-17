@@ -22,7 +22,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The Mini Record Widget for the web: time and one round button, right-aligned. While recording it shows the web mini waves (18 bars, Figma Waves · Web · Mini).',
+          'The Mini Record Widget for the web: time and one round button, right-aligned. While recording it shows the web mini waves (15 bars, Figma Waves · Web · Mini).',
       },
       source: {
         transform: (code: string, ctx: { args: MiniRecordWidgetProps }) =>
