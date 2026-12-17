@@ -89,19 +89,23 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
   /* ---- The note sheet ---- */
   const [sheet, setSheet] = useState<Sheet>('default');
   const [drag, setDrag] = useState(0);
-  const dragRef = useRef<{ y: number; id: number } | null>(null);
+  const dragRef = useRef<{ y: number; dy: number } | null>(null);
   const move = (step: -1 | 1) => setSheet((s) => ORDER[Math.max(0, Math.min(ORDER.length - 1, ORDER.indexOf(s) + step))]);
+  // Drag the sheet's top edge: it follows the finger, then settles one step up or down (40px is enough)
   const onGripDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    dragRef.current = { y: e.clientY, id: e.pointerId };
+    dragRef.current = { y: e.clientY, dy: 0 };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const onGripMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (dragRef.current) setDrag(e.clientY - dragRef.current.y);
-  };
-  const onGripUp = () => {
     if (!dragRef.current) return;
-    if (drag < -40) move(1);
-    else if (drag > 40) move(-1);
+    dragRef.current.dy = e.clientY - dragRef.current.y;
+    setDrag(dragRef.current.dy);
+  };
+  const onGripUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current) return;
+    const dy = e.clientY - dragRef.current.y;
+    if (dy < -40) move(1);
+    else if (dy > 40) move(-1);
     dragRef.current = null;
     setDrag(0);
   };
@@ -221,7 +225,10 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
             onPointerDown={onGripDown}
             onPointerMove={onGripMove}
             onPointerUp={onGripUp}
-            onPointerCancel={onGripUp}
+            onPointerCancel={() => {
+              dragRef.current = null;
+              setDrag(0);
+            }}
           />
           <div className="is-nimr__scroll" ref={listRef}>
             <RtnMainFrame device={device} tab={tab} onTabChange={setTab} autosaved={tab === 'current-note'}>
