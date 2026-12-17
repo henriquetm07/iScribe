@@ -25,7 +25,10 @@ type Story = StoryObj<typeof meta>;
  *   Patient, on the same recording — or down to leave only the recorder and an Add button. + on Macros, Diagnoses or
  *   Orders opens its Drawer.
  * - **Menu while recording**: the sandwich asks to stop the recording first.
- * - **Generate Note**: once stopped with 5 seconds or more, slide the Bottom Tab; the Success screen follows, then a
- *   new recording starts.
+ * - **Stop**: as in the web app, the + on Macros, Diagnoses and Orders turns into a spinner while the recording is
+ *   processed (3s), then the note fills in.
+ * - **Generate Note**: once processed, slide the Bottom Tab; the note opens in review over the recorder (Transcript ·
+ *   Note, generated in 3s), and the Bottom Tab becomes Mark as Complete, which starts a new recording. Recording
+ *   again from the Mini Record Widget asks first: the next note replaces this one.
  */
 export const Default: Story = { name: 'Non-integrated Mobile Recording' };

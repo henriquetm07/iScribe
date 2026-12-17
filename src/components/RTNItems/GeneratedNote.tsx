@@ -7,7 +7,8 @@ import './RTNItems.css';
 import './GeneratedNote.css';
 
 /*
- * RTN Notes · Generated Note — Figma "RTN Items (Generated Note)" (3628:16776). Web only (Chrome Extension).
+ * RTN Notes · Generated Note — Figma "RTN Items (Generated Note)" (3628:16776) on Web; "RTN Main Frame (Note in
+ * Review)" on iPhone and iPad (a bottom sheet with the dragger, full-width tabs, Copy Transcript under the transcript).
  *   GeneratedNoteItem  — a section of the generated note: title, Copy Icon Button, divider, the text
  *   GeneratedNoteFrame — the panel with Transcript · Note tabs, Copy Transcript / Copy All, and the transcript
  *                        (with its search field) or the note sections
@@ -34,7 +35,11 @@ export interface GeneratedNoteSection {
   text: string;
 }
 
+/** Web (Chrome Extension), or the iPhone / iPad app (Note in Review) */
+export type GeneratedNoteDevice = 'web' | 'iphone' | 'ipad';
+
 export interface GeneratedNoteItemProps {
+  device?: GeneratedNoteDevice;
   title: string;
   /** The section's text; line breaks are kept */
   children: ReactNode;
@@ -48,15 +53,16 @@ export interface GeneratedNoteItemProps {
 }
 
 /**
- * Note (Generated Note Items): a white card, 20px corners, 10px × 12px padding. Header: the title (Figtree Medium
- * 16px) and the Copy Icon Button (secondary, 40px); a hairline; then the text (Figtree Regular 13px, 1.3 line height).
- * Copy shows a check for a moment.
+ * Note (Generated Note Items): a card, 20px corners, 10px × 12px padding. Header: the title (List Item) and the Copy
+ * Icon Button (secondary, 40px); a hairline; then the text (Body). Web: white on the soft note background. iPhone /
+ * iPad: super-soft background with a soft edge, on the white sheet (iPad List Item / Body iPad). Copy shows a check
+ * for a moment.
  */
-export const GeneratedNoteItem = ({ title, children, copyText, onCopy, copyable = true, className }: GeneratedNoteItemProps) => {
+export const GeneratedNoteItem = ({ device = 'web', title, children, copyText, onCopy, copyable = true, className }: GeneratedNoteItemProps) => {
   const { copied, copy } = useCopy();
   const text = copyText ?? (typeof children === 'string' ? `${title}\n${children}` : title);
   return (
-    <section className={['is-gen-item', className].filter(Boolean).join(' ')}>
+    <section className={['is-gen-item', `is-gen-item--${device}`, className].filter(Boolean).join(' ')}>
       <header className="is-gen-item__header">
         <h3 className="is-gen-item__title">{title}</h3>
         {copyable && (
@@ -92,6 +98,8 @@ export const generatedNoteTabs: TabsOption[] = [
 export type GeneratedNoteTab = 'transcript' | 'note';
 
 export interface GeneratedNoteFrameProps {
+  /** Web (a rounded panel), or iPhone / iPad (Note in Review: a bottom sheet with the dragger) */
+  device?: GeneratedNoteDevice;
   /** Selected tab (controlled). Leave undefined to let the frame manage it. */
   tab?: GeneratedNoteTab;
   /** Initially selected tab when uncontrolled (default: Note) */
@@ -130,11 +138,11 @@ const SKELETON_NOTE = [
 ];
 const SKELETON_TRANSCRIPT = ['96%', '100%', '72%', '100%', '94%', '58%', '100%', '88%', '80%'];
 
-/** Skeleton for the note: white cards with a title bar and a few lines of text */
-const NoteSkeleton = () => (
+/** Skeleton for the note: cards with a title bar and a few lines of text */
+const NoteSkeleton = ({ device = 'web' }: { device?: GeneratedNoteDevice }) => (
   <div className="is-rtn-frame__list is-gen-skeleton" aria-hidden="true">
     {SKELETON_NOTE.map((s, i) => (
-      <div key={i} className="is-gen-item is-gen-skeleton__item">
+      <div key={i} className={`is-gen-item is-gen-item--${device} is-gen-skeleton__item`}>
         <div className="is-gen-item__header">
           <Bone width={s.title} height={16} />
         </div>
@@ -150,9 +158,9 @@ const NoteSkeleton = () => (
 );
 
 /** Skeleton for the transcript: the search field, then timestamped paragraphs */
-const TranscriptSkeleton = () => (
+const TranscriptSkeleton = ({ device = 'web' }: { device?: GeneratedNoteDevice }) => (
   <div className="is-gen-skeleton" aria-hidden="true">
-    <div className="is-gen-search is-gen-skeleton__search">
+    <div className={`is-gen-search is-gen-search--${device} is-gen-skeleton__search`}>
       <Bone width="40%" />
     </div>
     <div className="is-gen-skeleton__lines is-gen-skeleton__transcript">
@@ -178,6 +186,7 @@ const highlight = (text: string, query: string) => {
  * lines without any.
  */
 export const GeneratedNoteFrame = ({
+  device = 'web',
   tab: tabProp,
   defaultTab = 'note',
   onTabChange,
@@ -199,72 +208,102 @@ export const GeneratedNoteFrame = ({
       : copy(sections.map((s) => `${s.title}\n${s.text}`).join('\n\n'));
   const label = tab === 'transcript' ? 'Copy Transcript' : 'Copy All';
 
+  const mobile = device !== 'web';
+  const setTab = (v: string) => {
+    if (tabProp === undefined) setOwn(v as GeneratedNoteTab);
+    onTabChange?.(v as GeneratedNoteTab);
+  };
+  const copyButton = copyable && (
+    <Button
+      variant="secondary"
+      size={device === 'ipad' ? 'big' : 'regular'}
+      iconLeft={<Icon name={copied ? 'check' : 'copy'} />}
+      onClick={copyAll}
+      disabled={loading}
+      className={mobile ? 'is-gen-frame__copy' : undefined}
+    >
+      {copied ? 'Copied' : label}
+    </Button>
+  );
+  const transcriptView = (
+    <>
+      <label className={`is-gen-search is-gen-search--${device}`}>
+        <Icon name="search" size={20} />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search in transcript..."
+          aria-label="Search in transcript"
+        />
+        {query && (
+          <button type="button" className="is-gen-search__clear" aria-label="Clear search" onClick={() => setQuery('')}>
+            <Icon name="close" size={12} />
+          </button>
+        )}
+      </label>
+      <div className={`is-gen-transcript is-gen-transcript--${device}`}>
+        {lines.map((l) => (
+          <p key={l.time}>
+            [{l.time}] {highlight(l.text, query)}
+          </p>
+        ))}
+        {lines.length === 0 && <p className="is-gen-transcript__empty">No matches in the transcript.</p>}
+      </div>
+    </>
+  );
+  const noteView = (
+    <div className="is-rtn-frame__list">
+      {sections.map((s) => (
+        <GeneratedNoteItem key={s.id} device={device} title={s.title} copyable={copyable}>
+          {s.text}
+        </GeneratedNoteItem>
+      ))}
+    </div>
+  );
+  const status = loading && <span className="is-gen-skeleton__status" role="status">Generating the {tab === 'transcript' ? 'transcript' : 'note'}…</span>;
+
+  // iPhone / iPad (Note in Review): dragger, full-width tabs; Copy Transcript under the transcript
+  if (mobile)
+    return (
+      <div
+        className={['is-rtn-frame', `is-rtn-frame--${device}`, 'is-rtn-frame--sheet', 'is-gen-frame', `is-gen-frame--${device}`, loading && 'is-gen-frame--loading', className]
+          .filter(Boolean)
+          .join(' ')}
+        aria-busy={loading || undefined}
+      >
+        <div className="is-rtn-frame__dragger" aria-hidden="true" />
+        <Tabs device={device} options={generatedNoteTabs} value={tab} onChange={setTab} aria-label="Generated note" />
+        {status}
+        {loading ? (
+          tab === 'transcript' ? (
+            <TranscriptSkeleton device={device} />
+          ) : (
+            <NoteSkeleton device={device} />
+          )
+        ) : tab === 'transcript' ? (
+          <div className="is-gen-frame__transcript">
+            {transcriptView}
+            {copyButton}
+          </div>
+        ) : (
+          noteView
+        )}
+      </div>
+    );
+
   return (
     <div
       className={['is-rtn-frame', 'is-rtn-frame--web', 'is-gen-frame', loading && 'is-gen-frame--loading', className].filter(Boolean).join(' ')}
       aria-busy={loading || undefined}
     >
       <div className="is-rtn-frame__tabs is-gen-frame__top">
-        <Tabs
-          device="web"
-          width={240}
-          options={generatedNoteTabs}
-          value={tab}
-          onChange={(v) => {
-            if (tabProp === undefined) setOwn(v as GeneratedNoteTab);
-            onTabChange?.(v as GeneratedNoteTab);
-          }}
-          aria-label="Generated note"
-        />
-        {copyable && (
-          <Button variant="secondary" size="regular" iconLeft={<Icon name={copied ? 'check' : 'copy'} />} onClick={copyAll} disabled={loading}>
-            {copied ? 'Copied' : label}
-          </Button>
-        )}
+        <Tabs device="web" width={240} options={generatedNoteTabs} value={tab} onChange={setTab} aria-label="Generated note" />
+        {copyButton}
       </div>
       <div className="is-rtn-frame__note">
-        {loading && <span className="is-gen-skeleton__status" role="status">Generating the {tab === 'transcript' ? 'transcript' : 'note'}…</span>}
-        {loading ? (
-          tab === 'transcript' ? (
-            <TranscriptSkeleton />
-          ) : (
-            <NoteSkeleton />
-          )
-        ) : tab === 'transcript' ? (
-          <>
-            <label className="is-gen-search">
-              <Icon name="search" size={20} />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search in transcript..."
-                aria-label="Search in transcript"
-              />
-              {query && (
-                <button type="button" className="is-gen-search__clear" aria-label="Clear search" onClick={() => setQuery('')}>
-                  <Icon name="close" size={12} />
-                </button>
-              )}
-            </label>
-            <div className="is-gen-transcript">
-              {lines.map((l) => (
-                <p key={l.time}>
-                  [{l.time}] {highlight(l.text, query)}
-                </p>
-              ))}
-              {lines.length === 0 && <p className="is-gen-transcript__empty">No matches in the transcript.</p>}
-            </div>
-          </>
-        ) : (
-          <div className="is-rtn-frame__list">
-            {sections.map((s) => (
-              <GeneratedNoteItem key={s.id} title={s.title} copyable={copyable}>
-                {s.text}
-              </GeneratedNoteItem>
-            ))}
-          </div>
-        )}
+        {status}
+        {loading ? tab === 'transcript' ? <TranscriptSkeleton /> : <NoteSkeleton /> : tab === 'transcript' ? transcriptView : noteView}
       </div>
     </div>
   );

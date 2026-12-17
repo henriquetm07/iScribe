@@ -1,19 +1,20 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { GeneratedNoteFrame, type GeneratedNoteTab } from './GeneratedNote';
+import { GeneratedNoteFrame, type GeneratedNoteDevice, type GeneratedNoteTab } from './GeneratedNote';
 import { generatedNoteFrameSpecComment } from './GeneratedNote.docs';
 import { sampleGeneratedNote, sampleTranscript } from './sampleGeneratedNote';
 
-type Args = { tab: GeneratedNoteTab; copyable: boolean; loading?: boolean };
+type Args = { device?: GeneratedNoteDevice; tab: GeneratedNoteTab; copyable: boolean; loading?: boolean };
 
-const Frame = ({ tab, copyable, loading }: Args) => (
-  <GeneratedNoteFrame key={tab} defaultTab={tab} copyable={copyable} loading={loading} sections={sampleGeneratedNote} transcript={sampleTranscript} />
+const Frame = ({ device = 'web', tab, copyable, loading }: Args) => (
+  <GeneratedNoteFrame key={`${device}-${tab}`} device={device} defaultTab={tab} copyable={copyable} loading={loading} sections={sampleGeneratedNote} transcript={sampleTranscript} />
 );
 
 const meta = {
   title: 'Components/RTN Notes/RTN Main Frame (Generated Note)',
   component: Frame,
-  args: { tab: 'note', copyable: true, loading: false },
+  args: { device: 'web', tab: 'note', copyable: true, loading: false },
   argTypes: {
+    device: { control: 'inline-radio', options: ['iphone', 'ipad', 'web'], labels: { iphone: 'iPhone', ipad: 'iPad', web: 'Web' } },
     tab: { control: 'inline-radio', options: ['transcript', 'note'], labels: { transcript: 'Transcript', note: 'Note' } },
     copyable: {
       control: 'boolean',
@@ -29,11 +30,11 @@ const meta = {
     docs: {
       description: {
         component:
-          'The generated note panel (web only): Transcript · Note tabs, Copy Transcript / Copy All, the transcript with its search, or the note sections.',
+          'The generated note panel: Transcript · Note tabs, Copy Transcript / Copy All, the transcript with its search, or the note sections. On iPhone and iPad (Note in Review) it is a bottom sheet with the dragger.',
       },
       source: {
         transform: (_code: string, ctx: { args: Args }) =>
-          `${generatedNoteFrameSpecComment(ctx.args.tab)}\n<GeneratedNoteFrame\n  defaultTab="${ctx.args.tab}"${ctx.args.copyable ? '' : '\n  copyable={false}'}${ctx.args.loading ? '\n  loading' : ''}\n  sections={sections}\n  transcript={transcript}\n/>`,
+          `${generatedNoteFrameSpecComment(ctx.args.tab)}\n<GeneratedNoteFrame${ctx.args.device && ctx.args.device !== 'web' ? `\n  device="${ctx.args.device}"` : ''}\n  defaultTab="${ctx.args.tab}"${ctx.args.copyable ? '' : '\n  copyable={false}'}${ctx.args.loading ? '\n  loading' : ''}\n  sections={sections}\n  transcript={transcript}\n/>`,
       },
     },
   },
@@ -57,5 +58,6 @@ export const Integrated: Story = { name: 'Integrated patient', args: { copyable:
 /** Searching the transcript */
 export const Search: Story = {
   args: { tab: 'transcript' },
+  parameters: { deviceSelector: false },
   render: () => <GeneratedNoteFrame defaultTab="transcript" defaultSearch="follow-up" sections={sampleGeneratedNote} transcript={sampleTranscript} />,
 };

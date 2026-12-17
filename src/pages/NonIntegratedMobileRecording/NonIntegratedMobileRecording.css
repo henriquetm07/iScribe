@@ -168,14 +168,6 @@
   animation: is-nimr-rise 320ms var(--nimr-ease);
 }
 
-/* Success: full screen, over everything */
-.is-nimr__success {
-  position: absolute;
-  inset: 0;
-  z-index: 200;
-  animation: is-nimr-fade 240ms var(--nimr-ease);
-}
-
 @keyframes is-nimr-fade {
   from {
     opacity: 0;

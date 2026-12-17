@@ -10,17 +10,19 @@ import { DrawerSample, drawerSampleKinds, type DrawerSampleKind } from '../../co
 import { BottomTab } from '../../components/BottomTab/BottomTab';
 import { ModalBackground } from '../../components/ModalBackground/ModalBackground';
 import { PopupMessage } from '../../components/PopupMessage/PopupMessage';
-import { SuccessScreen } from '../../components/SuccessScreen/SuccessScreen';
+import { GeneratedNoteFrame } from '../../components/RTNItems/GeneratedNote';
+import { sampleGeneratedNote, sampleTranscript } from '../../components/RTNItems/sampleGeneratedNote';
 import { formatRTNDate, formatRTNTime } from '../../components/RTNHeader/RTNHeader';
 import '../../components/RTNItems/RTNItems.css';
 import '../../components/RTNItems/PreviousNote.css';
+import '../../components/RTNItems/GeneratedNote.css';
 import './NonIntegratedMobileRecording.css';
 
 /*
  * Pages / Non-integrated Mobile Recording — Figma Record Screen V3, "Non-Integrated Mobile Recording" (14:68010).
  * The iOS app recording a visit that isn't linked to an EHR appointment, built only from library components:
  * Navigation Bar · Patient button (Button) · Record Feature (Focus Mode) · RTN Main Frame (Today) with Drawers ·
- * Mini Record Widget · Bottom Tab (Slide to Send) · Modal BG + Popup Message · Success Screen.
+ * Mini Record Widget · Bottom Tab (Slide to Send) · Modal BG + Popup Message · RTN Main Frame (Note in Review).
  */
 
 export type MobileDevice = RecordDevice;
@@ -31,11 +33,20 @@ const ORDER: Sheet[] = ['collapsed', 'default', 'expanded'];
 
 /** Recordings shorter than this can't be sent (Figma "Stopping when audio < 5s") */
 const MIN_SECONDS = 5;
+/** As in the web app: a stopped recording is processed for 3s (spinners on +), the note is generated in 3s */
+const PROCESS_MS = 3000;
+const GENERATE_MS = 3000;
 
 /** Topics on the note, as in Figma. Their + opens the matching Drawer. */
 const TOPICS: DrawerSampleKind[] = ['macros', 'diagnoses', 'orders'];
 type Picks = Record<DrawerSampleKind, string[]>;
 const NO_PICKS: Picks = { macros: [], diagnoses: [], orders: [] };
+/** 1 or 2 sample items of a kind that aren't in the note yet, picked at random (as in the web app) */
+const randomPicks = (kind: DrawerSampleKind, have: string[]) => {
+  const free = drawerSampleKinds[kind].items.map((x) => x.id).filter((id) => !have.includes(id));
+  const n = Math.min(free.length, 1 + Math.floor(Math.random() * 2));
+  return [...free].sort(() => Math.random() - 0.5).slice(0, n);
+};
 
 /** Figma sizes per device */
 const dims = {
@@ -46,6 +57,8 @@ const dims = {
 const popups = {
   short: { title: 'Keep recording a bit longer', message: 'Recordings need at least 5 seconds of audio before they can be sent.' },
   busy: { title: 'Recording in progress', message: 'Please stop the recording before you move on. Your progress will be saved.' },
+  // As in the web app: recording more once a note was generated
+  resume: { title: 'Resume Recording?', message: 'Your current note will be replaced when you generate a new one.' },
 };
 
 const emptyTab = {
@@ -74,17 +87,53 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
   /* ---- One recording, shared by Focus Mode and the Mini Record Widget ---- */
   const rec = useRecorder();
   const [popup, setPopup] = useState<keyof typeof popups | null>(null);
+
+  /* ---- After a stop: processing (spinners on +), then the note fills in; then Generate Note → Note in Review ---- */
+  const [processing, setProcessing] = useState(false);
+  const [processed, setProcessed] = useState(false);
+  const [review, setReview] = useState<'off' | 'generating' | 'ready'>('off');
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms));
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
   const recorder = {
     ...rec,
-    // Stopping a recording under 5 seconds keeps it, but asks for more before it can be sent
     stop: () => {
       rec.stop();
-      if (rec.duration < MIN_SECONDS) setPopup('short');
+      // Under 5 seconds: kept, but more is needed before it can be sent
+      if (rec.duration < MIN_SECONDS) {
+        setPopup('short');
+        return;
+      }
+      // Stopping brings the note back to Current Note, and the recording is processed once (as in the web app)
+      setTab('current-note');
+      if (processing || processed) return;
+      setProcessing(true);
+      later(() => {
+        setProcessing(false);
+        setProcessed(true);
+        setPicks((p) => ({
+          macros: [...p.macros, ...randomPicks('macros', p.macros)],
+          diagnoses: [...p.diagnoses, ...randomPicks('diagnoses', p.diagnoses)],
+          orders: [...p.orders, ...randomPicks('orders', p.orders)],
+        }));
+      }, PROCESS_MS);
     },
+    // Recording more once a note was generated asks first: the next note replaces this one
+    resume: () => {
+      if (review !== 'off') setPopup('resume');
+      else rec.resume();
+    },
+  };
+  const confirmResume = () => {
+    setPopup(null);
+    setReview('off');
+    setSheet('default');
+    rec.resume();
   };
   const recording = rec.state === 'recording';
   const stopped = rec.state === 'paused' || rec.state === 'playing';
-  const canSend = stopped && rec.duration >= MIN_SECONDS;
+  const canSend = stopped && rec.duration >= MIN_SECONDS && (processed || review !== 'off');
 
   /* ---- The note sheet ---- */
   const [sheet, setSheet] = useState<Sheet>('default');
@@ -158,27 +207,32 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
     if (recording) setPopup('busy');
   };
 
-  /* ---- Generate Note → Success, then a fresh recording ---- */
-  const [success, setSuccess] = useState(false);
+  /* ---- Generate Note → Note in Review (generated in 3s); Mark as Complete → a fresh recording ---- */
   const [round, setRound] = useState(0);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
   const reset = () => {
-    clearTimeout(timer.current);
-    setSuccess(false);
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
     rec.discard();
     setPicks(NO_PICKS);
     setActiveProblems([]);
     setTab('current-note');
     setSheet('default');
+    setProcessing(false);
+    setProcessed(false);
+    setReview('off');
     setRound((r) => r + 1);
   };
-  const onSend = () => {
-    // Let the slider's check mark play, then the full-screen confirmation, then start over
-    timer.current = setTimeout(() => {
-      setSuccess(true);
-      timer.current = setTimeout(reset, 3500);
-    }, 1100);
+  const onGenerate = () => {
+    // Let the slider's check mark play, then open the note in review over the recorder
+    later(() => {
+      setReview('generating');
+      setSheet('expanded');
+      later(() => setReview('ready'), GENERATE_MS);
+    }, 900);
+  };
+  const onComplete = () => {
+    // Marked as Complete: the next visit starts from a fresh recording
+    later(reset, 2500);
   };
 
   const bottom = canSend ? d.tab : 0;
@@ -231,6 +285,15 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
             }}
           />
           <div className="is-nimr__scroll" ref={listRef}>
+            {review !== 'off' ? (
+              <GeneratedNoteFrame
+                key={round}
+                device={device}
+                loading={review === 'generating'}
+                sections={sampleGeneratedNote}
+                transcript={sampleTranscript}
+              />
+            ) : (
             <RtnMainFrame device={device} tab={tab} onTabChange={setTab}>
               {tab === 'current-note' ? (
                 TOPICS.map((t) => (
@@ -238,6 +301,7 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
                     key={t}
                     device={device}
                     topic={t}
+                    loading={processing}
                     onAdd={() => {
                       setDrawer(t);
                       setDrawerOpen(true);
@@ -253,14 +317,27 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
                 </div>
               )}
             </RtnMainFrame>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Generate Note: once there's a recording of 5 seconds or more */}
+      {/* Generate Note once the recording (5 seconds or more) is processed; Mark as Complete on the note in review */}
       {canSend && (
         <div className="is-nimr__bottom">
-          <BottomTab key={round} device={device} content="slide" sendLabel="Generate Note" sentLabel="Generating Note" showReview={false} onSend={onSend} />
+          {review === 'off' ? (
+            <BottomTab key={`g${round}`} device={device} content="slide" sendLabel="Generate Note" sentLabel="Generating Note" showReview={false} onSend={onGenerate} />
+          ) : (
+            <BottomTab
+              key={`c${round}`}
+              device={device}
+              content="slide"
+              sendLabel="Mark as Complete"
+              sentLabel="Marked as Complete"
+              showReview={false}
+              onSend={onComplete}
+            />
+          )}
         </div>
       )}
 
@@ -277,26 +354,30 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
 
       {popup && (
         <ModalBackground onDismiss={() => setPopup(null)}>
-          <PopupMessage
-            device={device}
-            icon={false}
-            title={popups[popup].title}
-            message={popups[popup].message}
-            mainButton="OK"
-            secondaryButton={false}
-            onMain={() => setPopup(null)}
-          />
+          {popup === 'resume' ? (
+            <PopupMessage
+              device={device}
+              icon={false}
+              title={popups.resume.title}
+              message={popups.resume.message}
+              mainButton="Cancel"
+              secondaryButton="Resume"
+              secondaryVariant="outline"
+              onMain={() => setPopup(null)}
+              onSecondary={confirmResume}
+            />
+          ) : (
+            <PopupMessage
+              device={device}
+              icon={false}
+              title={popups[popup].title}
+              message={popups[popup].message}
+              mainButton="OK"
+              secondaryButton={false}
+              onMain={() => setPopup(null)}
+            />
+          )}
         </ModalBackground>
-      )}
-
-      {success && (
-        <div className="is-nimr__success" onClick={reset} role="presentation">
-          <SuccessScreen
-            device={device}
-            title="Your note is on the way"
-            message="Your note is being generated and will be added to your visits in the web app."
-          />
-        </div>
       )}
     </div>
   );

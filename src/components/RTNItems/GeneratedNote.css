@@ -1,5 +1,6 @@
 /*
- * RTN Notes · Generated Note — Figma "RTN Items (Generated Note)" (3628:16776). Web only.
+ * RTN Notes · Generated Note — Figma "RTN Items (Generated Note)" (3628:16776) on Web, "RTN Main Frame (Note in
+ * Review)" on iPhone and iPad.
  * The panel reuses RTN Main Frame (.is-rtn-frame); colours are the Figma variables, so light and dark follow data-theme.
  */
 
@@ -39,6 +40,19 @@
   font: var(--is-text-body-default);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* iPhone / iPad: super-soft card with a soft edge, on the white sheet */
+.is-gen-item--iphone,
+.is-gen-item--ipad {
+  border: 1px solid var(--is-surface-soft-contrast-background);
+  background: var(--is-surface-super-soft-contrast-background);
+}
+.is-gen-item--ipad .is-gen-item__title {
+  font: var(--is-text-list-item-ipad);
+}
+.is-gen-item--ipad .is-gen-item__text {
+  font: var(--is-text-body-ipad);
 }
 
 /* ---------- RTN Main Frame (Generated Note) ---------- */
@@ -95,6 +109,37 @@
   cursor: pointer;
 }
 
+/* iPhone: the note's cards 20px apart (as on iPad) */
+.is-gen-frame--iphone .is-rtn-frame__list {
+  gap: 20px;
+}
+/* iPhone / iPad: the transcript, then Copy Transcript (left aligned); iPad 20px apart */
+.is-gen-frame__transcript {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.is-gen-frame--ipad .is-gen-frame__transcript {
+  gap: 20px;
+}
+.is-gen-frame__copy {
+  align-self: flex-start;
+}
+/* Search on iPhone / iPad: super-soft background with a soft edge; iPad 60px tall */
+.is-gen-search--iphone,
+.is-gen-search--ipad {
+  border: 1px solid var(--is-surface-soft-contrast-background);
+  background: var(--is-surface-super-soft-contrast-background);
+}
+.is-gen-search--ipad {
+  height: 60px;
+  padding: 15px 12px;
+}
+.is-gen-search--ipad > input {
+  font: var(--is-text-label-ipad-medium);
+}
+
 /* Transcript: Body/Default, a blank line between timestamps */
 .is-gen-transcript {
   display: flex;
@@ -102,6 +147,9 @@
   gap: 1.3em;
   color: var(--is-foreground-high-contrast-primary-foreground);
   font: var(--is-text-body-default);
+}
+.is-gen-transcript--ipad {
+  font: var(--is-text-body-ipad);
 }
 .is-gen-transcript > p {
   margin: 0;
