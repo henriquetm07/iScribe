@@ -95,6 +95,7 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
   const [review, setReview] = useState<'off' | 'generating' | 'ready'>('off');
   // The bar switches to Mark as Complete only once the note has finished generating
   const [completeBar, setCompleteBar] = useState(false);
+  const [completeSent, setCompleteSent] = useState(false);
   // A fresh Generate Note slider each time a note is replaced
   const [take, setTake] = useState(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -228,6 +229,7 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
     setProcessed(false);
     setReview('off');
     setCompleteBar(false);
+    setCompleteSent(false);
     setRound((r) => r + 1);
   };
   // Generate Note: the note opens in review at once, with its skeleton, while the knob spins. The skeleton ends when
@@ -241,6 +243,7 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
     later(() => setCompleteBar(true), CHECK_HOLD_MS);
   };
   const onComplete = () => {
+    setCompleteSent(true);
     // Marked as Complete: the next visit starts from a fresh recording
     later(reset, 2500);
   };
@@ -342,28 +345,18 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
       {/* Generate Note once the recording (5 seconds or more) is processed; Mark as Complete on the note in review */}
       {canSend && (
         <div className="is-nimr__bottom">
-          {!completeBar ? (
-            <BottomTab
-              key={`g${round}-${take}`}
-              device={device}
-              content="slide"
-              sendLabel="Generate Note"
-              sentLabel="Note Generated"
-              showReview={false}
-              onSend={onGenerate}
-              onSendComplete={onGenerated}
-            />
-          ) : (
-            <BottomTab
-              key={`c${round}`}
-              device={device}
-              content="slide"
-              sendLabel="Mark as Complete"
-              sentLabel="Marked as Complete"
-              showReview={false}
-              onSend={onComplete}
-            />
-          )}
+          {/* One slider: Generate Note → (spinner, check) Note Generated → the knob glides back → Mark as Complete */}
+          <BottomTab
+            key={`g${round}-${take}`}
+            device={device}
+            content="slide"
+            sendLabel={completeBar ? 'Mark as Complete' : 'Generate Note'}
+            sentLabel={completeBar ? 'Marked as Complete' : 'Note Generated'}
+            showReview={false}
+            sent={completeBar ? completeSent : review !== 'off'}
+            onSend={completeBar ? onComplete : onGenerate}
+            onSendComplete={completeBar ? undefined : onGenerated}
+          />
         </div>
       )}
 

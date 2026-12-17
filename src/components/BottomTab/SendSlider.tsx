@@ -17,7 +17,10 @@ export interface SendSliderProps {
   onSend?: () => void;
   /** Called when the knob's spinner turns into the check mark (the end of the sending animation) */
   onCheck?: () => void;
-  /** Control the sent state from outside. Leave undefined to let the slider manage it. */
+  /**
+   * Control the sent state from outside. Leave undefined to let the slider manage it. Turning it back to false
+   * glides the knob back to the start (with the new label fading in), ready to slide again.
+   */
   sent?: boolean;
   disabled?: boolean;
   /** Pins the knob at a position from 0 to 1. For documentation only (shows the "Sliding" state). */
@@ -26,6 +29,8 @@ export interface SendSliderProps {
 
 /** How far (0–1) the knob must travel before letting go sends. */
 const SEND_THRESHOLD = 0.85;
+/** How long the knob takes to glide back to the start when un-sent from outside (matches BottomTab.css) */
+const RETURN_MS = 560;
 
 /**
  * "Send to EHR Slider" from the Figma Bottom Tab page: a slide-to-confirm control.
@@ -55,6 +60,18 @@ export const SendSlider = ({
   const [checkShown, setCheckShown] = useState(false);
   useEffect(() => {
     if (!sent) setCheckShown(false);
+  }, [sent]);
+  // Un-sent from outside (e.g. Note Generated → Mark as Complete): the knob glides back to the start
+  const [returning, setReturning] = useState(false);
+  const wasSent = useRef(sent);
+  useEffect(() => {
+    if (wasSent.current && !sent) {
+      setReturning(true);
+      const t = window.setTimeout(() => setReturning(false), RETURN_MS);
+      wasSent.current = sent;
+      return () => window.clearTimeout(t);
+    }
+    wasSent.current = sent;
   }, [sent]);
 
   // Measure how far the knob can travel (track width − knob − padding on both sides).
@@ -113,7 +130,9 @@ export const SendSlider = ({
   return (
     <div
       ref={trackRef}
-      className={`is-send-slider is-send-slider--${device}${sent ? ' is-send-slider--sent' : ''}${dragging ? ' is-send-slider--dragging' : ''}`}
+      className={`is-send-slider is-send-slider--${device}${sent ? ' is-send-slider--sent' : ''}${dragging ? ' is-send-slider--dragging' : ''}${
+        returning ? ' is-send-slider--returning' : ''
+      }`}
     >
       <span
         key={sent ? 'sent' : 'send'}

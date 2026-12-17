@@ -111,6 +111,18 @@
 .is-send-slider--sent .is-button.is-send-slider__knob {
   cursor: default;
 }
+/* Un-sent from outside: the knob glides back to the start and the new label fades in behind it */
+.is-send-slider--returning .is-button.is-send-slider__knob {
+  transition: transform 560ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.is-send-slider--returning .is-send-slider__label {
+  animation: is-send-slider-label-in 560ms ease-out both;
+}
+@keyframes is-send-slider-label-in {
+  from {
+    opacity: 0;
+  }
+}
 .is-send-slider .is-button.is-send-slider__knob:disabled {
   --btn-bg: var(--is-button-disabled-bg);
   cursor: not-allowed;

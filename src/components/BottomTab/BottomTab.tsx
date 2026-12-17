@@ -20,6 +20,8 @@ export interface BottomTabProps {
   onSend?: () => void;
   /** Called when the knob's spinner turns into the check mark (sending finished) */
   onSendComplete?: () => void;
+  /** Control the slider's sent state; setting it back to false glides the knob home (see SendSlider) */
+  sent?: boolean;
   /** Show the Review button next to the slider (Figma "Review Button" toggle) */
   showReview?: boolean;
   reviewLabel?: string;
@@ -47,6 +49,7 @@ export const BottomTab = ({
   sentLabel = 'Sent to EHR',
   onSend,
   onSendComplete,
+  sent,
   showReview = true,
   reviewLabel = 'Review',
   onReview,
@@ -59,7 +62,7 @@ export const BottomTab = ({
     <div className={`is-bottom-tab is-bottom-tab--${device} is-bottom-tab--${content}`}>
       {content === 'slide' ? (
         <div className="is-bottom-tab__send">
-          <SendSlider device={device} label={sendLabel} sentLabel={sentLabel} onSend={onSend} onCheck={onSendComplete} />
+          <SendSlider device={device} label={sendLabel} sentLabel={sentLabel} onSend={onSend} onCheck={onSendComplete} sent={sent} />
           {showReview && (
             <Button variant="outline" size={ipad ? 'xxl' : 'xl'} rounded onClick={onReview}>
               {reviewLabel}
