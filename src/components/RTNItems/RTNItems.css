@@ -115,7 +115,8 @@
   padding: 20px;
   overflow: hidden;
   background: var(--is-surface-super-soft-contrast-secondary);
-  border: 1px solid var(--is-surface-soft-contrast-light-secondary-2);
+  /* Figma RTN Item Content: 1px inside stroke, Surface / Soft Contrast Background */
+  border: 1px solid var(--is-surface-soft-contrast-background);
   border-radius: var(--is-roundness-12);
 }
 .is-rtn-content--iphone {

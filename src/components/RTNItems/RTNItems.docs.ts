@@ -14,7 +14,7 @@ export const rtnItemSpecLines = ({ device = 'web' }: { device?: RtnDevice }) => 
     : `  Card        padding 20, 12px apart, corners 20px (Round XXL)${device === 'ipad' ? ', min height 80px' : ', min height 80px once filled'}`,
   '              super-soft contrast background, 1px medium contrast line',
   `  Header      10px side padding · icon ${isPhone(device) ? 16 : 20}px · title ${isPhone(device) ? 'List Item/Default' : 'List Item/iPad'} · counter ${isPhone(device) ? 'Mono/Default' : 'Mono/Large'} low contrast · + ${isPhone(device) ? 16 : 18}px`,
-  `  Entry       padding ${isPhone(device) ? 10 : 20}, corners 12px, super-soft contrast light, 1px soft contrast light 2 line; × ${isPhone(device) ? 16 : 20}px ${isPhone(device) ? 20 : 40}px from the content`,
+  `  Entry       padding ${isPhone(device) ? 10 : 20}, corners 12px, super-soft contrast light, 1px soft contrast line (inside); × ${isPhone(device) ? 16 : 20}px ${isPhone(device) ? 20 : 40}px from the content`,
   '',
   '  Content types (Container Content):',
   `    Text           ${isPhone(device) ? 'Body/Default' : 'Body/Default (Macros) / Body/iPad'}`,
