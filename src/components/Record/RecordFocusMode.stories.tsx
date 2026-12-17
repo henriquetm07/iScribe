@@ -11,6 +11,7 @@ const meta = {
   component: RecordFocusMode,
   args: { device: 'iphone', state: 'idle', duration: 30, position: 0, showDelete: false, onStateChange: fn() },
   argTypes: {
+    recorder: { table: { disable: true } },
     device: { control: 'inline-radio', options: ['iphone', 'ipad'] },
     state: { control: 'select', options: ['idle', 'recording', 'paused', 'playing'] },
     duration: { control: { type: 'number', min: 1, max: 600, step: 1 } },

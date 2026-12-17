@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { RecordRoundButton, RecordTime, useRecorder, Waves, type RecordDevice, type RecordState } from './RecordParts';
+import { RecordRoundButton, RecordTime, useRecorder, Waves, type RecordDevice, type Recorder, type RecordState } from './RecordParts';
 
 export type MiniRecordState = 'idle' | 'recording' | 'stopped';
 /** iPhone and iPad, or Web (desktop browser) */
@@ -13,6 +13,8 @@ export interface MiniRecordWidgetProps {
   /** Recording length in seconds when it starts stopped */
   duration?: number;
   onStateChange?: (state: RecordState) => void;
+  /** A shared recorder (useRecorder) to drive instead of its own, e.g. the same recording as Focus Mode */
+  recorder?: Recorder;
   className?: string;
   style?: CSSProperties;
 }
@@ -27,8 +29,9 @@ const WEB_BARS = 18;
  * iPhone and iPad follow Figma; Web uses the web mini waves (18 bars) while recording.
  * Dark mic to start, red stop while recording (with small waves), white mic to record again.
  */
-export const MiniRecordWidget = ({ device = 'iphone', state = 'idle', duration = 30, onStateChange, className = '', style }: MiniRecordWidgetProps) => {
-  const rec = useRecorder({ initialState: state === 'stopped' ? 'paused' : state, initialDuration: duration, onStateChange });
+export const MiniRecordWidget = ({ device = 'iphone', state = 'idle', duration = 30, onStateChange, recorder, className = '', style }: MiniRecordWidgetProps) => {
+  const own = useRecorder({ initialState: state === 'stopped' ? 'paused' : state, initialDuration: duration, onStateChange });
+  const rec = recorder ?? own;
   const s = size[device];
   // After the first tap on the mic, the waves begin as dots and grow from the centre out (as in the Record Widget)
   const [started, setStarted] = useState(false);

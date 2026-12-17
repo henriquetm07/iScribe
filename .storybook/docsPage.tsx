@@ -52,6 +52,7 @@ const DESCRIPTIONS: Record<string, string> = {
   'Components/Tooltip - Web': 'A small label that explains an element.',
   'Components/Web Nav Bar': 'The top navigation bar, for moving between pages.',
   'Components/Web Note Bottom Bar': 'The bar under the note, with the next step: Generate Note, Mark as Complete or Send to EHR.',
+  'Pages/Non-integrated Mobile Recording': 'The iOS app recording a visit that isn\'t linked to an EHR appointment.',
   'Pages/Web App': 'The iScribe web app, with a visit open.',
 };
 

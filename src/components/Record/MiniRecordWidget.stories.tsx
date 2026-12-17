@@ -11,6 +11,7 @@ const meta = {
   component: MiniRecordWidget,
   args: { device: 'iphone', state: 'idle', duration: 30, onStateChange: fn() },
   argTypes: {
+    recorder: { table: { disable: true } },
     device: { control: 'inline-radio', options: ['iphone', 'ipad'] },
     state: { control: 'inline-radio', options: ['idle', 'recording', 'stopped'] },
     duration: { control: { type: 'number', min: 0, max: 600, step: 1 } },

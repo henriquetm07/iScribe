@@ -100,6 +100,9 @@ export const useRecorder = ({ initialState = 'idle', initialDuration = 0, initia
   };
 };
 
+/** A recorder from useRecorder: pass the same one to several widgets (Focus Mode, Mini Record Widget) to share one recording */
+export type Recorder = ReturnType<typeof useRecorder>;
+
 /* ---------- Round button ---------- */
 
 export type RecordButtonVariant = 'primary' | 'secondary' | 'destructive';

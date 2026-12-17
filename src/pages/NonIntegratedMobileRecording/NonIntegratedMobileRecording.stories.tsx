@@ -1,0 +1,31 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { NonIntegratedMobileRecording } from './NonIntegratedMobileRecording';
+
+const meta = {
+  title: 'Pages/Non-integrated Mobile Recording',
+  component: NonIntegratedMobileRecording,
+  args: { device: 'iphone' },
+  argTypes: {
+    device: { control: 'inline-radio', options: ['iphone', 'ipad'], labels: { iphone: 'iPhone', ipad: 'iPad' } },
+  },
+  parameters: { layout: 'centered', docs: { controls: false } },
+  decorators: [(Story) => <div style={{ padding: 30 }}>{Story()}</div>],
+  render: (args) => <NonIntegratedMobileRecording key={args.device} {...args} />,
+} satisfies Meta<typeof NonIntegratedMobileRecording>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/**
+ * The iOS app recording a visit that isn't linked to an EHR appointment. Everything works as in its component:
+ *
+ * - **Record**: tap the mic in Focus Mode; tap stop, then play back, scrub, or tap the mic to record more.
+ * - **Under 5 seconds**: stopping asks to keep recording a bit longer (Modal BG + Popup Message), and Generate Note waits.
+ * - **The note**: drag its top edge (or scroll) up to cover the recorder — the Mini Record Widget takes over next to
+ *   Patient, on the same recording — or down to leave only the recorder and an Add button. + on Macros, Diagnoses or
+ *   Orders opens its Drawer.
+ * - **Menu while recording**: the sandwich asks to stop the recording first.
+ * - **Generate Note**: once stopped with 5 seconds or more, slide the Bottom Tab; the Success screen follows, then a
+ *   new recording starts.
+ */
+export const Default: Story = { name: 'Non-integrated Mobile Recording' };

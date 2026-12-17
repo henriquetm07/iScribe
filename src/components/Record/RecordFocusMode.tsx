@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { Playback, PlayPauseButton, RecordRoundButton, RecordTime, useRecorder, Waves, type RecordDevice, type RecordState } from './RecordParts';
+import { Playback, PlayPauseButton, RecordRoundButton, RecordTime, useRecorder, Waves, type RecordDevice, type Recorder, type RecordState } from './RecordParts';
 
 export interface RecordFocusModeProps {
   /** iPhone (80px button, 50px clock) or iPad (100px button, 80px clock) */
@@ -13,6 +13,8 @@ export interface RecordFocusModeProps {
   /** Show a Delete button next to the record button during playback (Figma "Play/Pause/Delete") */
   showDelete?: boolean;
   onStateChange?: (state: RecordState) => void;
+  /** A shared recorder (useRecorder) to drive instead of its own, e.g. the same recording as a Mini Record Widget */
+  recorder?: Recorder;
   className?: string;
   style?: CSSProperties;
 }
@@ -40,10 +42,12 @@ export const RecordFocusMode = ({
   position = 0,
   showDelete = false,
   onStateChange,
+  recorder,
   className = '',
   style,
 }: RecordFocusModeProps) => {
-  const rec = useRecorder({ initialState, initialDuration: duration, initialPosition: position, onStateChange });
+  const own = useRecorder({ initialState, initialDuration: duration, initialPosition: position, onStateChange });
+  const rec = recorder ?? own;
   const s = size[device];
   // After the first tap on the mic, the waves begin as dots and grow from the centre out (as in the Record Widget)
   const [started, setStarted] = useState(false);
