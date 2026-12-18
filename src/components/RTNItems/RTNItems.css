@@ -540,6 +540,13 @@
 .is-rtn-frame--ipad .is-rtn-frame__dragger {
   margin: 18px 0;
 }
+/* No tabs: the cards start 10px under the dragger (the head's padding is that gap; its negative margin cancels the frame gap) */
+.is-rtn-frame--no-tabs > .is-rtn-frame__head {
+  padding-bottom: 10px;
+}
+.is-rtn-frame--no-tabs .is-rtn-frame__dragger {
+  margin-bottom: 0;
+}
 /* RTN Tabs: items 34px tall on iPhone (bar 44), 46px on iPad (bar 66) */
 .is-rtn-frame--iphone .is-tab-item {
   height: 34px;

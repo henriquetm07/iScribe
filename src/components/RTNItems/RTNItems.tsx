@@ -485,6 +485,8 @@ export interface RtnMainFrameProps {
   pulledForward?: { title: string; icon: IconName }[];
   /** Autosaved ✓ under the list (Web) */
   autosaved?: boolean;
+  /** iPhone and iPad: show the tabs under the dragger (default true). Without them the cards start 10px under the dragger. */
+  showTabs?: boolean;
   /** The RTN item cards */
   children: ReactNode;
   className?: string;
@@ -495,17 +497,26 @@ export interface RtnMainFrameProps {
  * apart; iPad 20px, 40px under the tabs). Web: a 30px rounded panel with the tabs on top and the note below on a soft
  * background (cards 20px apart, Autosaved at the bottom).
  */
-export const RtnMainFrame = ({ device = 'web', tab, onTabChange, pulledForward, autosaved = true, children, className }: RtnMainFrameProps) => {
+export const RtnMainFrame = ({
+  device = 'web',
+  tab,
+  onTabChange,
+  pulledForward,
+  autosaved = true,
+  showTabs = true,
+  children,
+  className,
+}: RtnMainFrameProps) => {
   const tabs = <Tabs device={device} options={rtnTabs} value={tab} defaultValue="current-note" onChange={onTabChange} aria-label="Note" />;
   const summary = pulledForward && pulledForward.length > 0 && <PreviousNoteSummary device={device} sections={pulledForward} />;
   // iPhone and iPad: a bottom sheet — dragger and full-width tabs (pinned on scroll), then the cards (Figma RTN Tabs + List)
   if (device !== 'web') {
     return (
-      <div className={cx('is-rtn-frame', `is-rtn-frame--${device}`, 'is-rtn-frame--sheet', className)}>
+      <div className={cx('is-rtn-frame', `is-rtn-frame--${device}`, 'is-rtn-frame--sheet', !showTabs && 'is-rtn-frame--no-tabs', className)}>
         {/* Dragger + tabs stay pinned at the top while the note scrolls under them */}
         <div className="is-rtn-frame__head">
           <div className="is-rtn-frame__dragger" aria-hidden="true" />
-          {tabs}
+          {showTabs && tabs}
         </div>
         {summary}
         <div className="is-rtn-frame__list">{children}</div>

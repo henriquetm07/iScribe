@@ -31,7 +31,7 @@ const Frame = ({ filled, ...props }: Args) => {
 const meta = {
   title: 'Components/RTN Notes/RTN Main Frame (Today)',
   component: Frame,
-  args: { device: 'web', filled: false, autosaved: true, children: null },
+  args: { device: 'web', filled: false, autosaved: true, showTabs: true, children: null },
   argTypes: {
     device: { control: 'inline-radio', options: ['iphone', 'ipad', 'web'], labels: deviceLabel },
     filled: { control: 'boolean', description: 'Show the cards filled in' },
@@ -44,6 +44,12 @@ const meta = {
       description: 'Previous Note Summary above the list (click it to expand)',
     },
     autosaved: { control: 'boolean' },
+    showTabs: {
+      name: 'tabs',
+      control: 'boolean',
+      description: 'iPhone and iPad: the tabs under the dragger. Off: the cards start 10px under the dragger.',
+      if: { arg: 'device', neq: 'web' },
+    },
     tab: { table: { disable: true } },
     onTabChange: { table: { disable: true } },
     children: { table: { disable: true } },

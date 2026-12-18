@@ -329,7 +329,7 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
                 transcript={sampleTranscript}
               />
             ) : (
-            <RtnMainFrame device={device} tab={tab} onTabChange={setTab}>
+            <RtnMainFrame device={device} tab={tab} onTabChange={setTab} showTabs={false}>
               {tab === 'current-note' ? (
                 TOPICS.map((t) => (
                   <RtnItem

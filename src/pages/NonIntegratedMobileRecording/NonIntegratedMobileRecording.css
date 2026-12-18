@@ -117,17 +117,18 @@
 .is-nimr__sheet--dragging {
   transition: none;
 }
-/* The grip covers the sheet's dragger band (12 + 4 + 12 on iPhone), above the pinned head of the note (z-index 2) */
+/* The grip covers the sheet's dragger band down to the first card (iPhone 12 + 4 + 10, iPad 10 + 18 + 4 + 10), above
+   the pinned head of the note (z-index 2) */
 .is-nimr__grip {
   position: absolute;
   inset: 0 0 auto;
   z-index: 3;
-  height: 28px;
+  height: 26px;
   cursor: grab;
   touch-action: none;
 }
 .is-nimr--ipad .is-nimr__grip {
-  height: 50px;
+  height: 42px;
 }
 .is-nimr__sheet--dragging .is-nimr__grip {
   cursor: grabbing;
