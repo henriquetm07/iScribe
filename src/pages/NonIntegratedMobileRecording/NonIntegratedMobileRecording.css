@@ -179,7 +179,7 @@
   }
 }
 
-/* "Note marked as complete!" — Toast (Compact) sliding down from the top of the screen, under the status bar */
+/* "Note marked as complete!" — Toast (Full width) sliding down from the top of the screen, under the status bar */
 .is-nimr__toast {
   position: absolute;
   top: 55px;
