@@ -6,7 +6,7 @@ import './Toast.css';
 
 /*
  * Toast — Figma "Toast" (778:7051). iPhone · iPad · Web, in two layouts:
- *   full    — 355px card: icon, message and an action (e.g. "Recording Deleted" · Undo)
+ *   full    — 355px card: icon, message (with an optional sub text) and an optional action (e.g. "Recording Deleted" · Undo)
  *   compact — a pill that hugs its content: icon and message (e.g. "Sent to EHR")
  */
 
@@ -26,6 +26,9 @@ export const toastDefaults: Record<ToastLayout, { icon: IconName; tone: ToastTon
   compact: { icon: 'check-flat', tone: 'positive', message: 'Sent to EHR' },
 };
 
+/** The sub text's sample (the Figma layer is hidden by default) */
+export const toastSubtextDefault = 'Tap Undo to restore it.';
+
 /** The icon's size: Full width 16 / 20px, Compact 20 / 24px (iPhone / iPad and Web) */
 export const iconSize = (layout: ToastLayout, small: boolean) => (layout === 'full' ? (small ? 16 : 20) : small ? 20 : 24);
 
@@ -41,6 +44,12 @@ export interface ToastProps {
   tone?: ToastTone;
   /** The message (default: "Recording Deleted" / "Sent to EHR") */
   message?: ReactNode;
+  /** Full width only: show the sub text under the message (default false) */
+  showSubtext?: boolean;
+  /** Full width only: the sub text under the message */
+  subtext?: ReactNode;
+  /** Full width only: show the action button (default true) */
+  showAction?: boolean;
   /** The action's label, Full width only (default: "Undo"). Pass "" for none. */
   actionLabel?: string;
   onAction?: () => void;
@@ -52,10 +61,25 @@ export interface ToastProps {
  * the message (Label/Default/SemiBold, iPad and web Label/iPad/SemiBold) and a ghost Button (40 / 50px). Compact: a pill (20px corners on
  * Web) hugging the icon (20 / 24px) and the message; 80px tall on iPad and Web.
  */
-export const Toast = ({ device = 'iphone', layout = 'full', icon, iconElement, tone, message, actionLabel, onAction, className = '' }: ToastProps) => {
+export const Toast = ({
+  device = 'iphone',
+  layout = 'full',
+  icon,
+  iconElement,
+  tone,
+  message,
+  showSubtext = false,
+  subtext = toastSubtextDefault,
+  showAction = true,
+  actionLabel,
+  onAction,
+  className = '',
+}: ToastProps) => {
   const d = toastDefaults[layout];
   const small = device === 'iphone';
-  const label = layout === 'full' ? (actionLabel ?? d.actionLabel) : undefined;
+  const full = layout === 'full';
+  const label = full && showAction ? (actionLabel ?? d.actionLabel) : undefined;
+  const sub = full && showSubtext && subtext ? subtext : null;
   return (
     <div
       className={`is-toast is-toast--${layout} is-toast--${device} is-toast--${tone ?? d.tone} ${className}`.trim()}
@@ -67,7 +91,15 @@ export const Toast = ({ device = 'iphone', layout = 'full', icon, iconElement, t
       ) : (
         <Icon name={icon ?? d.icon} size={iconSize(layout, small)} className="is-toast__icon" />
       )}
-      <p className="is-toast__message">{message ?? d.message}</p>
+      {full ? (
+        /* Text: the message and, when shown, the sub text 4px under it */
+        <div className="is-toast__text">
+          <p className="is-toast__message">{message ?? d.message}</p>
+          {sub && <p className="is-toast__subtext">{sub}</p>}
+        </div>
+      ) : (
+        <p className="is-toast__message">{message ?? d.message}</p>
+      )}
       {label && (
         <Button variant="ghost" size={small ? 'regular' : 'big'} onClick={onAction} className="is-toast__action">
           {label}

@@ -32,8 +32,23 @@
   overflow-wrap: anywhere;
 }
 .is-toast--ipad .is-toast__message,
-.is-toast--web .is-toast__message {
+.is-toast--compact.is-toast--web .is-toast__message {
   font: var(--is-text-label-ipad-semibold);
+}
+/* Full width: Text stacks the message and the optional sub text (gap 4) */
+.is-toast__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.is-toast__subtext {
+  margin: 0;
+  font: var(--is-text-label-default-regular);
+  color: var(--is-foreground-medium-contrast-primary-foreground);
+  overflow-wrap: anywhere;
+}
+.is-toast--ipad .is-toast__subtext {
+  font: var(--is-text-body-default);
 }
 .is-toast__action {
   flex: none;
@@ -44,7 +59,7 @@
   width: 355px;
   max-width: 100%;
 }
-.is-toast--full .is-toast__message {
+.is-toast--full .is-toast__text {
   flex: 1 1 0;
   min-width: 0;
 }
