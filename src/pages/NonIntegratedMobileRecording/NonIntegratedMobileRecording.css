@@ -140,6 +140,8 @@
   overscroll-behavior: contain;
   scrollbar-width: none;
   border-radius: var(--is-roundness-30) var(--is-roundness-30) 0 0;
+  /* The sheet's own white, so the note can keep its natural height (measured to fit the sheet to it) */
+  background: var(--is-background-elevated-background);
 }
 .is-nimr__scroll::-webkit-scrollbar {
   display: none;
@@ -147,7 +149,6 @@
 .is-nimr .is-rtn-frame {
   min-width: 0;
   max-width: none;
-  min-height: 100%;
 }
 .is-nimr .is-rtn-frame--sheet {
   box-shadow: 0 -2px 10px var(--is-shadow-basic-shadow);

@@ -264,7 +264,22 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
   };
 
   const bottom = canSend ? d.tab : 0;
-  const sheetTop = sheet === 'expanded' ? 0 : sheet === 'default' ? d.focus : null;
+  // Default: the sheet hugs its note (cards + 60px under the last one, plus the Bottom Tab when it shows) and sits on
+  // the bottom of the screen, never higher than under the recorder; a longer note scrolls inside it.
+  const mainRef = useRef<HTMLDivElement>(null);
+  const [fitTop, setFitTop] = useState<number | null>(null);
+  useEffect(() => {
+    const main = mainRef.current;
+    const frame = listRef.current?.firstElementChild as HTMLElement | null;
+    if (!main || !frame) return;
+    const fit = () => setFitTop(Math.max(d.focus, main.clientHeight - frame.offsetHeight));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(main);
+    ro.observe(frame);
+    return () => ro.disconnect();
+  }, [d.focus, review, round, tab]);
+  const sheetTop = sheet === 'expanded' ? 0 : sheet === 'default' ? (fitTop ?? d.focus) : null;
 
   return (
     <div className={`is-nimr is-nimr--${device} is-nimr--${sheet}${fullscreen ? ' is-nimr--fullscreen' : ''}`}>
@@ -279,7 +294,7 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
         {sheet === 'expanded' && <MiniRecordWidget device={device} recorder={recorder} className="is-nimr__mini" />}
       </div>
 
-      <div className="is-nimr__main" style={{ ['--nimr-bottom' as string]: `${bottom}px` }}>
+      <div className="is-nimr__main" ref={mainRef} style={{ ['--nimr-bottom' as string]: `${bottom}px` }}>
         <div className="is-nimr__focus" aria-hidden={sheet === 'expanded'}>
           <RecordFocusMode device={device} recorder={recorder} className="is-nimr__recorder" />
         </div>
