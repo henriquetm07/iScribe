@@ -156,7 +156,7 @@ export interface AppointmentStatusIconProps {
   /**
    * Animate on arrival (default true): when the status changes to Sent to EHR or Copied to EHR, its animation
    * plays once (Foundations / Animated Icons, "sent-to-ehr" and "copied-to-ehr"). The first render is static.
-   * Note in Progress plays "note-in-progress" every 5 seconds for as long as it is shown.
+   * Note in Progress plays "note-in-progress" every 2 seconds for as long as it is shown.
    */
   animate?: boolean;
   /** Figma State=Selected: for a selected row on the inverted background (Secondary colours) */
@@ -172,7 +172,7 @@ const arrivals: Partial<Record<AppointmentStatusValue, AnimatedIconName>> = {
 
 /** Statuses that keep animating while shown: which animation, and how often it replays (seconds) */
 const working: Partial<Record<AppointmentStatusValue, { name: AnimatedIconName; every: number }>> = {
-  'note-in-progress': { name: 'note-in-progress', every: 5 },
+  'note-in-progress': { name: 'note-in-progress', every: 2 },
 };
 
 /** Figma "Appointment Status Icons": the 20px icon for an appointment's status */

@@ -138,7 +138,7 @@ export const AnimatedIcon = ({
         anim.addEventListener('loopComplete', () => fired.clear());
         anim.addEventListener('complete', finish);
         if (autoplay) anim.play();
-        // Replay on a timer (e.g. Note in Progress, every 5s)
+        // Replay on a timer (e.g. Note in Progress, every 2s)
         if (repeatEvery && !loop) {
           const timer = window.setInterval(() => {
             fired.clear();

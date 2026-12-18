@@ -87,7 +87,7 @@ export const animatedIcons = {
   'note-in-progress': {
     data: noteInProgress,
     description:
-      'The iScribe waves in a circle light up in the accent colour one by one, inner to outer, then settle back. Drawn on a 240 × 240 grid. Plays in Appointment Status while the status is Note in Progress, every 5 seconds.',
+      'The iScribe waves in a circle light up in the accent colour one by one, inner to outer, then settle back. Drawn on a 240 × 240 grid. Plays in Appointment Status while the status is Note in Progress, every 2 seconds.',
     markers: { inner: 5, middle: 12, outer: 20 },
     accent: { base: '#1d1c1e', color: '#3966ff' },
   },
