@@ -289,7 +289,7 @@
   }
 }
 
-/* Recorder placed by the page (see groupTop): time, hint and button centred in the room above the note */
+/* Recorder placed by the page (see groupTop): time, hint, button and waves centred in the room above the note */
 .is-nimr__focus--placed {
   box-sizing: border-box;
   align-items: flex-start;

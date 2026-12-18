@@ -363,9 +363,8 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
   }, [d.focus, review, round, tab]);
   const sheetTop = sheet === 'expanded' ? 0 : (fitTop ?? d.focus);
 
-  // The recorder's time, hint and button sit centred in the room between the Patient row and the top of the note (or,
-  // with the note pulled down, the Add button); the waves / playback hang below them. When the room is too short to
-  // centre them and keep the playback clear of the note, they move up just enough (10px clear).
+  // The recorder — time, hint, button and the waves / playback under them — sits centred in the room between the
+  // Patient row and the top of the note (or, with the note pulled down, the Add button)
   const focusRef = useRef<HTMLDivElement>(null);
   const [group, setGroup] = useState<{ h: number; below: number } | null>(null);
   useEffect(() => {
@@ -388,7 +387,7 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
   }, [device]);
   const room =
     sheet === 'collapsed' && mainH !== null ? mainH - d.add - bottom : sheet === 'expanded' ? (fitTop ?? d.focus) : sheetTop;
-  const groupTop = group ? Math.max(0, Math.min((room - group.h) / 2, room - group.h - group.below - 10)) : null;
+  const groupTop = group ? Math.max(0, (room - group.h - group.below) / 2) : null;
 
   // On a touch screen, pulling the note down while it is scrolled to its top drags the sheet (as the grip does)
   useEffect(() => {
