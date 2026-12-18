@@ -346,11 +346,15 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
   // the bottom of the screen, never higher than under the recorder; a longer note scrolls inside it.
   const mainRef = useRef<HTMLDivElement>(null);
   const [fitTop, setFitTop] = useState<number | null>(null);
+  const [mainH, setMainH] = useState<number | null>(null);
   useEffect(() => {
     const main = mainRef.current;
     const frame = listRef.current?.firstElementChild as HTMLElement | null;
     if (!main || !frame) return;
-    const fit = () => setFitTop(Math.max(d.focus, main.clientHeight - frame.offsetHeight));
+    const fit = () => {
+      setMainH(main.clientHeight);
+      setFitTop(Math.max(d.focus, main.clientHeight - frame.offsetHeight));
+    };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(main);
@@ -358,6 +362,33 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
     return () => ro.disconnect();
   }, [d.focus, review, round, tab]);
   const sheetTop = sheet === 'expanded' ? 0 : (fitTop ?? d.focus);
+
+  // The recorder's time, hint and button sit centred in the room between the Patient row and the top of the note (or,
+  // with the note pulled down, the Add button); the waves / playback hang below them. When the room is too short to
+  // centre them and keep the playback clear of the note, they move up just enough (10px clear).
+  const focusRef = useRef<HTMLDivElement>(null);
+  const [group, setGroup] = useState<{ h: number; below: number } | null>(null);
+  useEffect(() => {
+    const box = focusRef.current?.querySelector('.is-rec-focus');
+    if (!box) return;
+    const measure = () => {
+      const kids = [...box.children] as HTMLElement[];
+      const first = kids[0];
+      const btn = kids[2];
+      const last = kids[kids.length - 1];
+      if (!first || !btn || !last) return;
+      const top = first.getBoundingClientRect().top;
+      const btnBottom = btn.getBoundingClientRect().bottom;
+      setGroup({ h: btnBottom - top, below: last.getBoundingClientRect().bottom - btnBottom });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [device]);
+  const room =
+    sheet === 'collapsed' && mainH !== null ? mainH - d.add - bottom : sheet === 'expanded' ? (fitTop ?? d.focus) : sheetTop;
+  const groupTop = group ? Math.max(0, Math.min((room - group.h) / 2, room - group.h - group.below - 10)) : null;
 
   // On a touch screen, pulling the note down while it is scrolled to its top drags the sheet (as the grip does)
   useEffect(() => {
@@ -442,7 +473,12 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
       </div>
 
       <div className="is-nimr__main" ref={mainRef} style={{ ['--nimr-bottom' as string]: `${bottom}px` }}>
-        <div className="is-nimr__focus" aria-hidden={sheet === 'expanded'}>
+        <div
+          ref={focusRef}
+          className={`is-nimr__focus${groupTop !== null ? ' is-nimr__focus--placed' : ''}`}
+          aria-hidden={sheet === 'expanded'}
+          style={groupTop !== null ? { height: `${room}px`, paddingTop: `${groupTop}px` } : undefined}
+        >
           <RecordFocusMode device={device} recorder={recorder} className="is-nimr__recorder" />
         </div>
 

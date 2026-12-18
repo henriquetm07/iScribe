@@ -288,3 +288,14 @@
     animation: none;
   }
 }
+
+/* Recorder placed by the page (see groupTop): time, hint and button centred in the room above the note */
+.is-nimr__focus--placed {
+  box-sizing: border-box;
+  align-items: flex-start;
+  transition: height 300ms var(--nimr-ease), padding-top 300ms var(--nimr-ease), opacity 240ms var(--nimr-ease);
+}
+.is-nimr__focus--placed .is-rec-focus {
+  justify-content: flex-start;
+  min-height: 0;
+}
