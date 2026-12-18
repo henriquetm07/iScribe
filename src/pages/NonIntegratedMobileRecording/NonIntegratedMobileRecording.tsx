@@ -80,9 +80,11 @@ const useNow = () => {
 
 export interface NonIntegratedMobileRecordingProps {
   device?: MobileDevice;
+  /** Fill the real screen instead of the Figma-sized frame (the Home Screen web app at /app/) */
+  fullscreen?: boolean;
 }
 
-export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegratedMobileRecordingProps) => {
+export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = false }: NonIntegratedMobileRecordingProps) => {
   const d = dims[device];
   const now = useNow();
 
@@ -265,7 +267,7 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
   const sheetTop = sheet === 'expanded' ? 0 : sheet === 'default' ? d.focus : null;
 
   return (
-    <div className={`is-nimr is-nimr--${device} is-nimr--${sheet}`}>
+    <div className={`is-nimr is-nimr--${device} is-nimr--${sheet}${fullscreen ? ' is-nimr--fullscreen' : ''}`}>
       <div className="is-nimr__status" aria-hidden="true" />
       <NavigationBar device={device} date={formatRTNDate(now)} time={formatRTNTime(now)} onLeft={onMenu} />
 

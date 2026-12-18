@@ -218,3 +218,17 @@
     animation-direction: reverse;
   }
 }
+
+/* Full screen (the Home Screen web app at /app/): the screen is the phone itself — no frame, corners or outline,
+   and the status bar space is the real one (safe area; 0 when iOS draws its own bar above the page) */
+.is-nimr--fullscreen,
+.is-nimr--fullscreen.is-nimr--ipad {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  outline: none;
+}
+.is-nimr--fullscreen .is-nimr__status,
+.is-nimr--fullscreen.is-nimr--ipad .is-nimr__status {
+  height: env(safe-area-inset-top, 0px);
+}

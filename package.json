@@ -7,7 +7,9 @@
   "scripts": {
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build-app": "vite build --config vite.app.config.ts",
+    "app": "vite --config vite.app.config.ts"
   },
   "dependencies": {
     "lottie-web": "^5.12.2",
