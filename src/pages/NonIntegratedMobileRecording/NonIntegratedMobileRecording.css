@@ -117,11 +117,12 @@
 .is-nimr__sheet--dragging {
   transition: none;
 }
+/* The grip covers the sheet's dragger band (12 + 4 + 12 on iPhone), above the pinned head of the note (z-index 2) */
 .is-nimr__grip {
   position: absolute;
   inset: 0 0 auto;
-  z-index: 2;
-  height: 26px;
+  z-index: 3;
+  height: 28px;
   cursor: grab;
   touch-action: none;
 }
