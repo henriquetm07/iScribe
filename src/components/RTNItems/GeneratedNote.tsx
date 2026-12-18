@@ -272,8 +272,11 @@ export const GeneratedNoteFrame = ({
           .join(' ')}
         aria-busy={loading || undefined}
       >
-        <div className="is-rtn-frame__dragger" aria-hidden="true" />
-        <Tabs device={device} options={generatedNoteTabs} value={tab} onChange={setTab} aria-label="Generated note" />
+        {/* Dragger + tabs stay pinned at the top while the note or transcript scrolls under them */}
+        <div className="is-rtn-frame__head">
+          <div className="is-rtn-frame__dragger" aria-hidden="true" />
+          <Tabs device={device} options={generatedNoteTabs} value={tab} onChange={setTab} aria-label="Generated note" />
+        </div>
         {status}
         {loading ? (
           tab === 'transcript' ? (

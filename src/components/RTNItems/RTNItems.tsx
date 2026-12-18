@@ -498,12 +498,15 @@ export interface RtnMainFrameProps {
 export const RtnMainFrame = ({ device = 'web', tab, onTabChange, pulledForward, autosaved = true, children, className }: RtnMainFrameProps) => {
   const tabs = <Tabs device={device} options={rtnTabs} value={tab} defaultValue="current-note" onChange={onTabChange} aria-label="Note" />;
   const summary = pulledForward && pulledForward.length > 0 && <PreviousNoteSummary device={device} sections={pulledForward} />;
-  // iPhone and iPad: a bottom sheet — dragger, full-width tabs, then the cards (Figma RTN Tabs + List)
+  // iPhone and iPad: a bottom sheet — dragger and full-width tabs (pinned on scroll), then the cards (Figma RTN Tabs + List)
   if (device !== 'web') {
     return (
       <div className={cx('is-rtn-frame', `is-rtn-frame--${device}`, 'is-rtn-frame--sheet', className)}>
-        <div className="is-rtn-frame__dragger" aria-hidden="true" />
-        {tabs}
+        {/* Dragger + tabs stay pinned at the top while the note scrolls under them */}
+        <div className="is-rtn-frame__head">
+          <div className="is-rtn-frame__dragger" aria-hidden="true" />
+          {tabs}
+        </div>
         {summary}
         <div className="is-rtn-frame__list">{children}</div>
       </div>
