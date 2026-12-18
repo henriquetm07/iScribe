@@ -142,8 +142,10 @@
   overscroll-behavior: contain;
   scrollbar-width: none;
   border-radius: var(--is-roundness-30) var(--is-roundness-30) 0 0;
-  /* The sheet's own white, so the note can keep its natural height (measured to fit the sheet to it) */
+  /* The sheet's own white and shadow, so the note can keep its natural height (measured to fit the sheet to it)
+     without its edge showing as a line when the sheet is taller than the note */
   background: var(--is-background-elevated-background);
+  box-shadow: 0 -2px 10px var(--is-shadow-basic-shadow);
 }
 .is-nimr__scroll::-webkit-scrollbar {
   display: none;
@@ -153,7 +155,7 @@
   max-width: none;
 }
 .is-nimr .is-rtn-frame--sheet {
-  box-shadow: 0 -2px 10px var(--is-shadow-basic-shadow);
+  box-shadow: none;
   padding-bottom: calc(60px + var(--nimr-bottom, 0px));
 }
 .is-nimr__empty {
