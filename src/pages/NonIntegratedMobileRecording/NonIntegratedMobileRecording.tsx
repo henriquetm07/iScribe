@@ -10,6 +10,7 @@ import { DrawerSample, drawerSampleKinds, type DrawerSampleKind } from '../../co
 import { BottomTab } from '../../components/BottomTab/BottomTab';
 import { ModalBackground } from '../../components/ModalBackground/ModalBackground';
 import { PopupMessage } from '../../components/PopupMessage/PopupMessage';
+import { Toast } from '../../components/Toast/Toast';
 import { GeneratedNoteFrame } from '../../components/RTNItems/GeneratedNote';
 import { sampleGeneratedNote, sampleTranscript } from '../../components/RTNItems/sampleGeneratedNote';
 import { formatRTNDate, formatRTNTime } from '../../components/RTNHeader/RTNHeader';
@@ -242,10 +243,22 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
     setReview('ready');
     later(() => setCompleteBar(true), CHECK_HOLD_MS);
   };
+  // "Note marked as complete!" (Toast, Compact) slides down from the top as the screen returns to a fresh recording
+  const [toast, setToast] = useState<'off' | 'in' | 'out'>('off');
+  const toastTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => toastTimers.current.forEach(clearTimeout), []);
+  const showToast = () => {
+    toastTimers.current.forEach(clearTimeout);
+    setToast('in');
+    toastTimers.current = [setTimeout(() => setToast('out'), 2800), setTimeout(() => setToast('off'), 2800 + 360)];
+  };
   const onComplete = () => {
     setCompleteSent(true);
     // Marked as Complete: the next visit starts from a fresh recording
-    later(reset, 2500);
+    later(() => {
+      reset();
+      showToast();
+    }, 2500);
   };
 
   const bottom = canSend ? d.tab : 0;
@@ -370,6 +383,12 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone' }: NonIntegrate
         added={picks[drawer]}
         onAddedChange={(ids) => setPicked(drawer, ids)}
       />
+
+      {toast !== 'off' && (
+        <div className={`is-nimr__toast${toast === 'out' ? ' is-nimr__toast--out' : ''}`}>
+          <Toast device={device} layout="compact" message="Note marked as complete!" />
+        </div>
+      )}
 
       {popup && (
         <ModalBackground onDismiss={() => setPopup(null)}>

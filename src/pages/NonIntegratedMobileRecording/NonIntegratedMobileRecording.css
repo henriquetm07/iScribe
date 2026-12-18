@@ -178,3 +178,43 @@
     transform: translateY(100%);
   }
 }
+
+/* "Note marked as complete!" — Toast (Compact) sliding down from the top of the screen, under the status bar */
+.is-nimr__toast {
+  position: absolute;
+  top: 55px;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  animation: is-nimr-toast-in 420ms var(--nimr-ease) both;
+}
+.is-nimr--ipad .is-nimr__toast {
+  top: 60px;
+}
+.is-nimr__toast--out {
+  animation: is-nimr-toast-out 360ms var(--nimr-ease) both;
+}
+@keyframes is-nimr-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-140%);
+  }
+}
+@keyframes is-nimr-toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(-140%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-nimr__toast,
+  .is-nimr__toast--out {
+    animation-name: is-nimr-fade;
+  }
+  .is-nimr__toast--out {
+    animation-direction: reverse;
+  }
+}
