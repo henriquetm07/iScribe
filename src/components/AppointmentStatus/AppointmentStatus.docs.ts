@@ -11,19 +11,31 @@ const look: Record<AppointmentStatusValue, string> = {
   'checked-in': 'patient in a 1px circle, high contrast',
   'checked-out': 'patient in a dotted circle with a dotted diagonal, medium contrast',
   'note-in-progress': 'iScribe waves in a 1px circle, high contrast',
+  'note-in-review': 'a note (four lines in a rounded frame) in a dotted circle, high contrast',
   'sent-to-ehr': '"send" plane (thin line, round corners) in var(--is-status-foreground-positive) on a var(--is-status-background-positive) disc',
   'copied-to-ehr': '"copy" (two overlapping rounded squares, thin line) in var(--is-status-foreground-positive) on a var(--is-status-background-positive) disc',
+  'signed-in-ehr': 'check in a seal in var(--is-status-foreground-positive) on a var(--is-status-background-positive) disc',
   failed: '"alert" in var(--is-status-foreground-alert) on a var(--is-status-background-alert) disc',
 };
 
-export const appointmentStatusSpecLines = (status: AppointmentStatusValue = 'new-note', withLabel = true) => [
-  `Appointment Status · ${appointmentStatusLabel(status)}`,
+export const appointmentStatusSpecLines = (status: AppointmentStatusValue = 'new-note', withLabel = true, selected = false) => [
+  `Appointment Status · ${appointmentStatusLabel(status)} · ${selected ? 'Selected' : 'Default'}`,
   '',
   'ICON (AppointmentStatusIcon, Figma "Appointment Status Icons")',
   '  Size        20 × 20px',
   `  Look        ${look[status]}`,
-  '  Contrast    high = var(--is-foreground-high-contrast-primary-foreground)',
-  '              medium = var(--is-foreground-medium-contrast-primary-foreground)',
+  ...(selected
+    ? [
+        '  State       Selected (selected={true}), for a selected row on var(--is-background-base-background-inverted):',
+        '              high = var(--is-foreground-high-contrast-secondary-foreground)',
+        '              medium = var(--is-foreground-medium-contrast-secondary-foreground)',
+        '              discs = var(--is-status-background-secondary-positive / -alert),',
+        '              marks = var(--is-status-foreground-secondary-positive / -alert)',
+      ]
+    : [
+        '  Contrast    high = var(--is-foreground-high-contrast-primary-foreground)',
+        '              medium = var(--is-foreground-medium-contrast-primary-foreground)',
+      ]),
   ...(status === 'sent-to-ehr'
     ? ['  Arrival     when the status changes to Sent to EHR, the paper plane flies off and back in once', '              (Animated Icons "sent-to-ehr", 1s); animate={false} turns it off']
     : []),
@@ -38,10 +50,10 @@ export const appointmentStatusSpecLines = (status: AppointmentStatusValue = 'new
         '',
         'LABEL (AppointmentStatus, Figma "Appointment Status")',
         '  Layout      icon, then the label 8px to its right, centred',
-        '  Label       Caption/Medium, var(--is-foreground-high-contrast-primary-foreground)',
+        `  Label       Caption/Medium, var(--is-foreground-high-contrast-${selected ? 'secondary' : 'primary'}-foreground)`,
       ]
     : []),
 ];
 
-export const appointmentStatusSpecComment = (status?: AppointmentStatusValue, withLabel?: boolean) =>
-  asComment(appointmentStatusSpecLines(status, withLabel));
+export const appointmentStatusSpecComment = (status?: AppointmentStatusValue, withLabel?: boolean, selected?: boolean) =>
+  asComment(appointmentStatusSpecLines(status, withLabel, selected));
