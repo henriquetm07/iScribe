@@ -52,8 +52,10 @@ const randomPicks = (kind: DrawerSampleKind, have: string[]) => {
 
 /** Figma sizes per device */
 const dims = {
-  iphone: { focus: 312, add: 110, tab: 100, addSize: 'big', patient: 'small' },
-  ipad: { focus: 630, add: 180, tab: 160, addSize: 'xxl', patient: 'big' },
+  // morphStart: how far the note is pulled down before it starts turning into the Add button; morphRange: how much
+  // further it takes to become the button
+  iphone: { focus: 312, add: 110, tab: 100, addSize: 'big', patient: 'small', morphStart: 60, morphRange: 170 },
+  ipad: { focus: 630, add: 180, tab: 160, addSize: 'xxl', patient: 'big', morphStart: 80, morphRange: 240 },
 } as const;
 
 const popups = {
@@ -151,33 +153,109 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
   const [drag, setDrag] = useState(0);
   const dragRef = useRef<{ y: number; dy: number } | null>(null);
   const move = (step: -1 | 1) => setSheet((s) => ORDER[Math.max(0, Math.min(ORDER.length - 1, ORDER.indexOf(s) + step))]);
-  // Drag the sheet's top edge: it follows the finger, then settles one step up or down (40px is enough)
-  const onGripDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    dragRef.current = { y: e.clientY, dy: 0 };
-    e.currentTarget.setPointerCapture(e.pointerId);
+
+  /*
+   * Pulling the note down (from its default position) turns it into the Add button: it follows the finger, then past
+   * morphStart it rounds and shrinks onto the button; once it is the button it lands with an iOS-style bounce. Let go
+   * early and it springs back (or finishes the change if it is more than a third of the way). Tapping the button grows
+   * it back into the note.
+   */
+  const [morphing, setMorphing] = useState(false);
+  const [bounce, setBounce] = useState(0);
+  const addRef = useRef<HTMLDivElement>(null);
+  const tweenRef = useRef(0);
+  const morphFull = d.morphStart + d.morphRange;
+  const progress = (dy: number) => Math.min(1, Math.max(0, (dy - d.morphStart) / d.morphRange));
+  const tween = (from: number, to: number, ms: number, done?: () => void) => {
+    cancelAnimationFrame(tweenRef.current);
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / ms);
+      setDrag(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) tweenRef.current = requestAnimationFrame(step);
+      else done?.();
+    };
+    tweenRef.current = requestAnimationFrame(step);
   };
-  const onGripMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current) return;
-    dragRef.current.dy = e.clientY - dragRef.current.y;
-    setDrag(dragRef.current.dy);
+  useEffect(() => () => cancelAnimationFrame(tweenRef.current), []);
+  const becomeButton = () => {
+    cancelAnimationFrame(tweenRef.current);
+    dragRef.current = null;
+    setMorphing(false);
+    setDrag(0);
+    setSheet('collapsed');
+    setBounce((b) => b + 1);
   };
-  const onGripUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+  const morphToButton = (from: number) => {
+    setMorphing(true);
+    tween(from, morphFull, 120 + 200 * (1 - progress(from)), becomeButton);
+  };
+  const morphBack = (from: number) => {
+    setMorphing(true);
+    tween(from, 0, 280, () => {
+      setMorphing(false);
+      setDrag(0);
+    });
+  };
+  const openFromButton = (to: Sheet) => {
+    setSheet(to);
+    setMorphing(true);
+    setDrag(morphFull);
+    tween(morphFull, 0, 420, () => {
+      setMorphing(false);
+      setDrag(0);
+    });
+  };
+
+  // Drag the sheet's top edge (or pull the note down from its top): it follows the finger, then settles one step up or
+  // down (40px is enough) — from the default position, down turns it into the Add button
+  const dragStart = (y: number) => {
+    cancelAnimationFrame(tweenRef.current);
+    setMorphing(false);
+    dragRef.current = { y: y - drag, dy: drag };
+  };
+  const dragMove = (y: number) => {
     if (!dragRef.current) return;
-    const dy = e.clientY - dragRef.current.y;
+    const dy = y - dragRef.current.y;
+    dragRef.current.dy = dy;
+    if (sheet === 'default' && progress(dy) >= 1) becomeButton();
+    else setDrag(dy);
+  };
+  const dragEnd = (y: number) => {
+    if (!dragRef.current) return;
+    const dy = y - dragRef.current.y;
+    dragRef.current = null;
+    if (sheet === 'default' && dy > 0) {
+      if (progress(dy) > 0.33) morphToButton(dy);
+      else morphBack(dy);
+      return;
+    }
     if (dy < -40) move(1);
     else if (dy > 40) move(-1);
-    dragRef.current = null;
     setDrag(0);
   };
+  const onGripDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    dragStart(e.clientY);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onGripMove = (e: ReactPointerEvent<HTMLDivElement>) => dragMove(e.clientY);
+  const onGripUp = (e: ReactPointerEvent<HTMLDivElement>) => dragEnd(e.clientY);
+  const dragFns = useRef({ dragStart, dragMove, dragEnd });
+  dragFns.current = { dragStart, dragMove, dragEnd };
   // Scrolling the note up past its top pulls the sheet up; scrolling down from its top lets it back down
   const listRef = useRef<HTMLDivElement>(null);
   const wheelLock = useRef(0);
   const onWheel = (e: ReactWheelEvent) => {
     const t = performance.now();
     if (t < wheelLock.current) return;
+    if (morphing || drag) return;
     if (sheet === 'default' && e.deltaY > 8) {
       setSheet('expanded');
       wheelLock.current = t + 500;
+    } else if (sheet === 'default' && e.deltaY < -8 && (listRef.current?.scrollTop ?? 0) <= 0) {
+      // Scrolling down past the note's top: it turns into the Add button
+      morphToButton(0);
+      wheelLock.current = t + 700;
     } else if (sheet === 'expanded' && e.deltaY < -8 && (listRef.current?.scrollTop ?? 0) <= 0) {
       setSheet('default');
       wheelLock.current = t + 500;
@@ -279,7 +357,76 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
     ro.observe(frame);
     return () => ro.disconnect();
   }, [d.focus, review, round, tab]);
-  const sheetTop = sheet === 'expanded' ? 0 : sheet === 'default' ? (fitTop ?? d.focus) : null;
+  const sheetTop = sheet === 'expanded' ? 0 : (fitTop ?? d.focus);
+
+  // On a touch screen, pulling the note down while it is scrolled to its top drags the sheet (as the grip does)
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    let y0: number | null = null;
+    let pulling = false;
+    const onStart = (e: TouchEvent) => {
+      y0 = el.scrollTop <= 0 ? e.touches[0].clientY : null;
+      pulling = false;
+    };
+    const onMove = (e: TouchEvent) => {
+      if (y0 === null) return;
+      const y = e.touches[0].clientY;
+      if (!pulling) {
+        if (y - y0 < 0) {
+          y0 = null;
+          return;
+        }
+        if (y - y0 < 6 || el.scrollTop > 0) return;
+        pulling = true;
+        dragFns.current.dragStart(y0);
+      }
+      e.preventDefault();
+      dragFns.current.dragMove(y);
+    };
+    const onEnd = (e: TouchEvent) => {
+      if (pulling) dragFns.current.dragEnd(e.changedTouches[0].clientY);
+      y0 = null;
+      pulling = false;
+    };
+    el.addEventListener('touchstart', onStart, { passive: true });
+    el.addEventListener('touchmove', onMove, { passive: false });
+    el.addEventListener('touchend', onEnd);
+    el.addEventListener('touchcancel', onEnd);
+    return () => {
+      el.removeEventListener('touchstart', onStart);
+      el.removeEventListener('touchmove', onMove);
+      el.removeEventListener('touchend', onEnd);
+      el.removeEventListener('touchcancel', onEnd);
+    };
+  }, []);
+
+  // The morph: the sheet's visible shape goes from itself (following the finger) to the Add button's rectangle,
+  // its corners rounding from 30px to the button's pill; the note fades out as the button fades in, in the same shape
+  const morph = (() => {
+    const main = mainRef.current;
+    const btn = addRef.current?.querySelector('button');
+    if (!(drag > 0 && (sheet === 'default' || morphing)) || !main || !btn) return null;
+    const m = main.getBoundingClientRect();
+    const b = btn.getBoundingClientRect();
+    const W = main.clientWidth;
+    const H = main.clientHeight;
+    const S = sheetTop;
+    const e = progress(drag);
+    const ty = Math.min(drag, d.morphStart) + Math.max(0, drag - d.morphStart) * 0.4;
+    const B = { l: b.left - m.left, t: b.top - m.top, r: b.right - m.left, b: b.bottom - m.top };
+    const lerp = (a: number, z: number) => a + (z - a) * e;
+    const V = { l: lerp(0, B.l), t: lerp(S + ty, B.t), r: lerp(W, B.r), b: lerp(H, B.b) };
+    const top = V.t - (S + ty);
+    const rt = lerp(30, b.height / 2);
+    const rb = lerp(0, b.height / 2);
+    return {
+      e,
+      ty,
+      clip: `inset(${top}px ${W - V.r}px ${H + ty - V.b}px ${V.l}px round ${rt}px ${rt}px ${rb}px ${rb}px)`,
+      box: { left: V.l, top, width: V.r - V.l, height: V.b - V.t, borderRadius: `${rt}px ${rt}px ${rb}px ${rb}px` },
+    };
+  })();
 
   return (
     <div className={`is-nimr is-nimr--${device} is-nimr--${sheet}${fullscreen ? ' is-nimr--fullscreen' : ''}`}>
@@ -299,26 +446,41 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
           <RecordFocusMode device={device} recorder={recorder} className="is-nimr__recorder" />
         </div>
 
-        {sheet === 'collapsed' && (
-          <div className="is-nimr__add">
+        {/* Always in place (hidden until the note becomes it), so the note knows where to shrink to */}
+        <div ref={addRef} className={`is-nimr__add${sheet === 'collapsed' ? '' : ' is-nimr__add--ghost'}`} aria-hidden={sheet !== 'collapsed'}>
+          <div key={bounce} className={sheet === 'collapsed' && bounce ? 'is-nimr__add-pop' : undefined}>
             {/* Before a note is generated: + Add brings the note back. After: Review Note opens the note in review */}
             {review === 'off' ? (
-              <Button variant="secondary" size={d.addSize} rounded iconLeft={<Icon name="add" />} onClick={() => setSheet('default')}>
+              <Button
+                variant="secondary"
+                size={d.addSize}
+                rounded
+                iconLeft={<Icon name="add" />}
+                tabIndex={sheet === 'collapsed' ? undefined : -1}
+                onClick={() => openFromButton('default')}
+              >
                 Add
               </Button>
             ) : (
-              <Button variant="secondary" size={d.addSize} rounded onClick={() => setSheet('expanded')}>
+              <Button
+                variant="secondary"
+                size={d.addSize}
+                rounded
+                tabIndex={sheet === 'collapsed' ? undefined : -1}
+                onClick={() => openFromButton('expanded')}
+              >
                 Review Note
               </Button>
             )}
           </div>
-        )}
+        </div>
 
         <div
-          className={`is-nimr__sheet${drag ? ' is-nimr__sheet--dragging' : ''}`}
+          className={`is-nimr__sheet${drag || morphing ? ' is-nimr__sheet--dragging' : ''}${sheet === 'collapsed' ? ' is-nimr__sheet--hidden' : ''}`}
           style={{
-            top: sheetTop === null ? '100%' : `${sheetTop}px`,
-            transform: drag ? `translateY(${drag}px)` : undefined,
+            top: `${sheetTop}px`,
+            transform: morph ? `translateY(${morph.ty}px)` : drag ? `translateY(${drag}px)` : undefined,
+            clipPath: morph?.clip,
           }}
           onWheel={onWheel}
         >
@@ -329,12 +491,28 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
             onPointerDown={onGripDown}
             onPointerMove={onGripMove}
             onPointerUp={onGripUp}
-            onPointerCancel={() => {
-              dragRef.current = null;
-              setDrag(0);
-            }}
+            onPointerCancel={(e) => dragEnd(e.clientY)}
           />
-          <div className="is-nimr__scroll" ref={listRef}>
+          {/* The Add button the note is turning into (drawn in the same shape as the note) */}
+          {morph && (
+            <div
+              className={`is-button is-button--secondary is-button--${d.addSize} is-nimr__morph`}
+              aria-hidden="true"
+              style={{
+                ...morph.box,
+                opacity: Math.min(1, morph.e * 2),
+                ['--nimr-label' as string]: Math.max(0, (morph.e - 0.45) / 0.55),
+              }}
+            >
+              {review === 'off' && (
+                <span className="is-button__icon">
+                  <Icon name="add" />
+                </span>
+              )}
+              <span className="is-button__label">{review === 'off' ? 'Add' : 'Review Note'}</span>
+            </div>
+          )}
+          <div className="is-nimr__scroll" ref={listRef} style={morph ? { opacity: 1 - morph.e } : undefined}>
             {review !== 'off' ? (
               <GeneratedNoteFrame
                 key={round}
