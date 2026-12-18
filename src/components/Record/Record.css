@@ -209,11 +209,9 @@
   width: var(--rec-knob);
   height: var(--rec-knob);
   border-radius: 50%;
-  background: var(--is-background-elevated-background);
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
-}
-[data-theme='dark'] .is-rec-playback__knob {
-  box-shadow: 0 0 10px rgba(57, 102, 255, 0.45);
+  /* Figma: Foreground / High Contrast Secondary Foreground 2 (white in both modes), Shadow Glow 10px */
+  background: var(--is-foreground-high-contrast-secondary-foreground-2);
+  box-shadow: 0 0 10px var(--is-shadow-glow);
 }
 .is-rec-playback__track:focus-visible .is-rec-playback__knob {
   outline: 2px solid var(--is-button-accent);

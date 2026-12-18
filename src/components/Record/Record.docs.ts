@@ -24,7 +24,7 @@ const sharedLines = [
   '  Time        Mono/Default (iPad Mono/Large); red (var(--is-status-foreground-alert)) while recording',
   '  Playback    track var(--is-surface-soft-contrast-background), radius 10px;',
   '              progress var(--is-status-foreground-positive-pw);',
-  '              knob var(--is-background-elevated-background) + 0 0 10px shadow',
+  '              knob var(--is-foreground-high-contrast-secondary-foreground-2) (white) + 0 0 10px Shadow Glow',
   '  Buttons     primary   var(--is-button-primary-default-bg), light icon/text',
   '              secondary var(--is-background-elevated-background) + 1px var(--is-button-secondarystroke)',
   '              stop / delete var(--is-button-destructive), white icon/text',
