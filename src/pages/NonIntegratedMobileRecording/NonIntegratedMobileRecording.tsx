@@ -323,7 +323,7 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
     setReview('ready');
     later(() => setCompleteBar(true), CHECK_HOLD_MS);
   };
-  // "Note marked as complete!" (Toast, Full width: check mark, sub text, no action) slides down from the top as the screen returns to a fresh recording
+  // "Done!" (Toast, Full width: check mark, sub text, no action) slides down from the top as the screen returns to a fresh recording
   const [toast, setToast] = useState<'off' | 'in' | 'out'>('off');
   const toastTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => toastTimers.current.forEach(clearTimeout), []);
@@ -621,7 +621,7 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
             layout="full"
             icon="check-flat"
             tone="positive"
-            message="Note marked as complete!"
+            message="Done!"
             showSubtext
             subtext="Tap record to start a new note"
             showAction={false}
