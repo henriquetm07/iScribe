@@ -319,6 +319,21 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
   const [screen, setScreen] = useState<'record' | 'schedule'>('record');
   // The side menu (Record Screen V3 "Menu"): the Schedule slides 256px right to show it underneath
   const [menuOpen, setMenuOpen] = useState(false);
+  /*
+   * Light / Dark: always opens in light mode. The menu's last item names the mode the screen is in ("Light Mode" /
+   * "Dark Mode"); tapping it switches to the other. The page carries data-theme, and so does the document while the
+   * page is open (popups and the status bar follow it); the document's own mode comes back when the page goes.
+   */
+  const [mode, setMode] = useState<'light' | 'dark'>('light');
+  useEffect(() => {
+    const root = document.documentElement;
+    const before = root.getAttribute('data-theme');
+    root.setAttribute('data-theme', mode);
+    return () => {
+      if (before) root.setAttribute('data-theme', before);
+      else root.removeAttribute('data-theme');
+    };
+  }, [mode]);
   // Pull to refresh on the Schedule: the spinner shows for a moment (a sample refresh)
   const [refreshing, setRefreshing] = useState(false);
   const refreshSchedule = () => {
@@ -508,7 +523,10 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
   const groupTop = group ? Math.max(0, (room - group.h - group.below) / 2) : null;
 
   return (
-    <div className={`is-nimr is-nimr--${device} is-nimr--${sheet}${fullscreen ? ' is-nimr--fullscreen' : ''}`}>
+    <div
+      data-theme={mode}
+      className={`is-nimr is-nimr--${device} is-nimr--${sheet}${fullscreen ? ' is-nimr--fullscreen' : ''}`}
+    >
       <div className="is-nimr__status" aria-hidden="true" />
       <NavigationBar device={device} date={formatRTNDate(now)} time={formatRTNTime(now)} leftIcon="meatballs" rightIcon="close" onLeft={onMenu} onRight={onClose} />
 
@@ -689,6 +707,16 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
                 </button>
               </div>
             ))}
+            <div className="is-nimr__menu-row">
+              <button
+                type="button"
+                className="is-nimr__menu-item"
+                aria-pressed={mode === 'dark'}
+                onClick={() => setMode((m) => (m === 'light' ? 'dark' : 'light'))}
+              >
+                {mode === 'light' ? 'Light Mode' : 'Dark Mode'}
+              </button>
+            </div>
           </nav>
           <div className={`is-nimr__schedule-screen${menuOpen ? ' is-nimr__schedule-screen--shifted' : ''}`}>
             <div className="is-nimr__status" aria-hidden="true" />

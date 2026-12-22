@@ -11,7 +11,7 @@ import './app.css';
 /*
  * iScribe web app — Pages / Non-integrated Mobile Recording, full screen, for "Add to Home Screen" on an iPhone or
  * iPad. iPhone or iPad layout comes from the screen (an iPad's short side is 744px or more); ?device=iphone|ipad forces one.
- * Light / Dark follows the system.
+ * It always opens in light mode; the Schedule's side menu switches Light / Dark (the page sets data-theme).
  */
 
 const pickDevice = (): MobileDevice => {
@@ -20,11 +20,6 @@ const pickDevice = (): MobileDevice => {
   return Math.min(screen.width, screen.height) >= 744 ? 'ipad' : 'iphone';
 };
 
-const dark = window.matchMedia('(prefers-color-scheme: dark)');
-const applyTheme = () => {
-  document.documentElement.setAttribute('data-theme', dark.matches ? 'dark' : 'light');
-  syncStatusBar();
-};
 
 /*
  * The status bar takes the colour of whatever is at the top of the screen — the recorder's Base Background, or the
@@ -43,9 +38,10 @@ function syncStatusBar() {
     document.documentElement.style.backgroundColor = color;
   });
 }
-applyTheme();
-dark.addEventListener('change', applyTheme);
+document.documentElement.setAttribute('data-theme', 'light');
+syncStatusBar();
 new MutationObserver(syncStatusBar).observe(document.getElementById('root')!, { childList: true, subtree: true });
+new MutationObserver(syncStatusBar).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 // Pinch zoom stays off even where iOS ignores user-scalable=no (double-tap zoom is off via touch-action in app.css)
 document.addEventListener('gesturestart', (e) => e.preventDefault());
