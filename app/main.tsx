@@ -35,7 +35,10 @@ function syncStatusBar() {
     const color = getComputedStyle(top).backgroundColor;
     if (!color || color === 'rgba(0, 0, 0, 0)') return;
     if (themeMeta && themeMeta.content !== color) themeMeta.content = color;
+    // iOS 26 tints the status bar from the page's own background (html / body), not from theme-color, so both
+    // take the colour at the top of the screen
     document.documentElement.style.backgroundColor = color;
+    document.body.style.backgroundColor = color;
   });
 }
 document.documentElement.setAttribute('data-theme', 'light');

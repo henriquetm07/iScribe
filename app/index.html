@@ -13,8 +13,12 @@
       light and dark mode. iOS draws the clock and battery in white.
     -->
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <!-- The status bar's colour: set by main.tsx to the colour at the top of the screen (light or dark, per screen) -->
-    <meta name="theme-color" content="#f0f2f4" />
+    <!--
+      No fixed theme-color: iOS 26 Home Screen apps no longer draw under the status bar, and a theme-color read at
+      launch would paint the bar one colour for every screen. Without it, iOS takes the bar's colour from the page
+      background, which main.tsx keeps equal to the top of the current screen (Schedule white, recorder off-white,
+      dark in dark mode).
+    -->
     <meta name="color-scheme" content="light dark" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="manifest" href="./manifest.webmanifest" />
