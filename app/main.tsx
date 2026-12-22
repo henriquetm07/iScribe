@@ -21,9 +21,31 @@ const pickDevice = (): MobileDevice => {
 };
 
 const dark = window.matchMedia('(prefers-color-scheme: dark)');
-const applyTheme = () => document.documentElement.setAttribute('data-theme', dark.matches ? 'dark' : 'light');
+const applyTheme = () => {
+  document.documentElement.setAttribute('data-theme', dark.matches ? 'dark' : 'light');
+  syncStatusBar();
+};
+
+/*
+ * The status bar takes the colour of whatever is at the top of the screen — the recorder's Base Background, or the
+ * Schedule's Elevated Background — in light and dark mode, so there is no light band over a dark screen. iOS draws
+ * the bar in the theme-color; it is kept in step as the screen or the theme changes.
+ */
+const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+let statusFrame = 0;
+function syncStatusBar() {
+  cancelAnimationFrame(statusFrame);
+  statusFrame = requestAnimationFrame(() => {
+    const top = document.querySelector('.is-nimr__schedule') ?? document.querySelector('.is-nimr') ?? document.body;
+    const color = getComputedStyle(top).backgroundColor;
+    if (!color || color === 'rgba(0, 0, 0, 0)') return;
+    if (themeMeta && themeMeta.content !== color) themeMeta.content = color;
+    document.documentElement.style.backgroundColor = color;
+  });
+}
 applyTheme();
 dark.addEventListener('change', applyTheme);
+new MutationObserver(syncStatusBar).observe(document.getElementById('root')!, { childList: true, subtree: true });
 
 // Pinch zoom stays off even where iOS ignores user-scalable=no (double-tap zoom is off via touch-action in app.css)
 document.addEventListener('gesturestart', (e) => e.preventDefault());
