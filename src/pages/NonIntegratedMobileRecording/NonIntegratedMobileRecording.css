@@ -312,10 +312,67 @@
   position: absolute;
   inset: 0;
   z-index: 8;
+  overflow: hidden;
+  background: var(--is-background-elevated-background);
+  animation: is-nimr-fade 240ms var(--nimr-ease);
+}
+.is-nimr__schedule-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   background: var(--is-background-elevated-background);
-  animation: is-nimr-fade 240ms var(--nimr-ease);
+  transition: transform 380ms var(--nimr-ease);
+}
+/* Menu open: the Schedule slides right by the menu's width */
+.is-nimr__schedule-screen--shifted {
+  transform: translateX(256px);
+}
+.is-nimr__menu-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Side menu (Figma "Menu"): 256px, 80px top and bottom, the Schedule's shadow cast on its right edge */
+.is-nimr__menu {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  width: 256px;
+  box-sizing: border-box;
+  padding: 80px 0;
+  background: var(--is-background-elevated-background);
+  box-shadow: inset -10px 0 20px var(--is-shadow-basic-shadow);
+}
+/* Menu Item: 20px sides, 18px top and bottom, Figtree Medium 20 (60px high), a 1px line under each but the last */
+.is-nimr__menu-row {
+  border-bottom: 1px solid var(--is-surface-soft-contrast-background);
+}
+.is-nimr__menu-row:last-child {
+  border-bottom: 0;
+}
+/* Under Schedule and My Account, Figma stacks the line (3 and 2 deep): a darker line */
+.is-nimr__menu-row--heavy {
+  border-bottom-color: var(--is-surface-medium-contrast-background);
+}
+.is-nimr__menu-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 18px 20px;
+  border: 0;
+  background: transparent;
+  color: var(--is-foreground-high-contrast-primary-foreground);
+  font: var(--is-font-weight-medium) var(--is-font-size-20) / normal var(--is-font-family-sans);
+  text-align: left;
+  cursor: pointer;
 }
 .is-nimr__schedule-list {
   flex: 1 1 auto;

@@ -88,6 +88,16 @@ export interface NonIntegratedMobileRecordingProps {
   fullscreen?: boolean;
 }
 
+/** The side menu's items, as in Figma; heavy: the darker line under it (Schedule, My Account) */
+const MENU: { label: string; heavy?: boolean }[] = [
+  { label: 'Schedule', heavy: true },
+  { label: 'Macros' },
+  { label: 'AI Preferences' },
+  { label: 'My Account', heavy: true },
+  { label: 'Log Out' },
+  { label: 'Support' },
+];
+
 /** The Schedule screen's appointments, as in Figma: two visits copied to the EHR */
 const SCHEDULE: ScheduleSideBarAppointment[] = sampleSideBarAppointments
   .filter((a) => a.name === 'Fauver Khalilah' || a.name === 'Candelario Johnson')
@@ -307,6 +317,8 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
   };
   // Close (✕): back to the Schedule (not while recording); New Note there starts a fresh recording
   const [screen, setScreen] = useState<'record' | 'schedule'>('record');
+  // The side menu (Record Screen V3 "Menu"): the Schedule slides 256px right to show it underneath
+  const [menuOpen, setMenuOpen] = useState(false);
   const onClose = () => {
     if (recording) {
       setPopup('busy');
@@ -662,16 +674,33 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
       {/* The Schedule (Record Screen V3 898:73713): where Close leads; + New Note comes back to a fresh recording */}
       {screen === 'schedule' && (
         <div className="is-nimr__schedule">
-          <div className="is-nimr__status" aria-hidden="true" />
-          <NavigationBar device={device} title="Schedule" leftIcon="sandwich" rightIcon={false} />
-          <ScheduleSideBar
-            platform="mobile"
-            appointments={SCHEDULE}
-            pending={samplePending.slice(0, 3)}
-            today={now}
-            onNewNote={() => setScreen('record')}
-            className="is-nimr__schedule-list"
-          />
+          {/* Menu, underneath: Figma "Menu" (256px, items Figtree Medium 20, 60px high, lines between) */}
+          <nav className="is-nimr__menu" aria-label="Menu" aria-hidden={!menuOpen} inert={!menuOpen}>
+            {MENU.map(({ label, heavy }) => (
+              <div key={label} className={`is-nimr__menu-row${heavy ? ' is-nimr__menu-row--heavy' : ''}`}>
+                <button type="button" className="is-nimr__menu-item" onClick={() => setMenuOpen(false)}>
+                  {label}
+                </button>
+              </div>
+            ))}
+          </nav>
+          <div className={`is-nimr__schedule-screen${menuOpen ? ' is-nimr__schedule-screen--shifted' : ''}`}>
+            <div className="is-nimr__status" aria-hidden="true" />
+            <NavigationBar device={device} title="Schedule" leftIcon="sandwich" rightIcon={false} onLeft={() => setMenuOpen((o) => !o)} />
+            <ScheduleSideBar
+              platform="mobile"
+              appointments={SCHEDULE}
+              pending={samplePending.slice(0, 3)}
+              today={now}
+              onNewNote={() => {
+                setMenuOpen(false);
+                setScreen('record');
+              }}
+              className="is-nimr__schedule-list"
+            />
+            {/* While the menu is open, a tap on the Schedule closes it */}
+            {menuOpen && <button type="button" className="is-nimr__menu-scrim" aria-label="Close menu" onClick={() => setMenuOpen(false)} />}
+          </div>
         </div>
       )}
 
