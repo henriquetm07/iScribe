@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Icon } from '../../icons/Icon';
+import { AnimatedIcon } from '../../icons/AnimatedIcon';
 import { appointmentStatuses } from '../AppointmentStatus/AppointmentStatus';
 import { Button } from '../Button/Button';
 import { IconButton } from '../IconButton/IconButton';
@@ -76,6 +77,10 @@ export interface ScheduleSideBarProps {
   height?: number | string;
   /** The list is loading (e.g. right after the day changes): skeleton items in place of the appointments */
   loading?: boolean;
+  /** Mobile: pull the list down (from its top) to refresh — called on release past the threshold */
+  onRefresh?: () => void;
+  /** Mobile: refreshing — the spinner stays at the top of the list until this goes back to false */
+  refreshing?: boolean;
   className?: string;
 }
 
@@ -163,6 +168,11 @@ export const ProviderName = ({ name, onMenu, className = '' }: ProviderNameProps
 
 /* ---------- Side bar ---------- */
 
+/** Pull to refresh (mobile): past PULL_REFRESH it refreshes; the spinner holds the list PULL_HOLD down meanwhile */
+const PULL_REFRESH = 70;
+const PULL_HOLD = 50;
+const PULL_MAX = 140;
+
 type PanelName = 'filter' | 'sort' | 'calendar';
 
 /** Figma "Schedule Side Bar": the day's schedule beside the note — web (collapsible) or Chrome extension */
@@ -189,6 +199,8 @@ export const ScheduleSideBar = ({
   defaultSort = { by: 'time', direction: 'asc' },
   height,
   loading = false,
+  onRefresh,
+  refreshing = false,
   className = '',
 }: ScheduleSideBarProps) => {
   const mobile = platform === 'mobile';
@@ -228,6 +240,73 @@ export const ScheduleSideBar = ({
     observer?.observe(list);
     return () => observer?.disconnect();
   }, [loading]);
+  /*
+   * Pull to refresh (mobile, touch): with the list at its top, pulling down drags it with some resistance and
+   * reveals a spinner; let go past PULL_REFRESH and the list holds the spinner open while it refreshes, then springs
+   * back. Less than that, it springs back without refreshing.
+   */
+  const [pull, setPull] = useState(0);
+  const [pulling, setPulling] = useState(false);
+  const pullRef = useRef({ refresh: onRefresh, refreshing });
+  pullRef.current = { refresh: onRefresh, refreshing };
+  useEffect(() => {
+    const el = listRef.current;
+    if (!mobile || !el) return;
+    const scroller = () => el.querySelector<HTMLElement>('.is-ssb__schedule');
+    let y0: number | null = null;
+    let active = false;
+    let distance = 0;
+    const start = (e: TouchEvent) => {
+      if (pullRef.current.refreshing) return;
+      y0 = (scroller()?.scrollTop ?? 0) <= 0 ? e.touches[0].clientY : null;
+      active = false;
+    };
+    const move = (e: TouchEvent) => {
+      if (y0 === null) return;
+      const dy = e.touches[0].clientY - y0;
+      if (!active) {
+        if (dy < 0) {
+          y0 = null;
+          return;
+        }
+        if (dy < 6) return;
+        active = true;
+        setPulling(true);
+      }
+      e.preventDefault();
+      // Resistance: the list moves less than the finger, and less the further it goes
+      distance = Math.max(0, PULL_MAX * (1 - Math.exp(-dy / (PULL_MAX * 1.6))));
+      setPull(distance);
+    };
+    const end = () => {
+      if (active) {
+        setPulling(false);
+        if (distance >= PULL_REFRESH && pullRef.current.refresh) {
+          setPull(PULL_HOLD);
+          pullRef.current.refresh();
+        } else setPull(0);
+      }
+      y0 = null;
+      active = false;
+      distance = 0;
+    };
+    el.addEventListener('touchstart', start, { passive: true });
+    el.addEventListener('touchmove', move, { passive: false });
+    el.addEventListener('touchend', end);
+    el.addEventListener('touchcancel', end);
+    return () => {
+      el.removeEventListener('touchstart', start);
+      el.removeEventListener('touchmove', move);
+      el.removeEventListener('touchend', end);
+      el.removeEventListener('touchcancel', end);
+    };
+  }, [mobile]);
+  // Refreshed: spring back
+  useEffect(() => {
+    if (!refreshing && !pulling) setPull(0);
+  }, [refreshing, pulling]);
+  const pullShown = mobile && (pull > 0 || refreshing);
+
   const close = useMemo(() => () => setPanel(null), []);
   useDismiss(panel !== null, close, panelRef);
   const toggle = (name: PanelName) => setPanel((p) => (p === name ? null : name));
@@ -343,7 +422,16 @@ export const ScheduleSideBar = ({
           {panelNode}
         </div>
       )}
-      <div ref={listRef} className="is-ssb__list">
+      <div
+        ref={listRef}
+        className={`is-ssb__list${pulling ? ' is-ssb__list--pulling' : ''}`}
+        style={mobile ? { ['--ssb-pull' as string]: `${refreshing ? Math.max(pull, PULL_HOLD) : pull}px` } : undefined}
+      >
+        {pullShown && (
+          <div className="is-ssb__refresh" style={{ opacity: refreshing ? 1 : Math.min(1, pull / PULL_REFRESH) }} aria-hidden={!refreshing}>
+            <AnimatedIcon name="spinner" size={20} title={refreshing ? 'Refreshing' : ''} />
+          </div>
+        )}
         <AppliedFilters chips={chips} />
         {loading ? (
           <ScheduleList appointments={[]} loading={skeletons} expanded={!collapsed} className="is-ssb__schedule is-ssb__schedule--loading" />

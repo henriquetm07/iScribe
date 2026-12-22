@@ -319,6 +319,12 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
   const [screen, setScreen] = useState<'record' | 'schedule'>('record');
   // The side menu (Record Screen V3 "Menu"): the Schedule slides 256px right to show it underneath
   const [menuOpen, setMenuOpen] = useState(false);
+  // Pull to refresh on the Schedule: the spinner shows for a moment (a sample refresh)
+  const [refreshing, setRefreshing] = useState(false);
+  const refreshSchedule = () => {
+    setRefreshing(true);
+    later(() => setRefreshing(false), 1200);
+  };
   const onClose = () => {
     if (recording) {
       setPopup('busy');
@@ -692,6 +698,8 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
               appointments={SCHEDULE}
               pending={samplePending.slice(0, 3)}
               today={now}
+              onRefresh={refreshSchedule}
+              refreshing={refreshing}
               onNewNote={() => {
                 setMenuOpen(false);
                 setScreen('record');
