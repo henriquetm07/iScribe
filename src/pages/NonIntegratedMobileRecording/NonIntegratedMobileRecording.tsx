@@ -105,6 +105,15 @@ const SCHEDULE: ScheduleSideBarAppointment[] = sampleSideBarAppointments
   .filter((a) => a.name === 'Fauver Khalilah' || a.name === 'Candelario Johnson')
   .map((a) => ({ ...a, status: 'copied-to-ehr' }));
 
+/**
+ * Pending notes. Non-integrated users only have three statuses — Note in Progress, Note in Review and Copied to EHR —
+ * and a copied note is no longer pending, so the Pending tab shows notes in progress or in review.
+ */
+const PENDING_STATUSES = ['note-in-progress', 'note-in-review', 'note-in-review'] as const;
+const PENDING: ScheduleSideBarAppointment[] = samplePending
+  .slice(0, PENDING_STATUSES.length)
+  .map((a, i) => ({ ...a, status: PENDING_STATUSES[i] }));
+
 export const NonIntegratedMobileRecording = ({
   device = 'iphone',
   fullscreen = false,
@@ -730,7 +739,7 @@ export const NonIntegratedMobileRecording = ({
             <ScheduleSideBar
               platform="mobile"
               appointments={SCHEDULE}
-              pending={samplePending.slice(0, 3)}
+              pending={PENDING}
               today={now}
               onRefresh={refreshSchedule}
               refreshing={refreshing}
