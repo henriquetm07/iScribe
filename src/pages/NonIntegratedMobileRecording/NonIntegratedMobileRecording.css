@@ -321,3 +321,7 @@
   flex: 1 1 auto;
   height: auto;
 }
+/* While the note is dragged or morphing, the recorder follows it frame by frame (no easing to lag behind) */
+.is-nimr__focus--live {
+  transition: opacity 240ms var(--nimr-ease);
+}

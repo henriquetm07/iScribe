@@ -409,9 +409,6 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
     ro.observe(box);
     return () => ro.disconnect();
   }, [device]);
-  const room =
-    sheet === 'collapsed' && mainH !== null ? mainH - d.add - bottom : sheet === 'expanded' ? (fitTop ?? d.focus) : sheetTop;
-  const groupTop = group ? Math.max(0, (room - group.h - group.below) / 2) : null;
 
   // On a touch screen, pulling the note down while it is scrolled to its top drags the sheet (as the grip does)
   useEffect(() => {
@@ -477,10 +474,20 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
     return {
       e,
       ty,
+      /** The top of the visible shape, in the main area */
+      top: V.t,
       clip: `inset(${top}px ${W - V.r}px ${H + ty - V.b}px ${V.l}px round ${rt}px ${rt}px ${rb}px ${rb}px)`,
       box: { left: V.l, top, width: V.r - V.l, height: V.b - V.t, borderRadius: `${rt}px ${rt}px ${rb}px ${rb}px` },
     };
   })();
+
+  // The room follows the note live: while it is dragged or morphing, the recorder re-centres frame by frame above
+  // the note's visible top (which ends exactly on the Add button's top), so there is no catch-up after the change
+  const settledRoom =
+    sheet === 'collapsed' && mainH !== null ? mainH - d.add - bottom : sheet === 'expanded' ? (fitTop ?? d.focus) : sheetTop;
+  const liveRoom = morph ? morph.top : sheet === 'default' && drag ? sheetTop + drag : null;
+  const room = Math.max(0, liveRoom ?? settledRoom);
+  const groupTop = group ? Math.max(0, (room - group.h - group.below) / 2) : null;
 
   return (
     <div className={`is-nimr is-nimr--${device} is-nimr--${sheet}${fullscreen ? ' is-nimr--fullscreen' : ''}`}>
@@ -498,7 +505,7 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
       <div className="is-nimr__main" ref={mainRef} style={{ ['--nimr-bottom' as string]: `${bottom}px` }}>
         <div
           ref={focusRef}
-          className={`is-nimr__focus${groupTop !== null ? ' is-nimr__focus--placed' : ''}`}
+          className={`is-nimr__focus${groupTop !== null ? ' is-nimr__focus--placed' : ''}${liveRoom !== null ? ' is-nimr__focus--live' : ''}`}
           aria-hidden={sheet === 'expanded'}
           style={groupTop !== null ? { height: `${room}px`, paddingTop: `${groupTop}px` } : undefined}
         >
