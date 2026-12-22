@@ -468,7 +468,7 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
   return (
     <div className={`is-nimr is-nimr--${device} is-nimr--${sheet}${fullscreen ? ' is-nimr--fullscreen' : ''}`}>
       <div className="is-nimr__status" aria-hidden="true" />
-      <NavigationBar device={device} date={formatRTNDate(now)} time={formatRTNTime(now)} onLeft={onMenu} />
+      <NavigationBar device={device} date={formatRTNDate(now)} time={formatRTNTime(now)} leftIcon="meatballs" rightIcon="close" onLeft={onMenu} />
 
       {/* Patient (Button), and the Mini Record Widget once the note covers the recorder */}
       <div className="is-nimr__patient">
