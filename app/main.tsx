@@ -22,23 +22,21 @@ const pickDevice = (): MobileDevice => {
 
 
 /*
- * The status bar takes the colour of whatever is at the top of the screen — the recorder's Base Background, or the
- * Schedule's Elevated Background — in light and dark mode.
+ * The status bar matches the Schedule (its Elevated Background: white, or dark in dark mode) on every screen.
  *
- * Since iOS 26 a Home Screen app no longer draws under the status bar, and theme-color is ignored: iOS tints the bar
- * from the page background, or from a fixed-position element when one is shown — and it reads that colour when the
- * element appears, not when its colour later changes. So the colour sits on a thin fixed strip at the very top
- * (the same colour as the screen under it, so it can't be seen), and the strip is replaced by a new one whenever
- * the colour changes, which makes iOS read it again.
+ * Since iOS 26 a Home Screen app no longer draws under the status bar and theme-color is ignored: iOS tints the bar
+ * from the page background (set in app.css and index.html before anything loads), or from a fixed-position element
+ * when one appears — and it doesn't reliably follow later colour changes. So the colour stays the Schedule's: the
+ * screen the app opens on. A thin fixed strip at the very top carries it too, and is replaced when Light / Dark
+ * switches, which gives iOS a fresh element to read.
  */
 let statusFrame = 0;
 let statusColor = '';
 function syncStatusBar() {
   cancelAnimationFrame(statusFrame);
   statusFrame = requestAnimationFrame(() => {
-    const top = document.querySelector('.is-nimr__schedule') ?? document.querySelector('.is-nimr') ?? document.body;
-    const color = getComputedStyle(top).backgroundColor;
-    if (!color || color === 'rgba(0, 0, 0, 0)' || color === statusColor) return;
+    const color = getComputedStyle(document.documentElement).getPropertyValue('--is-background-elevated-background').trim();
+    if (!color || color === statusColor) return;
     statusColor = color;
     document.documentElement.style.backgroundColor = color;
     document.body.style.backgroundColor = color;
@@ -51,7 +49,6 @@ function syncStatusBar() {
 }
 document.documentElement.setAttribute('data-theme', 'light');
 syncStatusBar();
-new MutationObserver(syncStatusBar).observe(document.getElementById('root')!, { childList: true, subtree: true });
 new MutationObserver(syncStatusBar).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 // Pinch zoom stays off even where iOS ignores user-scalable=no (double-tap zoom is off via touch-action in app.css)

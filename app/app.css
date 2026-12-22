@@ -10,7 +10,8 @@ body,
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
-  background: var(--is-background-base-background);
+  /* The Schedule's background: what iOS tints the status bar with (see main.tsx) */
+  background: var(--is-background-elevated-background);
 }
 body {
   position: fixed;
@@ -29,7 +30,7 @@ textarea,
   user-select: text;
 }
 
-/* The status bar's colour (see main.tsx): a thin fixed strip at the top, the colour of the screen under it */
+/* The status bar's colour (see main.tsx): a thin fixed strip at the top, in the Schedule's background */
 .app-status-tint {
   position: fixed;
   top: 0;

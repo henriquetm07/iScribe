@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" style="background-color: #ffffff">
   <head>
     <meta charset="UTF-8" />
     <!-- Full-screen web app: no zoom, drawn under the status bar and home indicator (safe areas handled in CSS) -->
@@ -14,10 +14,8 @@
     -->
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <!--
-      No fixed theme-color: iOS 26 Home Screen apps no longer draw under the status bar, and a theme-color read at
-      launch would paint the bar one colour for every screen. Without it, iOS takes the bar's colour from the page
-      background, which main.tsx keeps equal to the top of the current screen (Schedule white, recorder off-white,
-      dark in dark mode).
+      No theme-color: iOS 26 Home Screen apps tint the status bar from the page background instead, which starts as
+      the Schedule's white (inline above, before any CSS loads) and stays the Schedule's colour (see main.tsx).
     -->
     <meta name="color-scheme" content="light dark" />
     <meta name="format-detection" content="telephone=no" />
@@ -29,7 +27,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet" />
     <title>iScribe</title>
   </head>
-  <body>
+  <body style="background-color: #ffffff">
     <div id="root"></div>
     <script type="module" src="./main.tsx"></script>
   </body>
