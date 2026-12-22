@@ -471,7 +471,10 @@
 .is-ssb--mobile .is-ssb__list {
   gap: 0;
   padding: 0;
-  background: var(--is-surface-super-soft-contrast-background);
+  /* The same tone as before: the translucent Super Soft twice (once here, once on the schedule list it now replaces) */
+  background:
+    linear-gradient(var(--is-surface-super-soft-contrast-background), var(--is-surface-super-soft-contrast-background)),
+    var(--is-surface-super-soft-contrast-background);
 }
 .is-ssb--mobile .is-ssb__list > .is-applied-filters {
   padding: 10px 10px 0;
@@ -479,6 +482,8 @@
 .is-ssb--mobile .is-ssb__schedule {
   width: 100%;
   border-radius: 0;
+  /* The list behind carries the colour (below), so pulling to refresh shows no lighter band above the cards */
+  background: transparent;
 }
 .is-ssb--mobile .is-ssb__schedule .is-sli--expanded {
   width: 100%;
