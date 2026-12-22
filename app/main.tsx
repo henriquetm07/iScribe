@@ -23,22 +23,30 @@ const pickDevice = (): MobileDevice => {
 
 /*
  * The status bar takes the colour of whatever is at the top of the screen — the recorder's Base Background, or the
- * Schedule's Elevated Background — in light and dark mode, so there is no light band over a dark screen. iOS draws
- * the bar in the theme-color; it is kept in step as the screen or the theme changes.
+ * Schedule's Elevated Background — in light and dark mode.
+ *
+ * Since iOS 26 a Home Screen app no longer draws under the status bar, and theme-color is ignored: iOS tints the bar
+ * from the page background, or from a fixed-position element when one is shown — and it reads that colour when the
+ * element appears, not when its colour later changes. So the colour sits on a thin fixed strip at the very top
+ * (the same colour as the screen under it, so it can't be seen), and the strip is replaced by a new one whenever
+ * the colour changes, which makes iOS read it again.
  */
-const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
 let statusFrame = 0;
+let statusColor = '';
 function syncStatusBar() {
   cancelAnimationFrame(statusFrame);
   statusFrame = requestAnimationFrame(() => {
     const top = document.querySelector('.is-nimr__schedule') ?? document.querySelector('.is-nimr') ?? document.body;
     const color = getComputedStyle(top).backgroundColor;
-    if (!color || color === 'rgba(0, 0, 0, 0)') return;
-    if (themeMeta && themeMeta.content !== color) themeMeta.content = color;
-    // iOS 26 tints the status bar from the page's own background (html / body), not from theme-color, so both
-    // take the colour at the top of the screen
+    if (!color || color === 'rgba(0, 0, 0, 0)' || color === statusColor) return;
+    statusColor = color;
     document.documentElement.style.backgroundColor = color;
     document.body.style.backgroundColor = color;
+    document.querySelector('.app-status-tint')?.remove();
+    const tint = document.createElement('div');
+    tint.className = 'app-status-tint';
+    tint.style.backgroundColor = color;
+    document.body.appendChild(tint);
   });
 }
 document.documentElement.setAttribute('data-theme', 'light');
