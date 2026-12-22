@@ -93,9 +93,9 @@ const statusOrder = (s: string) => appointmentStatuses.findIndex((x) => x.value 
 const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
-/** "Today, March 4", "Yesterday, March 3", "Thursday, March 5" */
-export const scheduleDayLabel = (date: Date, today = new Date()) => {
-  const day = date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+/** "Today, March 4", "Yesterday, March 3", "Thursday, March 5" (month 'short': "Today, Mar 4", as on mobile) */
+export const scheduleDayLabel = (date: Date, today = new Date(), month: 'long' | 'short' = 'long') => {
+  const day = date.toLocaleDateString('en-US', { month, day: 'numeric' });
   if (sameDay(date, today)) return `Today, ${day}`;
   if (sameDay(date, addDays(today, -1))) return `Yesterday, ${day}`;
   if (sameDay(date, addDays(today, 1))) return `Tomorrow, ${day}`;
@@ -309,7 +309,7 @@ export const ScheduleSideBar = ({
           </div>
         )}
         <Tabs
-          device="web"
+          device={mobile ? 'iphone' : 'web'}
           tint="white"
           value={tab}
           onChange={setTab}
@@ -323,7 +323,7 @@ export const ScheduleSideBar = ({
           <div className="is-ssb__days">
             <IconButton variant="ghost" size={toolSize} label="Previous day" icon={<Icon name="chevron-left" />} onClick={() => setDate(addDays(date, -1))} />
             <IconButton variant="ghost" size={toolSize} label="Next day" icon={<Icon name="chevron-right" />} onClick={() => setDate(addDays(date, 1))} />
-            {dayButton(scheduleDayLabel(date, today))}
+            {dayButton(scheduleDayLabel(date, today, mobile ? 'short' : 'long'))}
           </div>
           {tools}
         </div>

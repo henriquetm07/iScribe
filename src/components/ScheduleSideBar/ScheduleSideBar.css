@@ -494,3 +494,10 @@
 .is-ssb--mobile .is-visit-type > :not(.is-visit-type__label) {
   display: none;
 }
+/* Mobile: the tabs fill the width (iPhone tabs: 40px items, 5px padding); the appointment's time column is 120px */
+.is-ssb--mobile .is-tabs {
+  width: 100%;
+}
+.is-ssb--mobile .is-sli__side {
+  box-sizing: border-box;
+}
