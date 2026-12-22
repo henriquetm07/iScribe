@@ -320,8 +320,8 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
   // The side menu (Record Screen V3 "Menu"): the Schedule slides 256px right to show it underneath
   const [menuOpen, setMenuOpen] = useState(false);
   /*
-   * Light / Dark: always opens in light mode. The menu's last item names the mode the screen is in ("Light Mode" /
-   * "Dark Mode"); tapping it switches to the other. The page carries data-theme, and so does the document while the
+   * Light / Dark: always opens in light mode. The menu's last item, "Switch Mode", switches
+   * between light and dark. The page carries data-theme, and so does the document while the
    * page is open (popups and the status bar follow it); the document's own mode comes back when the page goes.
    */
   const [mode, setMode] = useState<'light' | 'dark'>('light');
@@ -714,7 +714,7 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
                 aria-pressed={mode === 'dark'}
                 onClick={() => setMode((m) => (m === 'light' ? 'dark' : 'light'))}
               >
-                {mode === 'light' ? 'Light Mode' : 'Dark Mode'}
+                Switch Mode
               </button>
             </div>
           </nav>
