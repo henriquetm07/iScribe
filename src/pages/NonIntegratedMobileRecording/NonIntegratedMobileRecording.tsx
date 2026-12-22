@@ -14,6 +14,8 @@ import { Toast } from '../../components/Toast/Toast';
 import { GeneratedNoteFrame } from '../../components/RTNItems/GeneratedNote';
 import { sampleGeneratedNote, sampleTranscript } from '../../components/RTNItems/sampleGeneratedNote';
 import { formatRTNDate, formatRTNTime } from '../../components/RTNHeader/RTNHeader';
+import { ScheduleSideBar, type ScheduleSideBarAppointment } from '../../components/ScheduleSideBar/ScheduleSideBar';
+import { samplePending, sampleSideBarAppointments } from '../../components/ScheduleSideBar/sampleSchedule';
 import '../../components/RTNItems/RTNItems.css';
 import '../../components/RTNItems/PreviousNote.css';
 import '../../components/RTNItems/GeneratedNote.css';
@@ -85,6 +87,11 @@ export interface NonIntegratedMobileRecordingProps {
   /** Fill the real screen instead of the Figma-sized frame (the Home Screen web app at /app/) */
   fullscreen?: boolean;
 }
+
+/** The Schedule screen's appointments, as in Figma: two visits copied to the EHR */
+const SCHEDULE: ScheduleSideBarAppointment[] = sampleSideBarAppointments
+  .filter((a) => a.name === 'Fauver Khalilah' || a.name === 'Candelario Johnson')
+  .map((a) => ({ ...a, status: 'copied-to-ehr' }));
 
 export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = false }: NonIntegratedMobileRecordingProps) => {
   const d = dims[device];
@@ -298,6 +305,16 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
   const onMenu = () => {
     if (recording) setPopup('busy');
   };
+  // Close (✕): back to the Schedule (not while recording); New Note there starts a fresh recording
+  const [screen, setScreen] = useState<'record' | 'schedule'>('record');
+  const onClose = () => {
+    if (recording) {
+      setPopup('busy');
+      return;
+    }
+    reset();
+    setScreen('schedule');
+  };
 
   /* ---- Generate Note → Note in Review (generated in 3s); Mark as Complete → a fresh recording ---- */
   const [round, setRound] = useState(0);
@@ -468,7 +485,7 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
   return (
     <div className={`is-nimr is-nimr--${device} is-nimr--${sheet}${fullscreen ? ' is-nimr--fullscreen' : ''}`}>
       <div className="is-nimr__status" aria-hidden="true" />
-      <NavigationBar device={device} date={formatRTNDate(now)} time={formatRTNTime(now)} leftIcon="meatballs" rightIcon="close" onLeft={onMenu} />
+      <NavigationBar device={device} date={formatRTNDate(now)} time={formatRTNTime(now)} leftIcon="meatballs" rightIcon="close" onLeft={onMenu} onRight={onClose} />
 
       {/* Patient (Button), and the Mini Record Widget once the note covers the recorder */}
       <div className="is-nimr__patient">
@@ -631,6 +648,22 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
             showSubtext
             subtext="Tap record to start a new note"
             showAction={false}
+          />
+        </div>
+      )}
+
+      {/* The Schedule (Record Screen V3 898:73713): where Close leads; + New Note comes back to a fresh recording */}
+      {screen === 'schedule' && (
+        <div className="is-nimr__schedule">
+          <div className="is-nimr__status" aria-hidden="true" />
+          <NavigationBar device={device} title="Schedule" leftIcon="sandwich" rightIcon={false} />
+          <ScheduleSideBar
+            platform="mobile"
+            appointments={SCHEDULE}
+            pending={samplePending.slice(0, 3)}
+            today={now}
+            onNewNote={() => setScreen('record')}
+            className="is-nimr__schedule-list"
           />
         </div>
       )}

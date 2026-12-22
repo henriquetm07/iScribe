@@ -305,3 +305,19 @@
   justify-content: flex-start;
   min-height: 0;
 }
+
+/* ---------- The Schedule (where Close leads) ---------- */
+/* Over the whole screen, on Elevated: the status bar, the Navigation Bar with its title, then the Schedule */
+.is-nimr__schedule {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  background: var(--is-background-elevated-background);
+  animation: is-nimr-fade 240ms var(--nimr-ease);
+}
+.is-nimr__schedule-list {
+  flex: 1 1 auto;
+  height: auto;
+}

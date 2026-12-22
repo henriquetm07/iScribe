@@ -455,3 +455,42 @@
   font: var(--is-text-label-default-semibold);
   color: var(--is-foreground-high-contrast-primary-foreground);
 }
+
+/* ---------- Mobile (the iOS app's Schedule screen, Record Screen V3 898:73713) ---------- */
+/* Full width; the header 10px all round with a line under it; the list edge to edge on its soft panel */
+.is-ssb--mobile {
+  width: 100%;
+}
+.is-ssb--mobile .is-ssb__header {
+  padding: 10px;
+  border-bottom: 1px solid var(--is-surface-soft-contrast-background);
+}
+.is-ssb--mobile .is-ssb__day {
+  font: var(--is-text-label-ipad-semibold);
+}
+.is-ssb--mobile .is-ssb__list {
+  gap: 0;
+  padding: 0;
+  background: var(--is-surface-super-soft-contrast-background);
+}
+.is-ssb--mobile .is-ssb__list > .is-applied-filters {
+  padding: 10px 10px 0;
+}
+.is-ssb--mobile .is-ssb__schedule {
+  width: 100%;
+  border-radius: 0;
+}
+.is-ssb--mobile .is-ssb__schedule .is-sli--expanded {
+  width: 100%;
+}
+.is-ssb--mobile .is-ssb__panel {
+  top: 121px;
+}
+/* Bottom: the big New Note button, 20px sides, 30px under it (the home indicator) */
+.is-ssb--mobile .is-ssb__bottom {
+  padding: 10px 20px 30px;
+}
+/* Mobile: the visit type without the EHR icon (hidden in Figma) */
+.is-ssb--mobile .is-visit-type > :not(.is-visit-type__label) {
+  display: none;
+}

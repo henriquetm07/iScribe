@@ -22,6 +22,8 @@ import './ScheduleSideBar.css';
  * Schedule Side Bar — Figma "Schedule Side Tab" (1133:4037).
  *   Web               Expanded (420px) or Collapsed (180px), toggled with the sidebar button
  *   Chrome extension  360px: the provider's name on top, a "New Note" button at the bottom
+ *   Mobile            the iOS app's Schedule screen (Record Screen V3 898:73713): full width; the tabs, the day
+ *                     (40px ‹ ›) and Filter; the list edge to edge; a big "+ New Note" button at the bottom
  * Header: New Note, Schedule / Pending tabs (Tabs, web), the day with ‹ › and the Calendar panel, Filter and
  * Sort panels. Below: the applied-filter chips and the Schedule List, filtered and sorted.
  */
@@ -35,7 +37,7 @@ export interface ScheduleSideBarAppointment extends ScheduleListEntry {
   department?: string;
 }
 
-export type ScheduleSideBarPlatform = 'web' | 'chrome';
+export type ScheduleSideBarPlatform = 'web' | 'chrome' | 'mobile';
 
 export interface ScheduleSideBarProps {
   /** Web (collapsible) or Chrome extension */
@@ -189,7 +191,8 @@ export const ScheduleSideBar = ({
   loading = false,
   className = '',
 }: ScheduleSideBarProps) => {
-  const chrome = platform === 'chrome';
+  const mobile = platform === 'mobile';
+  const chrome = platform === 'chrome' || mobile;
   const [collapsedState, setCollapsedState] = useState(defaultCollapsed);
   const collapsed = !chrome && (collapsedProp ?? collapsedState);
   const setCollapsed = (next: boolean) => {
@@ -240,10 +243,14 @@ export const ScheduleSideBar = ({
   const sidebarToggle = (
     <IconButton variant="ghost" size="small" label={collapsed ? 'Expand schedule' : 'Collapse schedule'} icon={<Icon name="sidebar" />} onClick={() => setCollapsed(!collapsed)} />
   );
+  // Mobile: 40px buttons, and Filter only (Figma hides Sort)
+  const toolSize = mobile ? 'regular' : 'small';
   const tools = (
     <div className="is-ssb__tools">
-      <IconButton variant="secondary" size="small" data-ssb-toggle label="Filter" icon={<Icon name="filter" />} aria-expanded={panel === 'filter'} onClick={() => toggle('filter')} />
-      <IconButton variant="secondary" size="small" data-ssb-toggle label="Sort" icon={<Icon name="reorder" />} aria-expanded={panel === 'sort'} onClick={() => toggle('sort')} />
+      <IconButton variant="secondary" size={toolSize} data-ssb-toggle label="Filter" icon={<Icon name="filter" />} aria-expanded={panel === 'filter'} onClick={() => toggle('filter')} />
+      {!mobile && (
+        <IconButton variant="secondary" size="small" data-ssb-toggle label="Sort" icon={<Icon name="reorder" />} aria-expanded={panel === 'sort'} onClick={() => toggle('sort')} />
+      )}
     </div>
   );
   const dayButton = (label: string) => (
@@ -293,7 +300,7 @@ export const ScheduleSideBar = ({
   } else {
     header = (
       <div className="is-ssb__header">
-        {chrome ? (
+        {mobile ? null : chrome ? (
           <ProviderName name={providerName} onMenu={onProviderMenu} />
         ) : (
           <div className="is-ssb__row">
@@ -314,8 +321,8 @@ export const ScheduleSideBar = ({
         />
         <div className="is-ssb__row">
           <div className="is-ssb__days">
-            <IconButton variant="ghost" size="small" label="Previous day" icon={<Icon name="chevron-left" />} onClick={() => setDate(addDays(date, -1))} />
-            <IconButton variant="ghost" size="small" label="Next day" icon={<Icon name="chevron-right" />} onClick={() => setDate(addDays(date, 1))} />
+            <IconButton variant="ghost" size={toolSize} label="Previous day" icon={<Icon name="chevron-left" />} onClick={() => setDate(addDays(date, -1))} />
+            <IconButton variant="ghost" size={toolSize} label="Next day" icon={<Icon name="chevron-right" />} onClick={() => setDate(addDays(date, 1))} />
             {dayButton(scheduleDayLabel(date, today))}
           </div>
           {tools}
@@ -326,7 +333,7 @@ export const ScheduleSideBar = ({
 
   return (
     <aside
-      className={`is-ssb is-ssb--${chrome ? 'chrome' : 'web'}${collapsed ? ' is-ssb--collapsed' : ''} ${className}`}
+      className={`is-ssb is-ssb--${mobile ? 'chrome is-ssb--mobile' : chrome ? 'chrome' : 'web'}${collapsed ? ' is-ssb--collapsed' : ''} ${className}`}
       style={height !== undefined ? { height } : undefined}
       aria-label="Schedule"
     >
@@ -348,9 +355,15 @@ export const ScheduleSideBar = ({
       </div>
       {chrome && (
         <div className="is-ssb__bottom">
-          <Button variant="secondary" size="regular" onClick={onNewNote} className="is-ssb__new-note">
-            New Note
-          </Button>
+          {mobile ? (
+            <Button variant="secondary" size="big" iconLeft={<Icon name="add" />} onClick={onNewNote} className="is-ssb__new-note">
+              New Note
+            </Button>
+          ) : (
+            <Button variant="secondary" size="regular" onClick={onNewNote} className="is-ssb__new-note">
+              New Note
+            </Button>
+          )}
         </div>
       )}
     </aside>
