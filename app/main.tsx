@@ -11,7 +11,7 @@ import './app.css';
 /*
  * iScribe web app — Pages / Non-integrated Mobile Recording, full screen, for "Add to Home Screen" on an iPhone or
  * iPad. iPhone or iPad layout comes from the screen (an iPad's short side is 744px or more); ?device=iphone|ipad forces one.
- * It always opens in light mode; the Schedule's side menu switches Light / Dark (the page sets data-theme).
+ * It opens on the Schedule (New Note goes to the recorder), always in light mode; the Schedule's side menu switches Light / Dark (the page sets data-theme).
  */
 
 const pickDevice = (): MobileDevice => {
@@ -64,7 +64,7 @@ const App = () => {
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
-  return <NonIntegratedMobileRecording key={device} device={device} fullscreen />;
+  return <NonIntegratedMobileRecording key={device} device={device} fullscreen initialScreen="schedule" />;
 };
 
 createRoot(document.getElementById('root')!).render(

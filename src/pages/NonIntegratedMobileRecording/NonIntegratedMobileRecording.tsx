@@ -86,6 +86,8 @@ export interface NonIntegratedMobileRecordingProps {
   device?: MobileDevice;
   /** Fill the real screen instead of the Figma-sized frame (the Home Screen web app at /app/) */
   fullscreen?: boolean;
+  /** The screen it opens on: the recorder (default) or the Schedule (the web app opens on the Schedule) */
+  initialScreen?: 'record' | 'schedule';
 }
 
 /** The side menu's items, as in Figma; heavy: the darker line under it (Schedule, My Account) */
@@ -103,7 +105,11 @@ const SCHEDULE: ScheduleSideBarAppointment[] = sampleSideBarAppointments
   .filter((a) => a.name === 'Fauver Khalilah' || a.name === 'Candelario Johnson')
   .map((a) => ({ ...a, status: 'copied-to-ehr' }));
 
-export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = false }: NonIntegratedMobileRecordingProps) => {
+export const NonIntegratedMobileRecording = ({
+  device = 'iphone',
+  fullscreen = false,
+  initialScreen = 'record',
+}: NonIntegratedMobileRecordingProps) => {
   const d = dims[device];
   const now = useNow();
 
@@ -316,7 +322,7 @@ export const NonIntegratedMobileRecording = ({ device = 'iphone', fullscreen = f
     if (recording) setPopup('busy');
   };
   // Close (✕): back to the Schedule (not while recording); New Note there starts a fresh recording
-  const [screen, setScreen] = useState<'record' | 'schedule'>('record');
+  const [screen, setScreen] = useState<'record' | 'schedule'>(initialScreen);
   // The side menu (Record Screen V3 "Menu"): the Schedule slides 256px right to show it underneath
   const [menuOpen, setMenuOpen] = useState(false);
   /*
