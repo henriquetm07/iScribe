@@ -118,7 +118,7 @@
 }
 
 /* Mobile empty Schedule (Figma 1317:76500): white, the title and line centred in the list area above the bar */
-.is-ssb--mobile .is-ssb__list--empty {
+.is-ssb--mobile .is-ssb__list.is-ssb__list--empty {
   background: var(--is-background-elevated-background);
 }
 .is-ssb__empty-state {
