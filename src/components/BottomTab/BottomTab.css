@@ -111,6 +111,11 @@
 .is-send-slider--sent .is-button.is-send-slider__knob {
   cursor: default;
 }
+/* Shown already sent (instant): no knob glide, no label fade */
+.is-send-slider--still .is-button.is-send-slider__knob,
+.is-send-slider--still .is-send-slider__label {
+  transition: none;
+}
 /* Un-sent from outside: the knob glides back to the start and the new label fades in behind it */
 .is-send-slider--returning .is-button.is-send-slider__knob {
   transition: transform 560ms cubic-bezier(0.32, 0.72, 0, 1);

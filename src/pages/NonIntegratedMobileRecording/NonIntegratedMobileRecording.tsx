@@ -328,6 +328,8 @@ export const NonIntegratedMobileRecording = ({
   const [savedNotes, setSavedNotes] = useState<ScheduleSideBarAppointment[]>([]);
   const [statusOf, setStatusOf] = useState<Record<string, AppointmentStatusValue>>({});
   const noteId = useRef<string | null>(null);
+  // Opened from the Schedule: its bar shows as it was, without rising or replaying the slider
+  const [reopened, setReopened] = useState(false);
   const patientRef = useRef(patient);
   patientRef.current = patient;
   const durationRef = useRef(0);
@@ -432,6 +434,7 @@ export const NonIntegratedMobileRecording = ({
     setPatientOpen(false);
     setCapturing(false);
     noteId.current = null;
+    setReopened(false);
   };
   // Open a note from the Schedule at its state: Note in Progress → the recording processed, Generate Note to slide;
   // Note in Review → the generated note, Mark as Complete to slide; Copied to EHR → the generated note, marked as complete
@@ -441,6 +444,7 @@ export const NonIntegratedMobileRecording = ({
     if (!a) return;
     reset();
     noteId.current = id;
+    setReopened(true);
     setPatient(patientFromAppointment(a));
     rec.load((a as { duration?: number }).duration || sampleDuration(id));
     setProcessed(true);
@@ -785,7 +789,7 @@ export const NonIntegratedMobileRecording = ({
 
       {/* Generate Note once the recording (5 seconds or more) is processed; Mark as Complete on the note in review */}
       {canSend && (
-        <div className={`is-nimr__bottom${barAway ? ' is-nimr__bottom--away' : ''}`} aria-hidden={barAway}>
+        <div className={`is-nimr__bottom${barAway ? ' is-nimr__bottom--away' : ''}${reopened ? ' is-nimr__bottom--still' : ''}`} aria-hidden={barAway}>
           {/* Generate Note → (slides away while the note generates) → a fresh slider: Mark as Complete */}
           <BottomTab
             key={`g${round}-${take}-${nudge}-${completeBar ? 'complete' : 'generate'}`}
@@ -795,6 +799,7 @@ export const NonIntegratedMobileRecording = ({
             sentLabel={completeBar ? 'Marked as Complete' : 'Note Generated'}
             showReview={false}
             sent={completeBar ? completeSent : review !== 'off'}
+            instant={reopened}
             onSend={completeBar ? onComplete : onGenerate}
           />
         </div>

@@ -23,6 +23,11 @@ export interface SendSliderProps {
    */
   sent?: boolean;
   disabled?: boolean;
+  /**
+   * Show an already-sent slider as it ends — knob at the end with its check mark, the sent label — without playing
+   * the sending animation (e.g. reopening a note that was marked as complete). Only while it stays sent.
+   */
+  instant?: boolean;
   /** Pins the knob at a position from 0 to 1. For documentation only (shows the "Sliding" state). */
   progress?: number;
 }
@@ -46,6 +51,7 @@ export const SendSlider = ({
   onCheck,
   sent: sentProp,
   disabled = false,
+  instant = false,
   progress,
 }: SendSliderProps) => {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -56,6 +62,11 @@ export const SendSlider = ({
   const [dragging, setDragging] = useState(false);
   const [max, setMax] = useState(0);
   const sent = sentProp ?? sentState;
+  // Already sent when it appears, with `instant`: shown finished, no animation (until it's un-sent)
+  const [still, setStill] = useState(instant && sent);
+  useEffect(() => {
+    if (!sent) setStill(false);
+  }, [sent]);
   // The success message waits for the knob's check mark, then fades in with it.
   const [checkShown, setCheckShown] = useState(false);
   useEffect(() => {
@@ -125,14 +136,14 @@ export const SendSlider = ({
   const x = progress !== undefined ? progress * max : sent ? max : offset;
   // "Send to EHR" fades out as the knob travels (1 at the start → 0 at the end).
   // Once sent, the track stays empty while the knob spins; the success message appears with the check mark.
-  const labelOpacity = sent ? (checkShown ? 1 : 0) : max > 0 ? 1 - Math.min(1, x / max) : 1;
+  const labelOpacity = sent ? (checkShown || still ? 1 : 0) : max > 0 ? 1 - Math.min(1, x / max) : 1;
 
   return (
     <div
       ref={trackRef}
       className={`is-send-slider is-send-slider--${device}${sent ? ' is-send-slider--sent' : ''}${dragging ? ' is-send-slider--dragging' : ''}${
         returning ? ' is-send-slider--returning' : ''
-      }`}
+      }${still ? ' is-send-slider--still' : ''}`}
     >
       <span
         key={sent ? 'sent' : 'send'}
@@ -146,7 +157,9 @@ export const SendSlider = ({
         ref={knobRef}
         className="is-send-slider__knob"
         icon={
-          sent ? (
+          still ? (
+            <Icon name="check" />
+          ) : sent ? (
             <ArrowToCheck
               onCheck={() => {
                 setCheckShown(true);

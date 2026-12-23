@@ -22,6 +22,8 @@ export interface BottomTabProps {
   onSendComplete?: () => void;
   /** Control the slider's sent state; setting it back to false glides the knob home (see SendSlider) */
   sent?: boolean;
+  /** Show an already-sent slider finished, without the sending animation (see SendSlider `instant`) */
+  instant?: boolean;
   /** Show the Review button next to the slider (Figma "Review Button" toggle) */
   showReview?: boolean;
   reviewLabel?: string;
@@ -50,6 +52,7 @@ export const BottomTab = ({
   onSend,
   onSendComplete,
   sent,
+  instant = false,
   showReview = true,
   reviewLabel = 'Review',
   onReview,
@@ -62,7 +65,7 @@ export const BottomTab = ({
     <div className={`is-bottom-tab is-bottom-tab--${device} is-bottom-tab--${content}`}>
       {content === 'slide' ? (
         <div className="is-bottom-tab__send">
-          <SendSlider device={device} label={sendLabel} sentLabel={sentLabel} onSend={onSend} onCheck={onSendComplete} sent={sent} />
+          <SendSlider device={device} label={sendLabel} sentLabel={sentLabel} onSend={onSend} onCheck={onSendComplete} sent={sent} instant={instant} />
           {showReview && (
             <Button variant="outline" size={ipad ? 'xxl' : 'xl'} rounded onClick={onReview}>
               {reviewLabel}

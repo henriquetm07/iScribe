@@ -258,6 +258,10 @@
   animation: is-nimr-rise 320ms var(--nimr-ease);
   transition: transform 380ms var(--nimr-ease);
 }
+/* A note opened from the Schedule: its bar is already there (no rise) */
+.is-nimr__bottom--still {
+  animation: none;
+}
 /* While the note generates: the whole Bottom Tab slides down off the screen */
 .is-nimr__bottom--away {
   transform: translateY(100%);
