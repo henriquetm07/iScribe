@@ -14,9 +14,9 @@ import { Toast } from '../../components/Toast/Toast';
 import { GeneratedNoteFrame } from '../../components/RTNItems/GeneratedNote';
 import { sampleGeneratedNote, sampleTranscript } from '../../components/RTNItems/sampleGeneratedNote';
 import { formatRTNDate, formatRTNTime } from '../../components/RTNHeader/RTNHeader';
-import { ScheduleSideBar, type ScheduleSideBarAppointment } from '../../components/ScheduleSideBar/ScheduleSideBar';
-import { samplePending, sampleSideBarAppointments } from '../../components/ScheduleSideBar/sampleSchedule';
+import { ScheduleSideBar } from '../../components/ScheduleSideBar/ScheduleSideBar';
 import { NON_INTEGRATED_DEPARTMENTS, NON_INTEGRATED_PROVIDERS } from './nonIntegratedFilters';
+import { pendingNotes, scheduleForDay } from './scheduleSamples';
 import '../../components/RTNItems/RTNItems.css';
 import '../../components/RTNItems/PreviousNote.css';
 import '../../components/RTNItems/GeneratedNote.css';
@@ -102,24 +102,7 @@ const MENU: { label: string; heavy?: boolean }[] = [
 ];
 
 /** The Schedule screen's appointments, as in Figma: two visits copied to the EHR */
-/** Each sample appointment's department and provider, from the non-integrated filter lists (in the prototype these filters can be chosen, but neither narrow the list nor show as chips) */
-const sampleOrigin = (i: number) => ({
-  department: NON_INTEGRATED_DEPARTMENTS[[17, 4, 26][i % 3]],
-  provider: NON_INTEGRATED_PROVIDERS[[9, 11, 5][i % 3]],
-});
-
-const SCHEDULE: ScheduleSideBarAppointment[] = sampleSideBarAppointments
-  .filter((a) => a.name === 'Fauver Khalilah' || a.name === 'Candelario Johnson')
-  .map((a, i) => ({ ...a, status: 'copied-to-ehr', ...sampleOrigin(i) }));
-
-/**
- * Pending notes. Non-integrated users only have three statuses — Note in Progress, Note in Review and Copied to EHR —
- * and a copied note is no longer pending, so the Pending tab shows notes in progress or in review.
- */
-const PENDING_STATUSES = ['note-in-progress', 'note-in-review', 'note-in-review'] as const;
-const PENDING: ScheduleSideBarAppointment[] = samplePending
-  .slice(0, PENDING_STATUSES.length)
-  .map((a, i) => ({ ...a, status: PENDING_STATUSES[i], ...sampleOrigin(i + 1) }));
+const PENDING = pendingNotes();
 
 export const NonIntegratedMobileRecording = ({
   device = 'iphone',
@@ -360,12 +343,14 @@ export const NonIntegratedMobileRecording = ({
   const [refreshing, setRefreshing] = useState(false);
   // The Schedule's day: days after today have no appointments yet (the empty state)
   const [scheduleDay, setScheduleDay] = useState<Date | null>(null);
-  const futureDay = (d: Date | null) => {
-    if (!d) return false;
-    const day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  // Whole days from the Schedule's day back to today: 0 today, 1 yesterday…, negative after today
+  const daysAgo = (d: Date | null) => {
+    if (!d) return 0;
     const today = new Date();
-    return day > new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const day = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    return Math.round((Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - day) / 86400000);
   };
+  const futureDay = (d: Date | null) => daysAgo(d) < 0;
   const refreshSchedule = () => {
     setRefreshing(true);
     later(() => setRefreshing(false), 1200);
@@ -753,7 +738,7 @@ export const NonIntegratedMobileRecording = ({
             <NavigationBar device={device} title="Schedule" leftIcon="sandwich" rightIcon={false} onLeft={() => setMenuOpen((o) => !o)} />
             <ScheduleSideBar
               platform="mobile"
-              appointments={futureDay(scheduleDay) ? [] : SCHEDULE}
+              appointments={futureDay(scheduleDay) ? [] : scheduleForDay(daysAgo(scheduleDay))}
               onDateChange={setScheduleDay}
               emptyTitle="No notes yet"
               emptyText={`Tap “New Note” to create ${futureDay(scheduleDay) ? 'this day’s' : 'today’s'} first note.`}
