@@ -908,6 +908,7 @@ export const NonIntegratedMobileRecording = ({
               appointmentsForDay={dayAppointments}
               onSelect={openNote}
               onDelete={deleteNote}
+              onComplete={(id) => setNoteStatus(id, 'copied-to-ehr')}
               confirmDelete={confirmDelete}
               onDateChange={setScheduleDay}
               emptyTitle="No notes yet"

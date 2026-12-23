@@ -242,6 +242,19 @@
   width: 100px;
   height: 100px;
 }
+/* Mark as Complete (Figma State=Mark as Complete): a 240px area, the trash (Destructive Outline) and Mark as Complete
+   (Button Regular on the accent colour), 10px apart, centred */
+.is-sli-swipe__delete--complete {
+  gap: 10px;
+  width: 240px;
+}
+.is-sli-swipe .is-button.is-sli-swipe__complete {
+  --btn-bg: var(--is-button-accent);
+  --btn-fg: var(--is-foreground-high-contrast-secondary-foreground);
+}
+.is-sli-swipe .is-button.is-sli-swipe__complete:active {
+  --btn-bg: color-mix(in srgb, var(--is-button-accent) 85%, black);
+}
 .is-sli-swipe__item {
   position: relative;
   z-index: 1;

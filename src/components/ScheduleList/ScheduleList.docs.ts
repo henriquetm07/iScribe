@@ -34,6 +34,12 @@ export const scheduleListItemSpecLines = ({ state = 'active', size = 'compact' }
         '              area with the Icon Button destructive Regular (40px, corners 12px), trash 18px, centred',
       ]
     : []),
+  ...(state === 'completing'
+    ? [
+        '  Completing  the appointment slid 240px left; behind it a 240 × 100 area, centred, 10px apart: the Icon Button',
+        '              Destructive Outline Regular (trash) and Button Regular "Mark as Complete" on Button Accent',
+      ]
+    : []),
 ];
 
 export const scheduleListItemSpecComment = (props: ScheduleListItemProps) => asComment(scheduleListItemSpecLines(props));

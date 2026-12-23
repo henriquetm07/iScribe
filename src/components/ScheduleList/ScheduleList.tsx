@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
 import { Animation } from '../../animations/Animation';
 import { Icon } from '../../icons/Icon';
+import { Button } from '../Button/Button';
 import { IconButton } from '../IconButton/IconButton';
 import { AppointmentStatus, AppointmentStatusIcon, type AppointmentStatusValue } from '../AppointmentStatus/AppointmentStatus';
 import { EhrIcon, type EhrName } from '../EhrIcon/EhrIcon';
@@ -56,10 +57,12 @@ export const useThemeAround = (ref: RefObject<HTMLElement | null>) => {
 
 /* ---------- Item ---------- */
 
-export type ScheduleListItemState = 'syncing' | 'active' | 'selected' | 'deleting';
+export type ScheduleListItemState = 'syncing' | 'active' | 'selected' | 'deleting' | 'completing';
 
 /** How far the appointment slides left to show its Delete button (Figma "Deleting": 100px) */
 export const SCHEDULE_DELETE_WIDTH = 100;
+/** …and to show Delete and Mark as Complete (Figma "Mark as Complete": 240px) */
+export const SCHEDULE_COMPLETE_WIDTH = 240;
 export type ScheduleListItemSize = 'compact' | 'expanded';
 
 /** One appointment on the schedule */
@@ -97,7 +100,12 @@ export interface ScheduleListItemProps extends Partial<ScheduleAppointment> {
    * slid left (`offset`) to show the button.
    */
   onDelete?: () => void;
-  /** How far the appointment is slid left, in px (0 closed, 100 open). Deleting shows it at 100. */
+  /**
+   * Mark as Complete beside the Delete button (Figma State=Mark as Complete): called when it is tapped. With it, the
+   * appointment slides 240px to show both. Completing shows it open.
+   */
+  onComplete?: () => void;
+  /** How far the appointment is slid left, in px (0 closed, 100 or 240 open). Deleting / Completing show it open. */
   offset?: number;
   className?: string;
 }
@@ -119,30 +127,50 @@ export const ScheduleListItem = ({
   onMoreInfo,
   onClick,
   onDelete,
+  onComplete,
   offset,
   className = '',
 }: ScheduleListItemProps) => {
-  // Deleting (Figma State=Deleting): the appointment slid 100px left over the Delete button
-  if (state === 'deleting' || onDelete) {
-    const shift = state === 'deleting' ? SCHEDULE_DELETE_WIDTH : (offset ?? 0);
+  // Deleting (Figma State=Deleting): the appointment slid 100px left over the Delete button. Completing (Figma
+  // State=Mark as Complete): slid 240px over Delete (outline) and Mark as Complete
+  if (state === 'deleting' || state === 'completing' || onDelete || onComplete) {
+    // Compact items are too narrow for Mark as Complete: they keep Delete alone
+    const completing = size === 'expanded' && (state === 'completing' || !!onComplete);
+    const width = completing ? SCHEDULE_COMPLETE_WIDTH : SCHEDULE_DELETE_WIDTH;
+    const shift = state === 'deleting' || state === 'completing' ? width : (offset ?? 0);
+    const hidden = shift < width / 2;
     return (
       <div className={`is-sli-swipe is-sli-swipe--${size}`} style={{ ['--sli-shift' as string]: `${-shift}px` }}>
-        <div className="is-sli-swipe__delete" aria-hidden={shift < SCHEDULE_DELETE_WIDTH / 2 ? true : undefined}>
+        <div className={`is-sli-swipe__delete${completing ? ' is-sli-swipe__delete--complete' : ''}`} aria-hidden={hidden ? true : undefined}>
           <IconButton
-            variant="destructive"
+            variant={completing ? 'destructive-outline' : 'destructive'}
             size="regular"
             label={`Delete ${name}`}
             icon={<Icon name="trash" />}
-            tabIndex={shift < SCHEDULE_DELETE_WIDTH / 2 ? -1 : undefined}
+            tabIndex={hidden ? -1 : undefined}
             onClick={(e) => {
               e.stopPropagation();
               onDelete?.();
             }}
           />
+          {completing && (
+            <Button
+              variant="primary"
+              size="regular"
+              className="is-sli-swipe__complete"
+              tabIndex={hidden ? -1 : undefined}
+              onClick={(e) => {
+                e.stopPropagation();
+                onComplete?.();
+              }}
+            >
+              Mark as Complete
+            </Button>
+          )}
         </div>
         <ScheduleListItem
           {...{ size, name, time, status, sex, dateOfBirth, age, photo, visitType, ehr, integrated, onMoreInfo, onClick }}
-          state={state === 'deleting' ? 'active' : state}
+          state={state === 'deleting' || state === 'completing' ? 'active' : state}
           className={`is-sli-swipe__item ${className}`}
         />
       </div>
@@ -313,6 +341,11 @@ export interface ScheduleListProps {
    * false to keep it (the row slides closed). Without it, the row is deleted right away.
    */
   confirmDelete?: (id: string) => boolean | Promise<boolean>;
+  /**
+   * Mark as Complete on appointments in Note in Review: sliding one left shows Delete and Mark as Complete (240px,
+   * Figma State=Mark as Complete). Tapping it collapses the row (it leaves a Pending list) and calls this with its id
+   */
+  onComplete?: (id: string) => void;
   /** Height of the list (it scrolls inside). Default: as tall as its appointments. */
   height?: number | string;
   /**
@@ -362,11 +395,17 @@ export const ScheduleList = ({
   onMoreInfo,
   onDelete,
   confirmDelete,
+  onComplete,
   height,
   loading = false,
   className = '',
 }: ScheduleListProps) => {
-  const swipe = useSwipeToDelete(onDelete, confirmDelete);
+  const completable = (a: ScheduleListEntry) => expanded && !!onComplete && a.status === 'note-in-review' && !a.syncing;
+  const widthOf = (id: string) => {
+    const a = appointments.find((x) => x.id === id);
+    return a && completable(a) ? SCHEDULE_COMPLETE_WIDTH : SCHEDULE_DELETE_WIDTH;
+  };
+  const swipe = useSwipeToDelete(onDelete, confirmDelete, widthOf, onComplete);
   return (
     <div
       className={`is-schedule-list${expanded ? ' is-schedule-list--expanded' : ''} ${className}`}
@@ -396,15 +435,16 @@ export const ScheduleList = ({
             key={id}
             role="listitem"
             className={`is-schedule-list__row${swipe.removing === id ? ' is-schedule-list__row--removing' : ''}${swipe.dragging === id ? ' is-schedule-list__row--dragging' : ''}`}
-            {...(onDelete && !syncing ? swipe.handlers(id) : {})}
+            {...((onDelete || (onComplete && appointment.status === 'note-in-review')) && !syncing ? swipe.handlers(id) : {})}
           >
             <ScheduleListItem
               {...appointment}
               size={expanded ? 'expanded' : 'compact'}
               state={syncing ? 'syncing' : id === selectedId ? 'selected' : 'active'}
-              onClick={onSelect || onDelete ? () => (swipe.consumeTap(id) ? undefined : onSelect?.(id)) : undefined}
+              onClick={onSelect || onDelete || onComplete ? () => (swipe.consumeTap(id) ? undefined : onSelect?.(id)) : undefined}
               onMoreInfo={onMoreInfo ? () => onMoreInfo(id) : undefined}
               onDelete={onDelete && !syncing ? () => swipe.remove(id) : undefined}
+              onComplete={onComplete && appointment.status === 'note-in-review' && !syncing ? () => swipe.complete(id) : undefined}
               offset={swipe.offsetOf(id)}
             />
           </div>,
@@ -421,13 +461,17 @@ const SWIPE_EDGE = 24;
 const REMOVE_MS = 260;
 
 /** Slide-to-delete for the list's rows: one row open at a time, horizontal drags only (vertical ones scroll) */
-const useSwipeToDelete = (onDelete?: (id: string) => void, confirmDelete?: (id: string) => boolean | Promise<boolean>) => {
+const useSwipeToDelete = (
+  onDelete?: (id: string) => void,
+  confirmDelete?: (id: string) => boolean | Promise<boolean>,
+  widthOf: (id: string) => number = () => SCHEDULE_DELETE_WIDTH,
+  onComplete?: (id: string) => void,
+) => {
   const [open, setOpen] = useState<string | null>(null);
   const [drag, setDrag] = useState<{ id: string; dx: number } | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
   const start = useRef<{ id: string; x: number; y: number; base: number; horizontal: boolean | null } | null>(null);
   const dragged = useRef(false);
-  const W = SCHEDULE_DELETE_WIDTH;
 
   const onDown = (id: string) => (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -435,7 +479,7 @@ const useSwipeToDelete = (onDelete?: (id: string) => void, confirmDelete?: (id: 
     // A drag that starts on the list's outer edge (24px each side) is left to the Schedule's day slide
     const box = e.currentTarget.closest('.is-schedule-list')?.getBoundingClientRect();
     if (box && (e.clientX - box.left < SWIPE_EDGE || box.right - e.clientX < SWIPE_EDGE)) return;
-    start.current = { id, x: e.clientX, y: e.clientY, base: open === id ? W : 0, horizontal: null };
+    start.current = { id, x: e.clientX, y: e.clientY, base: open === id ? widthOf(id) : 0, horizontal: null };
     dragged.current = false;
   };
   const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -459,6 +503,7 @@ const useSwipeToDelete = (onDelete?: (id: string) => void, confirmDelete?: (id: 
       if (open && open !== s.id) setOpen(null);
     }
     // Left opens; past the button it moves with some resistance; right closes
+    const W = widthOf(s.id);
     let shift = s.base - dx;
     if (shift > W) shift = W + (shift - W) * 0.3;
     setDrag({ id: s.id, dx: Math.max(0, shift) });
@@ -468,14 +513,14 @@ const useSwipeToDelete = (onDelete?: (id: string) => void, confirmDelete?: (id: 
     start.current = null;
     if (!s || !s.horizontal) return;
     const shift = drag?.id === s.id ? drag.dx : s.base;
-    setOpen(shift > W / 2 ? s.id : null);
+    setOpen(shift > widthOf(s.id) / 2 ? s.id : null);
     setDrag(null);
   };
 
   return {
     dragging: drag?.id ?? null,
     removing,
-    offsetOf: (id: string) => (drag?.id === id ? drag.dx : open === id ? W : 0),
+    offsetOf: (id: string) => (drag?.id === id ? drag.dx : open === id ? widthOf(id) : 0),
     handlers: (id: string) => ({ onPointerDown: onDown(id), onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onUp }),
     /** A tap after a drag, or on an open row (which closes it), doesn't open the appointment */
     consumeTap: (id: string) => {
@@ -489,6 +534,15 @@ const useSwipeToDelete = (onDelete?: (id: string) => void, confirmDelete?: (id: 
       }
       void id;
       return false;
+    },
+    /** Mark as Complete: the row collapses (it leaves Pending), then onComplete */
+    complete: (id: string) => {
+      setRemoving(id);
+      setTimeout(() => {
+        setRemoving(null);
+        setOpen(null);
+        onComplete?.(id);
+      }, REMOVE_MS);
     },
     remove: async (id: string) => {
       if (confirmDelete && !(await confirmDelete(id))) {
