@@ -40,6 +40,10 @@ const ORDER: Sheet[] = ['collapsed', 'default', 'expanded'];
 const MIN_SECONDS = 5;
 /** As in the web app: a stopped recording is processed for 3s (spinners on +) */
 const PROCESS_MS = 3000;
+/** How long the Patient button "listens" for the patient's demographics after a stop, before filling them in */
+const CAPTURE_MS = 2200;
+/** The demographics the recording "captures" (a sample) */
+const CAPTURED_PATIENT: PatientInfo = { firstName: 'John', lastName: 'Doe', dob: '04/12/1968', sex: 'male' };
 /** How long the note takes to generate (its skeleton shows meanwhile, with the Bottom Tab out of the way) */
 const GENERATE_MS = 3000;
 
@@ -145,6 +149,14 @@ export const NonIntegratedMobileRecording = ({
       setTab('current-note');
       if (processing || processed) return;
       setProcessing(true);
+      // The recording is "heard" for the patient's demographics: the Patient button shimmers, then shows the patient
+      if (!hasDemographics(patient)) {
+        setCapturing(true);
+        later(() => {
+          setCapturing(false);
+          setPatient((p) => (hasDemographics(p) ? p : CAPTURED_PATIENT));
+        }, CAPTURE_MS);
+      }
       later(() => {
         setProcessing(false);
         setProcessed(true);
@@ -299,6 +311,7 @@ export const NonIntegratedMobileRecording = ({
   const [patient, setPatient] = useState<PatientInfo | null>(null);
   const [patientOpen, setPatientOpen] = useState(false);
   const [patientWarning, setPatientWarning] = useState(false);
+  const [capturing, setCapturing] = useState(false);
   const [nudge, setNudge] = useState(0);
   const openPatient = (warn = false) => {
     setPatientWarning(warn);
@@ -394,6 +407,7 @@ export const NonIntegratedMobileRecording = ({
     setRound((r) => r + 1);
     setPatient(null);
     setPatientOpen(false);
+    setCapturing(false);
   };
   // Generate Note: the Bottom Tab slides down out of the way and the note opens in review with its skeleton — the only
   // loader. Once the note is generated, the Bottom Tab slides back up as Mark as Complete.
@@ -566,9 +580,19 @@ export const NonIntegratedMobileRecording = ({
 
       {/* Patient (Button), and the Mini Record Widget once the note covers the recorder */}
       <div className="is-nimr__patient">
-        <Button variant="secondary" size={d.patient} rounded iconLeft={<Icon name="patient-flat" />} onClick={() => openPatient()}>
-          {patientName(patient) || 'Patient'}
-        </Button>
+        <span className={`is-nimr__patient-chip${capturing ? ' is-nimr__patient-chip--capturing' : ''}`}>
+          {capturing && <span className="is-nimr__patient-ray" aria-hidden="true" />}
+          <Button
+            variant="secondary"
+            size={d.patient}
+            rounded
+            iconLeft={<Icon name="patient-flat" />}
+            onClick={() => openPatient()}
+            aria-busy={capturing || undefined}
+          >
+            {patientName(patient) || 'Patient'}
+          </Button>
+        </span>
         {sheet === 'expanded' && <MiniRecordWidget device={device} recorder={recorder} className="is-nimr__mini" />}
       </div>
 
