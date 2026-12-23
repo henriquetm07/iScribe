@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
 import { Icon } from '../../icons/Icon';
 import { AnimatedIcon } from '../../icons/AnimatedIcon';
 import { appointmentStatuses } from '../AppointmentStatus/AppointmentStatus';
@@ -191,6 +191,11 @@ export const ProviderName = ({ name, onMenu, className = '' }: ProviderNameProps
 );
 
 /* ---------- Side bar ---------- */
+
+/** Day slide (mobile): past DAY_SWIPE px it changes day; it can start on an appointment within DAY_EDGE px of the side */
+const DAY_SWIPE = 80;
+export const DAY_EDGE = 24;
+const DAY_OUT_MS = 200;
 
 /** Pull to refresh (mobile): past PULL_REFRESH it refreshes; the spinner holds the list PULL_HOLD down meanwhile */
 const PULL_REFRESH = 70;
@@ -446,11 +451,94 @@ export const ScheduleSideBar = ({
     );
   }
 
+  /*
+   * Mobile: slide the Schedule left or right to go to the next or previous day. Kept apart from sliding an appointment
+   * left to delete it: a day slide starts anywhere but on an appointment — the day bar, the gaps, the empty list — or
+   * on the outer edge of the list (24px each side), even over an appointment. While it moves, the list follows the
+   * finger and the day it leads to peeks in at the side; let go past 80px and that day slides in.
+   */
+  const daySwipe = useRef<{ x: number; y: number; horizontal: boolean | null; id: number } | null>(null);
+  const [dayDx, setDayDx] = useState(0);
+  const [dayDragging, setDayDragging] = useState(false);
+  const swallowClick = useRef(false);
+  const daySwipeOn = mobile && tab === 'schedule' && panel === null && !loading;
+  const onDayDown = (e: ReactPointerEvent<HTMLElement>) => {
+    if (!daySwipeOn || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('.is-ssb__panel, .is-ssb__bottom, .is-tabs, .is-sli-swipe__delete, .is-applied-filters')) return;
+    const box = (listRef.current ?? e.currentTarget).getBoundingClientRect();
+    const edge = e.clientX - box.left < DAY_EDGE || box.right - e.clientX < DAY_EDGE;
+    if (t.closest('.is-sli') && !edge) return;
+    daySwipe.current = { x: e.clientX, y: e.clientY, horizontal: null, id: e.pointerId };
+  };
+  const onDayMove = (e: ReactPointerEvent<HTMLElement>) => {
+    const s = daySwipe.current;
+    if (!s || s.id !== e.pointerId) return;
+    const dx = e.clientX - s.x;
+    const dy = e.clientY - s.y;
+    if (s.horizontal === null) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      s.horizontal = Math.abs(dx) > Math.abs(dy) * 1.2;
+      if (!s.horizontal) {
+        daySwipe.current = null;
+        return;
+      }
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+      setDayDragging(true);
+    }
+    setDayDx(dx);
+  };
+  const onDayUp = (e: ReactPointerEvent<HTMLElement>) => {
+    const s = daySwipe.current;
+    daySwipe.current = null;
+    if (!s || !s.horizontal) return;
+    swallowClick.current = true;
+    setDayDragging(false);
+    const dx = e.clientX - s.x;
+    if (Math.abs(dx) < DAY_SWIPE) {
+      setDayDx(0);
+      return;
+    }
+    // Left → the next day comes in from the right; right → the previous day from the left
+    const step = dx < 0 ? 1 : -1;
+    const width = listRef.current?.clientWidth ?? 375;
+    setDayDx(-step * width);
+    window.setTimeout(() => {
+      setDate(addDays(date, step));
+      setDayDragging(true);
+      setDayDx(step * width);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          setDayDragging(false);
+          setDayDx(0);
+        }),
+      );
+    }, DAY_OUT_MS);
+  };
+  const peekStep = dayDx < 0 ? 1 : -1;
+  const peekOpacity = dayDragging ? Math.min(1, Math.abs(dayDx) / DAY_SWIPE) : 0;
+
   return (
     <aside
       className={`is-ssb is-ssb--${mobile ? 'chrome is-ssb--mobile' : chrome ? 'chrome' : 'web'}${collapsed ? ' is-ssb--collapsed' : ''} ${className}`}
       style={height !== undefined ? { height } : undefined}
       aria-label="Schedule"
+      onPointerDown={mobile ? onDayDown : undefined}
+      onPointerMove={mobile ? onDayMove : undefined}
+      onPointerUp={mobile ? onDayUp : undefined}
+      onPointerCancel={mobile ? onDayUp : undefined}
+      onClickCapture={
+        mobile
+          ? (e) => {
+              // The tap that ends a day slide doesn't open an appointment
+              if (swallowClick.current) {
+                swallowClick.current = false;
+                e.stopPropagation();
+                e.preventDefault();
+              }
+            }
+          : undefined
+      }
     >
       {header}
       {panelNode && (
@@ -460,9 +548,20 @@ export const ScheduleSideBar = ({
       )}
       <div
         ref={listRef}
-        className={`is-ssb__list${pulling ? ' is-ssb__list--pulling' : ''}${emptyState ? ' is-ssb__list--empty' : ''}`}
-        style={mobile ? { ['--ssb-pull' as string]: `${refreshing ? Math.max(pull, PULL_HOLD) : pull}px` } : undefined}
+        className={`is-ssb__list${pulling ? ' is-ssb__list--pulling' : ''}${emptyState ? ' is-ssb__list--empty' : ''}${dayDragging ? ' is-ssb__list--day-drag' : ''}`}
+        style={
+          mobile
+            ? { ['--ssb-pull' as string]: `${refreshing ? Math.max(pull, PULL_HOLD) : pull}px`, ['--ssb-day' as string]: `${dayDx}px` }
+            : undefined
+        }
       >
+        {mobile && peekOpacity > 0 && (
+          <div className={`is-ssb__day-peek is-ssb__day-peek--${peekStep > 0 ? 'next' : 'prev'}`} style={{ opacity: peekOpacity }} aria-hidden="true">
+            {peekStep < 0 && <Icon name="chevron-left" size={16} />}
+            {scheduleDayLabel(addDays(date, peekStep), today, 'short')}
+            {peekStep > 0 && <Icon name="chevron-right" size={16} />}
+          </div>
+        )}
         {pullShown && (
           <div className="is-ssb__refresh" style={{ opacity: refreshing ? 1 : Math.min(1, pull / PULL_REFRESH) }} aria-hidden={!refreshing}>
             <AnimatedIcon name="spinner" size={20} title={refreshing ? 'Refreshing' : ''} />

@@ -404,6 +404,9 @@ export const ScheduleList = ({
   );
 };
 
+/** Drags that start this close to the list's sides (px) aren't slide-to-delete (they slide the Schedule's day) */
+const SWIPE_EDGE = 24;
+
 /** How long a deleted row takes to collapse before it leaves the list, in ms (matches ScheduleList.css) */
 const REMOVE_MS = 260;
 
@@ -419,6 +422,9 @@ const useSwipeToDelete = (onDelete?: (id: string) => void, confirmDelete?: (id: 
   const onDown = (id: string) => (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if ((e.target as HTMLElement).closest('.is-sli-swipe__delete')) return;
+    // A drag that starts on the list's outer edge (24px each side) is left to the Schedule's day slide
+    const box = e.currentTarget.closest('.is-schedule-list')?.getBoundingClientRect();
+    if (box && (e.clientX - box.left < SWIPE_EDGE || box.right - e.clientX < SWIPE_EDGE)) return;
     start.current = { id, x: e.clientX, y: e.clientY, base: open === id ? W : 0, horizontal: null };
     dragged.current = false;
   };

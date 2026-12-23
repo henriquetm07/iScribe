@@ -564,12 +564,44 @@
   position: relative;
   overflow: hidden;
 }
-.is-ssb--mobile .is-ssb__list > :not(.is-ssb__refresh) {
-  transform: translateY(var(--ssb-pull, 0px));
+.is-ssb--mobile .is-ssb__list > :not(.is-ssb__refresh, .is-ssb__day-peek) {
+  transform: translate(var(--ssb-day, 0px), var(--ssb-pull, 0px));
   transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
 }
-.is-ssb--mobile .is-ssb__list--pulling > :not(.is-ssb__refresh) {
+.is-ssb--mobile .is-ssb__list--pulling > :not(.is-ssb__refresh, .is-ssb__day-peek),
+.is-ssb--mobile .is-ssb__list--day-drag > :not(.is-ssb__refresh, .is-ssb__day-peek) {
   transition: none;
+}
+/* Day slide: horizontal drags reach the page (vertical ones still scroll); a day sliding out goes quickly */
+.is-ssb--mobile {
+  touch-action: pan-y;
+}
+.is-ssb--mobile .is-ssb__list:not(.is-ssb__list--day-drag) > :not(.is-ssb__refresh, .is-ssb__day-peek) {
+  transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* The day the slide leads to, peeking in at the side it comes from */
+.is-ssb__day-peek {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-radius: 1000px;
+  transform: translateY(-50%);
+  background: var(--is-background-elevated-background);
+  box-shadow: 0 0 0 1px var(--is-surface-soft-contrast-background);
+  font: var(--is-text-label-default-semibold);
+  color: var(--is-foreground-high-contrast-primary-foreground);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.is-ssb__day-peek--next {
+  right: 16px;
+}
+.is-ssb__day-peek--prev {
+  left: 16px;
 }
 .is-ssb__refresh {
   position: absolute;
