@@ -552,6 +552,9 @@
 .is-ssb--mobile .is-tabs .is-tabs__glass {
   --glass-shadow: 0 0 #0000;
 }
+.is-ssb--mobile .is-tabs .is-tabs__indicator {
+  --tabs-shadow: 0 0 #0000;
+}
 .is-ssb--mobile .is-sli__side {
   box-sizing: border-box;
 }

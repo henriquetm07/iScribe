@@ -235,3 +235,22 @@
   height: 0;
   overflow: hidden;
 }
+
+/*
+ * The indicator's drop shadow sits on the indicator itself, not on its glass: Safari (iPhone, iPad) doesn't draw a
+ * box-shadow on an element with backdrop-filter in some layouts (e.g. the note's sticky head), so the glass keeps only
+ * its hairline edge and the shadow is drawn by the plain layer around it. Same values as the glass's --glass-shadow.
+ */
+.is-tabs__indicator {
+  --tabs-shadow: 0 2px 4px rgba(20, 24, 60, 0.05), 0 10px 24px -6px rgba(20, 24, 60, 0.14);
+  box-shadow: var(--tabs-shadow);
+}
+.is-tabs--white .is-tabs__indicator {
+  --tabs-shadow: 0 2px 4px rgba(20, 24, 60, 0.06), 0 10px 24px -6px rgba(20, 24, 60, 0.18);
+}
+[data-theme='dark'] .is-tabs__indicator {
+  --tabs-shadow: 0 2px 4px rgba(0, 0, 0, 0.25), 0 10px 24px -6px rgba(0, 0, 0, 0.55);
+}
+.is-tabs .is-tabs__indicator > .is-tabs__glass {
+  --glass-shadow: 0 0 #0000;
+}
