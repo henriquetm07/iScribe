@@ -71,7 +71,10 @@ export interface ScheduleSideBarProps {
   ehrs?: ScheduleEhrFilter[];
   /** The Filter panel's option groups above Departments / Providers (default: all); [] for non-integrated users */
   filterGroups?: ScheduleFilterGroup[];
-  /** false: chosen Departments / Providers show as chips but don't filter the list (prototypes). Default true */
+  /**
+   * false: Departments / Providers can be chosen in the Filter panel, but neither filter the list nor show as chips
+   * on the Schedule (prototypes). Default true
+   */
   filterByDepartmentAndProvider?: boolean;
   departments?: string[];
   providers?: string[];
@@ -119,7 +122,7 @@ export const filterAndSortAppointments = (
   list: ScheduleSideBarAppointment[],
   filters: ScheduleFilters,
   sort: ScheduleSort,
-  /** false: Departments / Providers are chosen and shown as chips but don't narrow the list (prototypes) */
+  /** false: Departments / Providers are chosen but don't narrow the list (prototypes) */
   byDepartmentAndProvider = true,
 ) => {
   const f = byDepartmentAndProvider ? filters : { ...filters, departments: [], providers: [] };
@@ -324,7 +327,11 @@ export const ScheduleSideBar = ({
   useDismiss(panel !== null, close, panelRef);
   const toggle = (name: PanelName) => setPanel((p) => (p === name ? null : name));
 
-  const chips = appliedFilterChips(filters, setFilters);
+  const chips = appliedFilterChips(
+    filterByDepartmentAndProvider ? filters : { ...filters, departments: [], providers: [] },
+    // Removing a chip keeps the (unshown) departments / providers as they are
+    (next) => setFilters(filterByDepartmentAndProvider ? next : { ...next, departments: filters.departments, providers: filters.providers }),
+  );
   const shown = filterAndSortAppointments(tab === 'pending' ? pending : appointments, filters, sort, filterByDepartmentAndProvider);
 
   const newNote = (

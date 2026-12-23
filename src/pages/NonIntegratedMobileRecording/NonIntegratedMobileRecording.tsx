@@ -102,7 +102,7 @@ const MENU: { label: string; heavy?: boolean }[] = [
 ];
 
 /** The Schedule screen's appointments, as in Figma: two visits copied to the EHR */
-/** Each sample appointment's department and provider, from the non-integrated filter lists (the prototype shows the chosen filters but doesn't narrow the list) */
+/** Each sample appointment's department and provider, from the non-integrated filter lists (in the prototype these filters can be chosen, but neither narrow the list nor show as chips) */
 const sampleOrigin = (i: number) => ({
   department: NON_INTEGRATED_DEPARTMENTS[[17, 4, 26][i % 3]],
   provider: NON_INTEGRATED_PROVIDERS[[9, 11, 5][i % 3]],
