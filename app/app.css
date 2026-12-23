@@ -30,13 +30,3 @@ textarea,
   user-select: text;
 }
 
-/* The status bar's colour (see main.tsx): a thin fixed strip at the top, in the Schedule's background */
-.app-status-tint {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  z-index: 2147483647;
-  pointer-events: none;
-}

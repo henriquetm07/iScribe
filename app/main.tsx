@@ -25,10 +25,9 @@ const pickDevice = (): MobileDevice => {
  * The status bar matches the Schedule (its Elevated Background: white, or dark in dark mode) on every screen.
  *
  * Since iOS 26 a Home Screen app no longer draws under the status bar and theme-color is ignored: iOS tints the bar
- * from the page background (set in app.css and index.html before anything loads), or from a fixed-position element
- * when one appears — and it doesn't reliably follow later colour changes. So the colour stays the Schedule's: the
- * screen the app opens on. A thin fixed strip at the very top carries it too, and is replaced when Light / Dark
- * switches, which gives iOS a fresh element to read.
+ * from the page background (set in app.css and index.html before anything loads), and doesn't reliably follow later
+ * changes. So the page background stays the Schedule's — the screen the app opens on — and only changes with
+ * Light / Dark.
  */
 let statusFrame = 0;
 let statusColor = '';
@@ -40,11 +39,6 @@ function syncStatusBar() {
     statusColor = color;
     document.documentElement.style.backgroundColor = color;
     document.body.style.backgroundColor = color;
-    document.querySelector('.app-status-tint')?.remove();
-    const tint = document.createElement('div');
-    tint.className = 'app-status-tint';
-    tint.style.backgroundColor = color;
-    document.body.appendChild(tint);
   });
 }
 document.documentElement.setAttribute('data-theme', 'light');
