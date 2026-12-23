@@ -334,7 +334,11 @@ export const NonIntegratedMobileRecording = ({
   patientRef.current = patient;
   const durationRef = useRef(0);
   durationRef.current = rec.duration;
-  const withStatus = (list: ScheduleSideBarAppointment[]) => list.map((a) => (statusOf[a.id] ? { ...a, status: statusOf[a.id] } : a));
+  // Slide a note left on the Schedule and tap Delete: it leaves the Schedule (and Pending)
+  const [deleted, setDeleted] = useState<string[]>([]);
+  const deleteNote = (id: string) => setDeleted((d) => [...d, id]);
+  const withStatus = (list: ScheduleSideBarAppointment[]) =>
+    list.filter((a) => !deleted.includes(a.id)).map((a) => (statusOf[a.id] ? { ...a, status: statusOf[a.id] } : a));
   const todayNotes = () => withStatus([...scheduleForDay(0), ...savedNotes]);
   const setNoteStatus = (id: string, status: AppointmentStatusValue) => setStatusOf((m) => ({ ...m, [id]: status }));
   const [nudge, setNudge] = useState(0);
@@ -873,6 +877,7 @@ export const NonIntegratedMobileRecording = ({
               platform="mobile"
               appointments={futureDay(scheduleDay) ? [] : daysAgo(scheduleDay) === 0 ? todayNotes() : withStatus(scheduleForDay(daysAgo(scheduleDay)))}
               onSelect={openNote}
+              onDelete={deleteNote}
               onDateChange={setScheduleDay}
               emptyTitle="No notes yet"
               emptyText={`Tap “New Note” to create ${futureDay(scheduleDay) ? 'this day’s' : 'today’s'} first note.`}

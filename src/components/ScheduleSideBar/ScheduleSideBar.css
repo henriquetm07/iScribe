@@ -519,7 +519,8 @@
   /* The list behind carries the colour (below), so pulling to refresh shows no lighter band above the cards */
   background: transparent;
 }
-.is-ssb--mobile .is-ssb__schedule .is-sli--expanded {
+.is-ssb--mobile .is-ssb__schedule .is-sli--expanded,
+.is-ssb--mobile .is-ssb__schedule .is-sli-swipe--expanded {
   width: 100%;
 }
 .is-ssb--mobile .is-ssb__panel {

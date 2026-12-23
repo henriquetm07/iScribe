@@ -28,6 +28,12 @@ export const scheduleListItemSpecLines = ({ state = 'active', size = 'compact' }
         ]),
   '  Visit type  EHR Icon 20px + label Caption/Medium, 4px apart',
   '  More        ⋮ Icon Button (ghost, mini), 5px from the top right corner (when onMoreInfo is set)',
+  ...(state === 'deleting'
+    ? [
+        '  Deleting    the appointment slid 100px left (clipped by its 16px corners); behind it on the right a 100 × 100',
+        '              area with the Icon Button destructive Regular (40px, corners 12px), trash 18px, centred',
+      ]
+    : []),
 ];
 
 export const scheduleListItemSpecComment = (props: ScheduleListItemProps) => asComment(scheduleListItemSpecLines(props));

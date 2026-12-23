@@ -56,6 +56,8 @@ export interface ScheduleSideBarProps {
   /** The selected appointment, and when another is clicked */
   selectedId?: string;
   onSelect?: (id: string) => void;
+  /** Slide an appointment left to show its Delete button; called with its id when it's tapped (ScheduleList onDelete) */
+  onDelete?: (id: string) => void;
   /** The day shown (default today), and when it changes (‹ ›, Calendar) */
   date?: Date;
   onDateChange?: (date: Date) => void;
@@ -205,6 +207,7 @@ export const ScheduleSideBar = ({
   pending = [],
   selectedId: selectedProp,
   onSelect,
+  onDelete,
   date: dateProp,
   onDateChange,
   today = new Date(),
@@ -466,7 +469,7 @@ export const ScheduleSideBar = ({
         {loading ? (
           <ScheduleList appointments={[]} loading={skeletons} expanded={!collapsed} className="is-ssb__schedule is-ssb__schedule--loading" />
         ) : shown.length ? (
-          <ScheduleList appointments={shown} expanded={!collapsed} selectedId={selectedState} onSelect={select} className="is-ssb__schedule" />
+          <ScheduleList appointments={shown} expanded={!collapsed} selectedId={selectedState} onSelect={select} onDelete={onDelete} className="is-ssb__schedule" />
         ) : emptyState ? (
           <div className="is-ssb__empty-state">
             <p className="is-ssb__empty-title">{emptyTitle}</p>

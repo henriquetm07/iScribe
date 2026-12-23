@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
 import { Animation } from '../../animations/Animation';
 import { Icon } from '../../icons/Icon';
 import { IconButton } from '../IconButton/IconButton';
@@ -9,7 +9,7 @@ import './ScheduleList.css';
 /*
  * Schedule List — Figma "Schedule List" (1133:6822), web and Chrome extension.
  *   VisitType          EHR Icon + the visit type ("Visit")
- *   ScheduleListItem   one appointment: Syncing / Active / Selected, Compact (130px) or Expanded (360px)
+ *   ScheduleListItem   one appointment: Syncing / Active / Selected / Deleting, Compact (130px) or Expanded (360px)
  *   ScheduleList       the column of appointments, Collapsed (compact items) or Expanded
  * Built from the existing pieces: EHR Icon, Appointment Status (Note in Progress animates) and the
  * loading-appointment animation, which plays behind "Syncing note…".
@@ -56,7 +56,10 @@ export const useThemeAround = (ref: RefObject<HTMLElement | null>) => {
 
 /* ---------- Item ---------- */
 
-export type ScheduleListItemState = 'syncing' | 'active' | 'selected';
+export type ScheduleListItemState = 'syncing' | 'active' | 'selected' | 'deleting';
+
+/** How far the appointment slides left to show its Delete button (Figma "Deleting": 100px) */
+export const SCHEDULE_DELETE_WIDTH = 100;
 export type ScheduleListItemSize = 'compact' | 'expanded';
 
 /** One appointment on the schedule */
@@ -89,11 +92,66 @@ export interface ScheduleListItemProps extends Partial<ScheduleAppointment> {
   onMoreInfo?: () => void;
   /** Called when the appointment is clicked (or Enter / Space) */
   onClick?: () => void;
+  /**
+   * The Delete button behind the appointment (Figma State=Deleting): called when it is tapped. With it, the item can be
+   * slid left (`offset`) to show the button.
+   */
+  onDelete?: () => void;
+  /** How far the appointment is slid left, in px (0 closed, 100 open). Deleting shows it at 100. */
+  offset?: number;
   className?: string;
 }
 
 /** Figma "Schedule List Item Web and Chrome": one appointment, 100px tall, 16px corners */
 export const ScheduleListItem = ({
+  state = 'active',
+  size = 'compact',
+  name = '',
+  time = '',
+  status = 'not-checked-in',
+  sex,
+  dateOfBirth,
+  age,
+  photo,
+  visitType = 'Visit',
+  ehr,
+  integrated = false,
+  onMoreInfo,
+  onClick,
+  onDelete,
+  offset,
+  className = '',
+}: ScheduleListItemProps) => {
+  // Deleting (Figma State=Deleting): the appointment slid 100px left over the Delete button
+  if (state === 'deleting' || onDelete) {
+    const shift = state === 'deleting' ? SCHEDULE_DELETE_WIDTH : (offset ?? 0);
+    return (
+      <div className={`is-sli-swipe is-sli-swipe--${size}`} style={{ ['--sli-shift' as string]: `${-shift}px` }}>
+        <div className="is-sli-swipe__delete" aria-hidden={shift < SCHEDULE_DELETE_WIDTH / 2 ? true : undefined}>
+          <IconButton
+            variant="destructive"
+            size="regular"
+            label={`Delete ${name}`}
+            icon={<Icon name="trash" />}
+            tabIndex={shift < SCHEDULE_DELETE_WIDTH / 2 ? -1 : undefined}
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete?.();
+            }}
+          />
+        </div>
+        <ScheduleListItem
+          {...{ size, name, time, status, sex, dateOfBirth, age, photo, visitType, ehr, integrated, onMoreInfo, onClick }}
+          state={state === 'deleting' ? 'active' : state}
+          className={`is-sli-swipe__item ${className}`}
+        />
+      </div>
+    );
+  }
+  return <ScheduleListItemCard {...{ state, size, name, time, status, sex, dateOfBirth, age, photo, visitType, ehr, integrated, onMoreInfo, onClick, className }} />;
+};
+
+const ScheduleListItemCard = ({
   state = 'active',
   size = 'compact',
   name = '',
@@ -239,6 +297,12 @@ export interface ScheduleListProps {
   onSelect?: (id: string) => void;
   /** Show each appointment's ⋮ button; called with its id */
   onMoreInfo?: (id: string) => void;
+  /**
+   * Slide to delete (touch or mouse): an appointment slid left past half the Delete button stays open on it
+   * (Figma State=Deleting); tapping the button collapses the row and calls this with its id. Only one opens at a time;
+   * a tap on an open appointment, or sliding it back right, closes it.
+   */
+  onDelete?: (id: string) => void;
   /** Height of the list (it scrolls inside). Default: as tall as its appointments. */
   height?: number | string;
   /**
@@ -286,37 +350,127 @@ export const ScheduleList = ({
   selectedId,
   onSelect,
   onMoreInfo,
+  onDelete,
   height,
   loading = false,
   className = '',
-}: ScheduleListProps) => (
-  <div
-    className={`is-schedule-list${expanded ? ' is-schedule-list--expanded' : ''} ${className}`}
-    style={height !== undefined ? { height } : undefined}
-    role="list"
-    aria-busy={loading ? true : undefined}
-  >
-    {loading ? (
-      <>
-        <span className="is-sli-skeleton__status" role="status">
-          Loading appointments…
-        </span>
-        {Array.from({ length: typeof loading === 'number' ? loading : 6 }, (_, i) => (
-          <div key={i} role="listitem" className="is-schedule-list__row">
-            <ScheduleListItemSkeleton expanded={expanded} />
+}: ScheduleListProps) => {
+  const swipe = useSwipeToDelete(onDelete);
+  return (
+    <div
+      className={`is-schedule-list${expanded ? ' is-schedule-list--expanded' : ''} ${className}`}
+      style={height !== undefined ? { height } : undefined}
+      role="list"
+      aria-busy={loading ? true : undefined}
+    >
+      {loading ? (
+        <>
+          <span className="is-sli-skeleton__status" role="status">
+            Loading appointments…
+          </span>
+          {Array.from({ length: typeof loading === 'number' ? loading : 6 }, (_, i) => (
+            <div key={i} role="listitem" className="is-schedule-list__row">
+              <ScheduleListItemSkeleton expanded={expanded} />
+            </div>
+          ))}
+        </>
+      ) : (
+        appointments.map(({ id, syncing, ...appointment }) => (
+          <div
+            key={id}
+            role="listitem"
+            className={`is-schedule-list__row${swipe.removing === id ? ' is-schedule-list__row--removing' : ''}${swipe.dragging === id ? ' is-schedule-list__row--dragging' : ''}`}
+            {...(onDelete && !syncing ? swipe.handlers(id) : {})}
+          >
+            <ScheduleListItem
+              {...appointment}
+              size={expanded ? 'expanded' : 'compact'}
+              state={syncing ? 'syncing' : id === selectedId ? 'selected' : 'active'}
+              onClick={onSelect || onDelete ? () => (swipe.consumeTap(id) ? undefined : onSelect?.(id)) : undefined}
+              onMoreInfo={onMoreInfo ? () => onMoreInfo(id) : undefined}
+              onDelete={onDelete && !syncing ? () => swipe.remove(id) : undefined}
+              offset={swipe.offsetOf(id)}
+            />
           </div>
-        ))}
-      </>
-    ) : appointments.map(({ id, syncing, ...appointment }) => (
-      <div key={id} role="listitem" className="is-schedule-list__row">
-        <ScheduleListItem
-          {...appointment}
-          size={expanded ? 'expanded' : 'compact'}
-          state={syncing ? 'syncing' : id === selectedId ? 'selected' : 'active'}
-          onClick={onSelect ? () => onSelect(id) : undefined}
-          onMoreInfo={onMoreInfo ? () => onMoreInfo(id) : undefined}
-        />
-      </div>
-    ))}
-  </div>
-);
+        ))
+      )}
+    </div>
+  );
+};
+
+/** How long a deleted row takes to collapse before it leaves the list, in ms (matches ScheduleList.css) */
+const REMOVE_MS = 260;
+
+/** Slide-to-delete for the list's rows: one row open at a time, horizontal drags only (vertical ones scroll) */
+const useSwipeToDelete = (onDelete?: (id: string) => void) => {
+  const [open, setOpen] = useState<string | null>(null);
+  const [drag, setDrag] = useState<{ id: string; dx: number } | null>(null);
+  const [removing, setRemoving] = useState<string | null>(null);
+  const start = useRef<{ id: string; x: number; y: number; base: number; horizontal: boolean | null } | null>(null);
+  const dragged = useRef(false);
+  const W = SCHEDULE_DELETE_WIDTH;
+
+  const onDown = (id: string) => (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if ((e.target as HTMLElement).closest('.is-sli-swipe__delete')) return;
+    start.current = { id, x: e.clientX, y: e.clientY, base: open === id ? W : 0, horizontal: null };
+    dragged.current = false;
+  };
+  const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const s = start.current;
+    if (!s) return;
+    const dx = e.clientX - s.x;
+    const dy = e.clientY - s.y;
+    if (s.horizontal === null) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      s.horizontal = Math.abs(dx) > Math.abs(dy);
+      if (!s.horizontal) {
+        start.current = null;
+        return;
+      }
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+      dragged.current = true;
+      if (open && open !== s.id) setOpen(null);
+    }
+    // Left opens; past the button it moves with some resistance; right closes
+    let shift = s.base - dx;
+    if (shift > W) shift = W + (shift - W) * 0.3;
+    setDrag({ id: s.id, dx: Math.max(0, shift) });
+  };
+  const onUp = () => {
+    const s = start.current;
+    start.current = null;
+    if (!s || !s.horizontal) return;
+    const shift = drag?.id === s.id ? drag.dx : s.base;
+    setOpen(shift > W / 2 ? s.id : null);
+    setDrag(null);
+  };
+
+  return {
+    dragging: drag?.id ?? null,
+    removing,
+    offsetOf: (id: string) => (drag?.id === id ? drag.dx : open === id ? W : 0),
+    handlers: (id: string) => ({ onPointerDown: onDown(id), onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onUp }),
+    /** A tap after a drag, or on an open row (which closes it), doesn't open the appointment */
+    consumeTap: (id: string) => {
+      if (dragged.current) {
+        dragged.current = false;
+        return true;
+      }
+      if (open) {
+        setOpen(null);
+        return true;
+      }
+      void id;
+      return false;
+    },
+    remove: (id: string) => {
+      setRemoving(id);
+      setTimeout(() => {
+        setRemoving(null);
+        setOpen(null);
+        onDelete?.(id);
+      }, REMOVE_MS);
+    },
+  };
+};

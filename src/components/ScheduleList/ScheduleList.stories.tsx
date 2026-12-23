@@ -13,6 +13,7 @@ const meta = {
     selectedId: { table: { disable: true } },
     onSelect: { table: { disable: true } },
     onMoreInfo: { table: { disable: true } },
+    onDelete: { table: { disable: true } },
     height: { table: { disable: true } },
     loading: { table: { disable: true } },
     className: { table: { disable: true } },
@@ -69,4 +70,20 @@ export const Loading: Story = {
       <ScheduleList appointments={[]} loading={4} expanded />
     </div>
   ),
+};
+
+/** Slide an appointment left (touch or mouse) to show its Delete button; tap it to remove the appointment. */
+export const SlideToDelete: Story = {
+  name: 'Slide to delete',
+  parameters: { controls: { disable: true } },
+  render: function Render() {
+    const [list, setList] = useState(sampleAppointments.slice(0, 6));
+    const remove = (id: string) => setList((l) => l.filter((a) => a.id !== id));
+    return (
+      <div style={{ display: 'flex', gap: 20, alignItems: 'flex-start' }}>
+        <ScheduleList appointments={list} onDelete={remove} />
+        <ScheduleList appointments={list} expanded onDelete={remove} />
+      </div>
+    );
+  },
 };

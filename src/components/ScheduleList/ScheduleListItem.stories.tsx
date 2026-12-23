@@ -24,7 +24,7 @@ const meta = {
     integrated: false,
   },
   argTypes: {
-    state: { control: 'inline-radio', options: ['syncing', 'active', 'selected'] },
+    state: { control: 'inline-radio', options: ['syncing', 'active', 'selected', 'deleting'] },
     size: { control: 'inline-radio', options: ['compact', 'expanded'] },
     status: { control: 'select', options: appointmentStatuses.map((s) => s.value) },
     ehr: { control: 'select', options: ehrs.map((e) => e.value) },
@@ -55,7 +55,7 @@ export const AllStates: Story = {
   parameters: { controls: { disable: true } },
   render: (args) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'auto auto auto', gap: '20px 16px', alignItems: 'center', justifyItems: 'start' }}>
-      {(['syncing', 'active', 'selected'] as const).map((state) => (
+      {(['syncing', 'active', 'selected', 'deleting'] as const).map((state) => (
         <div key={state} style={{ display: 'contents' }}>
           <span style={{ ...caption, justifySelf: 'end', textTransform: 'capitalize' }}>{state}</span>
           <ScheduleListItem {...args} state={state} size="compact" />

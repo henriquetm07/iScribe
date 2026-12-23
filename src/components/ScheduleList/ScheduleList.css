@@ -194,6 +194,59 @@
 .is-schedule-list__row {
   display: flex;
 }
+/* A deleted row collapses (its height and the gap above it) and fades out */
+.is-schedule-list__row--removing {
+  overflow: hidden;
+  max-height: 0;
+  margin-top: -10px;
+  opacity: 0;
+  transition:
+    max-height 260ms cubic-bezier(0.4, 0, 0.2, 1),
+    margin-top 260ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 200ms ease;
+}
+.is-schedule-list__row:has(.is-sli-swipe) {
+  max-height: 100px;
+  touch-action: pan-y;
+}
+
+/* ---------- Deleting: the appointment slid 100px left over its Delete button (Figma State=Deleting) ---------- */
+.is-sli-swipe {
+  position: relative;
+  flex: none;
+  height: 100px;
+  overflow: hidden;
+  border-radius: 16px;
+}
+.is-sli-swipe--compact {
+  width: 130px;
+}
+.is-sli-swipe--expanded {
+  width: 360px;
+}
+/* The 100 × 100 area on the right with the destructive Icon Button (trash) in the middle */
+.is-sli-swipe__delete {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100px;
+  height: 100px;
+}
+.is-sli-swipe__item {
+  position: relative;
+  z-index: 1;
+  transform: translateX(var(--sli-shift, 0px));
+  transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.is-schedule-list__row--dragging .is-sli-swipe__item {
+  transition: none;
+}
+.is-sli-swipe--expanded .is-sli-swipe__item {
+  width: 100%;
+}
 
 /* ---------- Loading: skeleton items ---------- */
 /* The item's frame, with soft bars and a light sweeping across them (as in the Generated Note's skeleton) */
