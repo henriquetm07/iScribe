@@ -71,6 +71,8 @@ export interface ScheduleSideBarProps {
   ehrs?: ScheduleEhrFilter[];
   /** The Filter panel's option groups above Departments / Providers (default: all); [] for non-integrated users */
   filterGroups?: ScheduleFilterGroup[];
+  /** false: chosen Departments / Providers show as chips but don't filter the list (prototypes). Default true */
+  filterByDepartmentAndProvider?: boolean;
   departments?: string[];
   providers?: string[];
   /** Start with these filters / this order */
@@ -113,8 +115,14 @@ export const scheduleDayLabel = (date: Date, today = new Date(), month: 'long' |
 export const scheduleShortDate = (date: Date) =>
   `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}, ${String(date.getFullYear()).slice(-2)}`;
 
-export const filterAndSortAppointments = (list: ScheduleSideBarAppointment[], filters: ScheduleFilters, sort: ScheduleSort) => {
-  const f = filters;
+export const filterAndSortAppointments = (
+  list: ScheduleSideBarAppointment[],
+  filters: ScheduleFilters,
+  sort: ScheduleSort,
+  /** false: Departments / Providers are chosen and shown as chips but don't narrow the list (prototypes) */
+  byDepartmentAndProvider = true,
+) => {
+  const f = byDepartmentAndProvider ? filters : { ...filters, departments: [], providers: [] };
   const shown = list.filter(
     (a) =>
       (!f.appointmentTypes.length || (a.appointmentType && f.appointmentTypes.includes(a.appointmentType))) &&
@@ -197,6 +205,7 @@ export const ScheduleSideBar = ({
   appointmentTypes,
   ehrs,
   filterGroups,
+  filterByDepartmentAndProvider = true,
   departments,
   providers,
   defaultFilters = emptyScheduleFilters,
@@ -316,7 +325,7 @@ export const ScheduleSideBar = ({
   const toggle = (name: PanelName) => setPanel((p) => (p === name ? null : name));
 
   const chips = appliedFilterChips(filters, setFilters);
-  const shown = filterAndSortAppointments(tab === 'pending' ? pending : appointments, filters, sort);
+  const shown = filterAndSortAppointments(tab === 'pending' ? pending : appointments, filters, sort, filterByDepartmentAndProvider);
 
   const newNote = (
     <Button variant="secondary" size="small" iconLeft={<Icon name="add" />} onClick={onNewNote}>
