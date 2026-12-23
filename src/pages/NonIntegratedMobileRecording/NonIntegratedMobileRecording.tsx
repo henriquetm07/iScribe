@@ -7,7 +7,7 @@ import { MiniRecordWidget } from '../../components/Record/MiniRecordWidget';
 import { useRecorder, type RecordDevice } from '../../components/Record/RecordParts';
 import { RtnDiagnosis, RtnItem, RtnItemContent, RtnMainFrame, RtnOrder, RtnText } from '../../components/RTNItems/RTNItems';
 import { DrawerSample, drawerSampleKinds, type DrawerSampleKind } from '../../components/Drawer/DrawerSample';
-import { PatientInfoDrawer, hasDemographics, patientName, type PatientInfo } from '../../components/Drawer/PatientInfoDrawer';
+import { PatientInfoDrawer, ageFromDob, hasDemographics, patientName, type PatientInfo } from '../../components/Drawer/PatientInfoDrawer';
 import { BottomTab } from '../../components/BottomTab/BottomTab';
 import { ModalBackground } from '../../components/ModalBackground/ModalBackground';
 import { PopupMessage } from '../../components/PopupMessage/PopupMessage';
@@ -15,9 +15,10 @@ import { Toast } from '../../components/Toast/Toast';
 import { GeneratedNoteFrame } from '../../components/RTNItems/GeneratedNote';
 import { sampleGeneratedNote, sampleTranscript } from '../../components/RTNItems/sampleGeneratedNote';
 import { formatRTNDate, formatRTNTime } from '../../components/RTNHeader/RTNHeader';
-import { ScheduleSideBar } from '../../components/ScheduleSideBar/ScheduleSideBar';
+import { ScheduleSideBar, type ScheduleSideBarAppointment } from '../../components/ScheduleSideBar/ScheduleSideBar';
+import type { AppointmentStatusValue } from '../../components/AppointmentStatus/AppointmentStatus';
 import { NON_INTEGRATED_DEPARTMENTS, NON_INTEGRATED_PROVIDERS } from './nonIntegratedFilters';
-import { pendingNotes, scheduleForDay } from './scheduleSamples';
+import { scheduleForDay } from './scheduleSamples';
 import '../../components/RTNItems/RTNItems.css';
 import '../../components/RTNItems/PreviousNote.css';
 import '../../components/RTNItems/GeneratedNote.css';
@@ -107,7 +108,14 @@ const MENU: { label: string; heavy?: boolean }[] = [
 ];
 
 /** The Schedule screen's appointments, as in Figma: two visits copied to the EHR */
-const PENDING = pendingNotes();
+/** "Mary Johnson" → first / last; "Female" → female */
+const patientFromAppointment = (a: ScheduleSideBarAppointment): PatientInfo => {
+  const [first, ...rest] = a.name.split(' ');
+  const sex = (a.sex ?? '').toLowerCase();
+  return { firstName: first ?? '', lastName: rest.join(' '), dob: a.dateOfBirth ?? '', sex: sex === 'male' || sex === 'female' ? sex : sex ? 'other' : '' };
+};
+/** A saved note's recording length, in seconds (the same for the same note: 3 to 9 minutes) */
+const sampleDuration = (id: string) => 180 + ([...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7) % 360);
 
 export const NonIntegratedMobileRecording = ({
   device = 'iphone',
@@ -312,6 +320,21 @@ export const NonIntegratedMobileRecording = ({
   const [patientOpen, setPatientOpen] = useState(false);
   const [patientWarning, setPatientWarning] = useState(false);
   const [capturing, setCapturing] = useState(false);
+  /*
+   * Saved notes: Generate Note adds the note to today's Schedule (Note in Review); Mark as Complete makes it Copied to
+   * EHR. Tapping a note on the Schedule opens the Record screen in that note's state. `statusOf` keeps the status of
+   * every note changed here (saved ones and the samples).
+   */
+  const [savedNotes, setSavedNotes] = useState<ScheduleSideBarAppointment[]>([]);
+  const [statusOf, setStatusOf] = useState<Record<string, AppointmentStatusValue>>({});
+  const noteId = useRef<string | null>(null);
+  const patientRef = useRef(patient);
+  patientRef.current = patient;
+  const durationRef = useRef(0);
+  durationRef.current = rec.duration;
+  const withStatus = (list: ScheduleSideBarAppointment[]) => list.map((a) => (statusOf[a.id] ? { ...a, status: statusOf[a.id] } : a));
+  const todayNotes = () => withStatus([...scheduleForDay(0), ...savedNotes]);
+  const setNoteStatus = (id: string, status: AppointmentStatusValue) => setStatusOf((m) => ({ ...m, [id]: status }));
   const [nudge, setNudge] = useState(0);
   const openPatient = (warn = false) => {
     setPatientWarning(warn);
@@ -408,6 +431,32 @@ export const NonIntegratedMobileRecording = ({
     setPatient(null);
     setPatientOpen(false);
     setCapturing(false);
+    noteId.current = null;
+  };
+  // Open a note from the Schedule at its state: Note in Progress → the recording processed, Generate Note to slide;
+  // Note in Review → the generated note, Mark as Complete to slide; Copied to EHR → the generated note, marked as complete
+  const openNote = (id: string) => {
+    const all = [...withStatus(scheduleForDay(daysAgo(scheduleDay))), ...todayNotes()];
+    const a = all.find((x) => x.id === id);
+    if (!a) return;
+    reset();
+    noteId.current = id;
+    setPatient(patientFromAppointment(a));
+    rec.load((a as { duration?: number }).duration || sampleDuration(id));
+    setProcessed(true);
+    setPicks({
+      macros: randomPicks('macros', []),
+      diagnoses: randomPicks('diagnoses', []),
+      orders: randomPicks('orders', []),
+    });
+    if (a.status === 'note-in-review' || a.status === 'copied-to-ehr') {
+      setReview('ready');
+      setCompleteBar(true);
+      setSheet('expanded');
+      setCompleteSent(a.status === 'copied-to-ehr');
+    }
+    setMenuOpen(false);
+    setScreen('record');
   };
   // Generate Note: the Bottom Tab slides down out of the way and the note opens in review with its skeleton — the only
   // loader. Once the note is generated, the Bottom Tab slides back up as Mark as Complete.
@@ -424,6 +473,29 @@ export const NonIntegratedMobileRecording = ({
     later(onGenerated, GENERATE_MS);
   };
   const onGenerated = () => {
+    // The note goes on today's Schedule (or, reopened from it, moves on to Note in Review)
+    if (noteId.current) setNoteStatus(noteId.current, 'note-in-review');
+    else {
+      const p = patientRef.current ?? CAPTURED_PATIENT;
+      const id = `note-${Date.now()}`;
+      noteId.current = id;
+      const age = ageFromDob(p.dob);
+      setSavedNotes((list) => [
+        ...list,
+        {
+          id,
+          name: patientName(p) || 'Patient',
+          time: formatRTNTime(new Date()),
+          status: 'note-in-review',
+          sex: p.sex ? p.sex[0].toUpperCase() + p.sex.slice(1) : undefined,
+          dateOfBirth: p.dob || undefined,
+          age: age ?? undefined,
+          integrated: false,
+          appointmentType: 'Office Visit',
+          duration: durationRef.current,
+        } as ScheduleSideBarAppointment,
+      ]);
+    }
     setReview('ready');
     setCompleteBar(true);
     setBarAway(false);
@@ -439,6 +511,7 @@ export const NonIntegratedMobileRecording = ({
   };
   const onComplete = () => {
     setCompleteSent(true);
+    if (noteId.current) setNoteStatus(noteId.current, 'copied-to-ehr');
     // Marked as Complete: the next visit starts from a fresh recording
     later(() => {
       reset();
@@ -793,11 +866,12 @@ export const NonIntegratedMobileRecording = ({
             <NavigationBar device={device} title="Schedule" leftIcon="sandwich" rightIcon={false} onLeft={() => setMenuOpen((o) => !o)} />
             <ScheduleSideBar
               platform="mobile"
-              appointments={futureDay(scheduleDay) ? [] : scheduleForDay(daysAgo(scheduleDay))}
+              appointments={futureDay(scheduleDay) ? [] : daysAgo(scheduleDay) === 0 ? todayNotes() : withStatus(scheduleForDay(daysAgo(scheduleDay)))}
+              onSelect={openNote}
               onDateChange={setScheduleDay}
               emptyTitle="No notes yet"
               emptyText={`Tap “New Note” to create ${futureDay(scheduleDay) ? 'this day’s' : 'today’s'} first note.`}
-              pending={PENDING}
+              pending={todayNotes().filter((a) => a.status !== 'copied-to-ehr')}
               today={now}
               onRefresh={refreshSchedule}
               refreshing={refreshing}

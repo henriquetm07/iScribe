@@ -97,6 +97,12 @@ export const useRecorder = ({ initialState = 'idle', initialDuration = 0, initia
       setPosition(0);
       go('idle');
     },
+    /** Load a recording made earlier (e.g. a saved note being reopened): `seconds` long, stopped at the start */
+    load: (seconds: number) => {
+      setDuration(Math.max(0, seconds));
+      setPosition(0);
+      go('paused');
+    },
   };
 };
 
