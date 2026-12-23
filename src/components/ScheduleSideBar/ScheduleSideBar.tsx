@@ -58,7 +58,7 @@ export interface ScheduleSideBarProps {
   onSelect?: (id: string) => void;
   /** Slide an appointment left to show its Delete button; called with its id when it's tapped (ScheduleList onDelete) */
   onDelete?: (id: string) => void;
-  /** Pending tab: slide a Note in Review left for Delete and Mark as Complete; called with its id (ScheduleList onComplete) */
+  /** Slide a Note in Review left for Delete and Mark as Complete; called with its id (ScheduleList onComplete) */
   onComplete?: (id: string) => void;
   /** Asked before an appointment is deleted (e.g. a confirmation popup); resolve true to delete it */
   confirmDelete?: (id: string) => boolean | Promise<boolean>;
@@ -608,7 +608,8 @@ export const ScheduleSideBar = ({
             selectedId={selectedState}
             onSelect={select}
             onDelete={onDelete}
-            onComplete={tab === 'pending' ? onComplete : undefined}
+            onComplete={onComplete}
+            completeLeaves={tab === 'pending'}
             confirmDelete={confirmDelete}
             className="is-ssb__schedule"
           />

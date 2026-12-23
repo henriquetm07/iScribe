@@ -343,9 +343,11 @@ export interface ScheduleListProps {
   confirmDelete?: (id: string) => boolean | Promise<boolean>;
   /**
    * Mark as Complete on appointments in Note in Review: sliding one left shows Delete and Mark as Complete (240px,
-   * Figma State=Mark as Complete). Tapping it collapses the row (it leaves a Pending list) and calls this with its id
+   * Figma State=Mark as Complete). Tapping it slides the row closed and calls this with its id
    */
   onComplete?: (id: string) => void;
+  /** Mark as Complete takes the appointment off this list (e.g. Pending): the row collapses first, as on delete */
+  completeLeaves?: boolean;
   /** Height of the list (it scrolls inside). Default: as tall as its appointments. */
   height?: number | string;
   /**
@@ -396,6 +398,7 @@ export const ScheduleList = ({
   onDelete,
   confirmDelete,
   onComplete,
+  completeLeaves = false,
   height,
   loading = false,
   className = '',
@@ -405,7 +408,7 @@ export const ScheduleList = ({
     const a = appointments.find((x) => x.id === id);
     return a && completable(a) ? SCHEDULE_COMPLETE_WIDTH : SCHEDULE_DELETE_WIDTH;
   };
-  const swipe = useSwipeToDelete(onDelete, confirmDelete, widthOf, onComplete);
+  const swipe = useSwipeToDelete(onDelete, confirmDelete, widthOf, onComplete, completeLeaves);
   return (
     <div
       className={`is-schedule-list${expanded ? ' is-schedule-list--expanded' : ''} ${className}`}
@@ -466,6 +469,7 @@ const useSwipeToDelete = (
   confirmDelete?: (id: string) => boolean | Promise<boolean>,
   widthOf: (id: string) => number = () => SCHEDULE_DELETE_WIDTH,
   onComplete?: (id: string) => void,
+  completeLeaves = false,
 ) => {
   const [open, setOpen] = useState<string | null>(null);
   const [drag, setDrag] = useState<{ id: string; dx: number } | null>(null);
@@ -535,8 +539,13 @@ const useSwipeToDelete = (
       void id;
       return false;
     },
-    /** Mark as Complete: the row collapses (it leaves Pending), then onComplete */
+    /** Mark as Complete: the row slides closed (or collapses, when it leaves the list), then onComplete */
     complete: (id: string) => {
+      if (!completeLeaves) {
+        setOpen(null);
+        setTimeout(() => onComplete?.(id), REMOVE_MS);
+        return;
+      }
       setRemoving(id);
       setTimeout(() => {
         setRemoving(null);
