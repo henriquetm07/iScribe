@@ -537,8 +537,8 @@
 }
 /* Bottom: the big New Note button, 20px sides, 30px under it (the home indicator) */
 /*
- * Mobile New Note frame (Record Screen V3 900:74836): glass over the list — Soft Contrast Light Secondary 2 with a
- * background blur, a soft drop shadow and no line on top. The list runs on under it (its last item scrolls clear of it).
+ * Mobile New Note frame (Record Screen V3 1317:76529): glass over the list — Super Soft Contrast Secondary (very
+ * translucent) with a background blur, no shadow and no line on top. The list runs on under it (its last item scrolls clear of it).
  */
 .is-ssb--mobile .is-ssb__bottom {
   position: absolute;
@@ -548,8 +548,8 @@
   z-index: 3;
   padding: 10px 20px 30px;
   border-top: 0;
-  background: var(--is-surface-soft-contrast-light-secondary-2);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  background: var(--is-surface-super-soft-contrast-secondary);
+  box-shadow: none;
   -webkit-backdrop-filter: blur(12px) saturate(160%);
   backdrop-filter: blur(12px) saturate(160%);
 }
