@@ -7,6 +7,7 @@ import { MiniRecordWidget } from '../../components/Record/MiniRecordWidget';
 import { useRecorder, type RecordDevice } from '../../components/Record/RecordParts';
 import { RtnDiagnosis, RtnItem, RtnItemContent, RtnMainFrame, RtnOrder, RtnText } from '../../components/RTNItems/RTNItems';
 import { DrawerSample, drawerSampleKinds, type DrawerSampleKind } from '../../components/Drawer/DrawerSample';
+import { PatientInfoDrawer, hasDemographics, patientName, type PatientInfo } from '../../components/Drawer/PatientInfoDrawer';
 import { BottomTab } from '../../components/BottomTab/BottomTab';
 import { ModalBackground } from '../../components/ModalBackground/ModalBackground';
 import { PopupMessage } from '../../components/PopupMessage/PopupMessage';
@@ -293,6 +294,16 @@ export const NonIntegratedMobileRecording = ({
   const [activeProblems, setActiveProblems] = useState<string[]>([]);
   const [drawer, setDrawer] = useState<DrawerSampleKind>('macros');
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // Patient: the button opens the Patient Info drawer; closing it keeps what was typed, and the button shows the name.
+  // Generate Note with no demographics opens it with the warning instead (as in the Flex Users prototype).
+  const [patient, setPatient] = useState<PatientInfo | null>(null);
+  const [patientOpen, setPatientOpen] = useState(false);
+  const [patientWarning, setPatientWarning] = useState(false);
+  const [nudge, setNudge] = useState(0);
+  const openPatient = (warn = false) => {
+    setPatientWarning(warn);
+    setPatientOpen(true);
+  };
   const setPicked = (kind: DrawerSampleKind, ids: string[]) => setPicks((p) => ({ ...p, [kind]: ids }));
   const entry = (kind: DrawerSampleKind, id: string) => {
     const it = drawerSampleKinds[kind].items.find((x) => x.id === id);
@@ -381,10 +392,18 @@ export const NonIntegratedMobileRecording = ({
     setBarAway(false);
     setCompleteSent(false);
     setRound((r) => r + 1);
+    setPatient(null);
+    setPatientOpen(false);
   };
   // Generate Note: the Bottom Tab slides down out of the way and the note opens in review with its skeleton — the only
   // loader. Once the note is generated, the Bottom Tab slides back up as Mark as Complete.
   const onGenerate = () => {
+    if (!hasDemographics(patient)) {
+      // A fresh slider (back at the start) behind the drawer
+      setNudge((n) => n + 1);
+      openPatient(true);
+      return;
+    }
     setReview('generating');
     setSheet('expanded');
     setBarAway(true);
@@ -547,8 +566,8 @@ export const NonIntegratedMobileRecording = ({
 
       {/* Patient (Button), and the Mini Record Widget once the note covers the recorder */}
       <div className="is-nimr__patient">
-        <Button variant="secondary" size={d.patient} rounded iconLeft={<Icon name="patient-flat" />}>
-          Patient
+        <Button variant="secondary" size={d.patient} rounded iconLeft={<Icon name="patient-flat" />} onClick={() => openPatient()}>
+          {patientName(patient) || 'Patient'}
         </Button>
         {sheet === 'expanded' && <MiniRecordWidget device={device} recorder={recorder} className="is-nimr__mini" />}
       </div>
@@ -672,7 +691,7 @@ export const NonIntegratedMobileRecording = ({
         <div className={`is-nimr__bottom${barAway ? ' is-nimr__bottom--away' : ''}`} aria-hidden={barAway}>
           {/* Generate Note → (slides away while the note generates) → a fresh slider: Mark as Complete */}
           <BottomTab
-            key={`g${round}-${take}-${completeBar ? 'complete' : 'generate'}`}
+            key={`g${round}-${take}-${nudge}-${completeBar ? 'complete' : 'generate'}`}
             device={device}
             content="slide"
             sendLabel={completeBar ? 'Mark as Complete' : 'Generate Note'}
@@ -683,6 +702,18 @@ export const NonIntegratedMobileRecording = ({
           />
         </div>
       )}
+
+      <PatientInfoDrawer
+        device={device}
+        contained
+        open={patientOpen}
+        patient={patient}
+        warning={patientWarning}
+        onClose={(p) => {
+          setPatient(hasDemographics(p) ? p : null);
+          setPatientOpen(false);
+        }}
+      />
 
       <DrawerSample
         key={`${drawer}-${round}`}

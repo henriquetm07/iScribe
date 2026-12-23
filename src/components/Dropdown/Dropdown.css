@@ -108,3 +108,8 @@
   left: 0;
   right: 0;
 }
+/* placement="top": the menu opens above the field */
+.is-dropdown--top .is-dropdown__menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+}

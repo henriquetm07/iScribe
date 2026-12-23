@@ -1,0 +1,162 @@
+/*
+ * Patient Info drawer — Figma "Drawer/Patient Info" (3077:37677), State V.0. Colors are the --is- variables, so
+ * light and dark mode follow data-theme.
+ */
+
+/* iPhone: the sheet hugs its fields (40px under them), instead of the 634px list drawers */
+.is-drawer--iphone.is-patient-drawer .is-drawer__panel {
+  min-height: 0;
+  padding-bottom: 40px;
+}
+/* The header sits on the drawer's own background (no grey band), title only */
+.is-patient-drawer .is-drawer__header {
+  background: transparent;
+}
+.is-patient-drawer .is-drawer__body {
+  overflow: visible;
+}
+/* Generate Note without a patient: the page behind is dimmed further */
+.is-patient-drawer--warning .is-drawer__backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.is-patient-drawer__warning {
+  margin: 0;
+  padding: 0 20px 20px;
+  font: var(--is-text-body-default);
+  color: var(--is-status-foreground-alert);
+}
+.is-patient-drawer--ipad .is-patient-drawer__warning {
+  font: var(--is-text-body-ipad);
+}
+
+/* Fields: 20px sides; rows of two, 16px apart (iPad: 20px between rows) */
+.is-patient-drawer__fields {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding: 0 20px;
+}
+.is-patient-drawer--ipad .is-patient-drawer__fields {
+  gap: 20px;
+}
+.is-patient-drawer__row {
+  display: flex;
+  gap: 16px;
+}
+.is-patient-drawer__row > .is-patient-field {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Input: label (Caption, uppercase, medium contrast) over the field, 8px apart */
+.is-patient-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.is-patient-field__label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--is-text-caption-medium);
+  text-transform: uppercase;
+  color: var(--is-foreground-medium-contrast-primary-foreground);
+}
+.is-patient-field__label label {
+  cursor: inherit;
+}
+.is-patient-field--error .is-patient-field__label {
+  color: var(--is-status-foreground-alert);
+}
+/* Input block: 50px (iPad 60), super soft background, soft line, corners 12px, 20px sides */
+.is-patient-field__input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 50px;
+  margin: 0;
+  padding: 5px 20px;
+  border: 1px solid var(--is-surface-soft-contrast-background);
+  border-radius: 12px;
+  background: var(--is-surface-super-soft-contrast-background);
+  font: var(--is-text-label-default-medium);
+  color: var(--is-foreground-high-contrast-primary-foreground);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 150ms ease;
+}
+/* iPhone and iPad: 16px text inside the field so Safari doesn't zoom in on focus; the placeholder keeps the Figma size */
+@supports (-webkit-touch-callout: none) {
+  .is-patient-field__input {
+    font-size: 16px;
+  }
+}
+.is-patient-field__input::placeholder {
+  font: var(--is-text-label-default-medium);
+  color: var(--is-foreground-low-contrast-primary-foreground);
+  opacity: 1;
+}
+.is-patient-field__input:focus {
+  border-color: var(--is-status-foreground-positive-pw);
+}
+.is-patient-field--error .is-patient-field__input {
+  border-color: var(--is-status-foreground-alert);
+}
+.is-patient-drawer--ipad .is-patient-field__input {
+  height: 60px;
+  font: var(--is-text-label-ipad-medium);
+}
+.is-patient-drawer--ipad .is-patient-field__input::placeholder {
+  font: var(--is-text-label-ipad-medium);
+}
+/* Age: worked out from the date of birth — plain text, no field (10px in) */
+.is-patient-field__value {
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding: 5px 10px;
+  box-sizing: border-box;
+  font: var(--is-text-label-default-medium);
+  color: var(--is-foreground-high-contrast-primary-foreground);
+}
+.is-patient-field__value--empty {
+  color: var(--is-foreground-low-contrast-primary-foreground);
+}
+.is-patient-drawer--ipad .is-patient-field__value {
+  height: 60px;
+  font: var(--is-text-label-ipad-medium);
+}
+
+/* Invalid date of birth: a ! by the label; tapping it shows why */
+.is-patient-field__hint {
+  position: relative;
+  display: inline-flex;
+}
+.is-patient-field__hint button {
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--is-status-foreground-alert);
+  cursor: pointer;
+}
+.is-patient-field__tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 5;
+  width: max-content;
+  max-width: 200px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  transform: translateX(-50%);
+  background: var(--is-background-elevated-background);
+  box-shadow: 0 0 0 1px var(--is-surface-soft-contrast-background), 0 4px 20px var(--is-shadow-basic-shadow);
+  font: var(--is-text-label-default-medium);
+  text-transform: none;
+  color: var(--is-foreground-medium-contrast-primary-foreground);
+}

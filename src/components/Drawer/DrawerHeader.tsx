@@ -14,8 +14,8 @@ export type DrawerDevice = 'iphone' | 'ipad' | 'web';
 
 export interface DrawerHeaderTitleProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   device?: DrawerDevice;
-  /** Icon before the title */
-  icon?: IconName;
+  /** Icon before the title ("none": no icon, e.g. the Patient Info drawer) */
+  icon?: IconName | 'none';
   title?: string;
   /** Line under the title. Leave empty for none. */
   description?: string;
@@ -34,9 +34,11 @@ export const DrawerHeaderTitle = ({
   ...props
 }: DrawerHeaderTitleProps) => (
   <div className={['is-drawer-title', `is-drawer-title--${device}`, className].filter(Boolean).join(' ')} {...props}>
-    <span className="is-drawer-title__icon" aria-hidden="true">
-      <Icon name={icon} size={device === 'ipad' ? 20 : 16} />
-    </span>
+    {icon !== 'none' && (
+      <span className="is-drawer-title__icon" aria-hidden="true">
+        <Icon name={icon} size={device === 'ipad' ? 20 : 16} />
+      </span>
+    )}
     <div className="is-drawer-title__text">
       <div className="is-drawer-title__row">
         <h2 className="is-drawer-title__name">{title}</h2>
@@ -53,7 +55,7 @@ export const DrawerHeaderTitle = ({
 
 export interface DrawerHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'onChange'> {
   device?: DrawerDevice;
-  icon?: IconName;
+  icon?: IconName | 'none';
   title?: string;
   description?: string;
   /** Number in the green badge next to the title. 0 or undefined hides it. */

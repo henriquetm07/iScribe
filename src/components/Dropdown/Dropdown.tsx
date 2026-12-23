@@ -89,6 +89,8 @@ export interface DropdownProps {
   disabled?: boolean;
   /** Fully rounded (pill) field */
   rounded?: boolean;
+  /** Where the menu opens: under the field (default) or above it (a field at the bottom of a sheet) */
+  placement?: 'bottom' | 'top';
   /** Accessible name, e.g. "Microphone" */
   'aria-label'?: string;
 }
@@ -113,6 +115,7 @@ export const Dropdown = ({
   selectedIcon,
   disabled = false,
   rounded = false,
+  placement = 'bottom',
   'aria-label': ariaLabel,
 }: DropdownProps) => {
   const [innerValue, setInnerValue] = useState<string | null>(defaultValue);
@@ -171,7 +174,7 @@ export const Dropdown = ({
   };
 
   return (
-    <div ref={root} className={`is-dropdown is-dropdown--${device}${isOpen ? ' is-dropdown--open' : ''}`} style={{ width }}>
+    <div ref={root} className={`is-dropdown is-dropdown--${device}${isOpen ? ' is-dropdown--open' : ''}${placement === 'top' ? ' is-dropdown--top' : ''}`} style={{ width }}>
       <DropdownField
         ref={field}
         device={device}
