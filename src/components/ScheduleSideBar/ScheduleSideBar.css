@@ -536,8 +536,29 @@
   max-height: 100%;
 }
 /* Bottom: the big New Note button, 20px sides, 30px under it (the home indicator) */
+/*
+ * Mobile New Note frame (Record Screen V3 900:74836): glass over the list — Soft Contrast Light Secondary 2 with a
+ * background blur, a soft drop shadow and no line on top. The list runs on under it (its last item scrolls clear of it).
+ */
 .is-ssb--mobile .is-ssb__bottom {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
   padding: 10px 20px 30px;
+  border-top: 0;
+  background: var(--is-surface-soft-contrast-light-secondary-2);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+}
+/* The frame is 90px tall: the list and the empty state leave that much room at the bottom */
+.is-ssb--mobile .is-ssb__schedule {
+  padding-bottom: 100px;
+}
+.is-ssb--mobile .is-ssb__empty-state {
+  padding-bottom: 180px;
 }
 /* Mobile: the visit type without the EHR icon (hidden in Figma) */
 .is-ssb--mobile .is-visit-type > :not(.is-visit-type__label) {
