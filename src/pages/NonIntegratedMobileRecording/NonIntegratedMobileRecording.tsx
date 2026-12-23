@@ -337,6 +337,19 @@ export const NonIntegratedMobileRecording = ({
   // Slide a note left on the Schedule and tap Delete: it leaves the Schedule (and Pending)
   const [deleted, setDeleted] = useState<string[]>([]);
   const deleteNote = (id: string) => setDeleted((d) => [...d, id]);
+  // The trash asks first (Popup Message: Cancel / Delete); the answer resolves the Schedule List's confirmDelete
+  const [confirming, setConfirming] = useState<{ name: string; answer: (yes: boolean) => void } | null>(null);
+  const confirmDelete = (id: string) =>
+    new Promise<boolean>((resolve) => {
+      const a = withStatus([...scheduleForDay(daysAgoRef.current), ...savedNotes]).find((x) => x.id === id);
+      setConfirming({
+        name: a?.name ?? 'this appointment',
+        answer: (yes) => {
+          setConfirming(null);
+          resolve(yes);
+        },
+      });
+    });
   const withStatus = (list: ScheduleSideBarAppointment[]) =>
     list.filter((a) => !deleted.includes(a.id)).map((a) => (statusOf[a.id] ? { ...a, status: statusOf[a.id] } : a));
   const todayNotes = () => withStatus([...scheduleForDay(0), ...savedNotes]);
@@ -404,6 +417,8 @@ export const NonIntegratedMobileRecording = ({
     return Math.round((Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - day) / 86400000);
   };
   const futureDay = (d: Date | null) => daysAgo(d) < 0;
+  const daysAgoRef = useRef(0);
+  daysAgoRef.current = daysAgo(scheduleDay);
   const refreshSchedule = () => {
     setRefreshing(true);
     later(() => setRefreshing(false), 1200);
@@ -878,6 +893,7 @@ export const NonIntegratedMobileRecording = ({
               appointments={futureDay(scheduleDay) ? [] : daysAgo(scheduleDay) === 0 ? todayNotes() : withStatus(scheduleForDay(daysAgo(scheduleDay)))}
               onSelect={openNote}
               onDelete={deleteNote}
+              confirmDelete={confirmDelete}
               onDateChange={setScheduleDay}
               emptyTitle="No notes yet"
               emptyText={`Tap “New Note” to create ${futureDay(scheduleDay) ? 'this day’s' : 'today’s'} first note.`}
@@ -899,6 +915,20 @@ export const NonIntegratedMobileRecording = ({
             {menuOpen && <button type="button" className="is-nimr__menu-scrim" aria-label="Close menu" onClick={() => setMenuOpen(false)} />}
           </div>
         </div>
+      )}
+
+      {confirming && (
+        <ModalBackground onDismiss={() => confirming.answer(false)}>
+          <PopupMessage
+            device={device}
+            title="Delete appointment?"
+            message={`${confirming.name}’s appointment and its note will be removed from the Schedule. This can’t be undone.`}
+            mainButton="Cancel"
+            secondaryButton="Delete"
+            onMain={() => confirming.answer(false)}
+            onSecondary={() => confirming.answer(true)}
+          />
+        </ModalBackground>
       )}
 
       {popup && (

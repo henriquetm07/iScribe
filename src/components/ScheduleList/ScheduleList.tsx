@@ -303,6 +303,11 @@ export interface ScheduleListProps {
    * a tap on an open appointment, or sliding it back right, closes it.
    */
   onDelete?: (id: string) => void;
+  /**
+   * Asked when the Delete button is tapped, before the row goes (e.g. a confirmation popup): resolve true to delete,
+   * false to keep it (the row slides closed). Without it, the row is deleted right away.
+   */
+  confirmDelete?: (id: string) => boolean | Promise<boolean>;
   /** Height of the list (it scrolls inside). Default: as tall as its appointments. */
   height?: number | string;
   /**
@@ -351,11 +356,12 @@ export const ScheduleList = ({
   onSelect,
   onMoreInfo,
   onDelete,
+  confirmDelete,
   height,
   loading = false,
   className = '',
 }: ScheduleListProps) => {
-  const swipe = useSwipeToDelete(onDelete);
+  const swipe = useSwipeToDelete(onDelete, confirmDelete);
   return (
     <div
       className={`is-schedule-list${expanded ? ' is-schedule-list--expanded' : ''} ${className}`}
@@ -402,7 +408,7 @@ export const ScheduleList = ({
 const REMOVE_MS = 260;
 
 /** Slide-to-delete for the list's rows: one row open at a time, horizontal drags only (vertical ones scroll) */
-const useSwipeToDelete = (onDelete?: (id: string) => void) => {
+const useSwipeToDelete = (onDelete?: (id: string) => void, confirmDelete?: (id: string) => boolean | Promise<boolean>) => {
   const [open, setOpen] = useState<string | null>(null);
   const [drag, setDrag] = useState<{ id: string; dx: number } | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
@@ -464,7 +470,11 @@ const useSwipeToDelete = (onDelete?: (id: string) => void) => {
       void id;
       return false;
     },
-    remove: (id: string) => {
+    remove: async (id: string) => {
+      if (confirmDelete && !(await confirmDelete(id))) {
+        setOpen(null);
+        return;
+      }
       setRemoving(id);
       setTimeout(() => {
         setRemoving(null);
