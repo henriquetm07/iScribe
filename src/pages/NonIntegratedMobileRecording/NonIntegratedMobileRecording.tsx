@@ -16,6 +16,7 @@ import { sampleGeneratedNote, sampleTranscript } from '../../components/RTNItems
 import { formatRTNDate, formatRTNTime } from '../../components/RTNHeader/RTNHeader';
 import { ScheduleSideBar, type ScheduleSideBarAppointment } from '../../components/ScheduleSideBar/ScheduleSideBar';
 import { samplePending, sampleSideBarAppointments } from '../../components/ScheduleSideBar/sampleSchedule';
+import { NON_INTEGRATED_DEPARTMENTS, NON_INTEGRATED_PROVIDERS } from './nonIntegratedFilters';
 import '../../components/RTNItems/RTNItems.css';
 import '../../components/RTNItems/PreviousNote.css';
 import '../../components/RTNItems/GeneratedNote.css';
@@ -101,9 +102,15 @@ const MENU: { label: string; heavy?: boolean }[] = [
 ];
 
 /** The Schedule screen's appointments, as in Figma: two visits copied to the EHR */
+/** Each sample appointment's department and provider, from the non-integrated filter lists (so the filters work) */
+const sampleOrigin = (i: number) => ({
+  department: NON_INTEGRATED_DEPARTMENTS[[17, 4, 26][i % 3]],
+  provider: NON_INTEGRATED_PROVIDERS[[9, 11, 5][i % 3]],
+});
+
 const SCHEDULE: ScheduleSideBarAppointment[] = sampleSideBarAppointments
   .filter((a) => a.name === 'Fauver Khalilah' || a.name === 'Candelario Johnson')
-  .map((a) => ({ ...a, status: 'copied-to-ehr' }));
+  .map((a, i) => ({ ...a, status: 'copied-to-ehr', ...sampleOrigin(i) }));
 
 /**
  * Pending notes. Non-integrated users only have three statuses — Note in Progress, Note in Review and Copied to EHR —
@@ -112,7 +119,7 @@ const SCHEDULE: ScheduleSideBarAppointment[] = sampleSideBarAppointments
 const PENDING_STATUSES = ['note-in-progress', 'note-in-review', 'note-in-review'] as const;
 const PENDING: ScheduleSideBarAppointment[] = samplePending
   .slice(0, PENDING_STATUSES.length)
-  .map((a, i) => ({ ...a, status: PENDING_STATUSES[i] }));
+  .map((a, i) => ({ ...a, status: PENDING_STATUSES[i], ...sampleOrigin(i + 1) }));
 
 export const NonIntegratedMobileRecording = ({
   device = 'iphone',
@@ -743,6 +750,9 @@ export const NonIntegratedMobileRecording = ({
               today={now}
               onRefresh={refreshSchedule}
               refreshing={refreshing}
+              filterGroups={[]}
+              departments={NON_INTEGRATED_DEPARTMENTS}
+              providers={NON_INTEGRATED_PROVIDERS}
               onNewNote={() => {
                 setMenuOpen(false);
                 setScreen('record');

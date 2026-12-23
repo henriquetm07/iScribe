@@ -14,6 +14,7 @@ import {
   ScheduleFilterPanel,
   ScheduleSortPanel,
   type ScheduleEhrFilter,
+  type ScheduleFilterGroup,
   type ScheduleFilters,
   type ScheduleSort,
 } from './SchedulePanels';
@@ -68,6 +69,8 @@ export interface ScheduleSideBarProps {
   /** Filter panel options */
   appointmentTypes?: string[];
   ehrs?: ScheduleEhrFilter[];
+  /** The Filter panel's option groups above Departments / Providers (default: all); [] for non-integrated users */
+  filterGroups?: ScheduleFilterGroup[];
   departments?: string[];
   providers?: string[];
   /** Start with these filters / this order */
@@ -193,6 +196,7 @@ export const ScheduleSideBar = ({
   onNewNote,
   appointmentTypes,
   ehrs,
+  filterGroups,
   departments,
   providers,
   defaultFilters = emptyScheduleFilters,
@@ -341,7 +345,7 @@ export const ScheduleSideBar = ({
   let panelNode: ReactNode = null;
   if (panel === 'filter')
     panelNode = (
-      <ScheduleFilterPanel filters={filters} onChange={setFilters} appointmentTypes={appointmentTypes} ehrs={ehrs} departments={departments} providers={providers} listPlacement={chrome ? 'replace' : 'side'} onClose={close} />
+      <ScheduleFilterPanel filters={filters} onChange={setFilters} appointmentTypes={appointmentTypes} ehrs={ehrs} groups={filterGroups} departments={departments} providers={providers} listPlacement={chrome ? 'replace' : 'side'} onClose={close} />
     );
   if (panel === 'sort') panelNode = <ScheduleSortPanel sort={sort} onChange={setSort} onClose={close} />;
   if (panel === 'calendar')

@@ -150,6 +150,10 @@ export const appliedFilterChips = (filters: ScheduleFilters, onChange: (next: Sc
   ...filters.providers.map((v) => ({ key: `prov-${v}`, label: v, remove: () => onChange({ ...filters, providers: toggle(filters.providers, v) }) })),
 ];
 
+/** The Filter panel's option groups */
+export type ScheduleFilterGroup = 'appointmentType' | 'ehr' | 'status';
+const allFilterGroups: ScheduleFilterGroup[] = ['appointmentType', 'ehr', 'status'];
+
 export interface ScheduleFilterPanelProps {
   filters: ScheduleFilters;
   onChange: (next: ScheduleFilters) => void;
@@ -157,6 +161,11 @@ export interface ScheduleFilterPanelProps {
   appointmentTypes?: string[];
   /** EHRs to offer; "none" is "Non integrated" (Figma: Non integrated, Athena) */
   ehrs?: ScheduleEhrFilter[];
+  /**
+   * Which option groups to show above Departments and Providers (default: all three). [] shows only Departments and
+   * Providers (non-integrated users)
+   */
+  groups?: ScheduleFilterGroup[];
   /** Lists opened from the panel: Departments and Providers */
   departments?: string[];
   providers?: string[];
@@ -178,6 +187,7 @@ export const ScheduleFilterPanel = ({
   onChange,
   appointmentTypes = ['Office Visit', 'Surgery'],
   ehrs = ['none', 'athena'],
+  groups = allFilterGroups,
   departments = [],
   providers = [],
   listPlacement = 'side',
@@ -215,6 +225,7 @@ export const ScheduleFilterPanel = ({
         ) : undefined
       }
     >
+      {groups.includes('appointmentType') && (
       <Group label="Appointment Type">
         {appointmentTypes.map((t) => (
           <Option key={t} on={filters.appointmentTypes.includes(t)} onClick={() => onChange({ ...filters, appointmentTypes: toggle(filters.appointmentTypes, t) })}>
@@ -222,6 +233,8 @@ export const ScheduleFilterPanel = ({
           </Option>
         ))}
       </Group>
+      )}
+      {groups.includes('ehr') && (
       <Group label="EHR">
         {ehrs.map((e) => (
           <Option key={e} on={filters.ehrs.includes(e)} icon={e === 'none' ? undefined : <EhrLogo ehr={e} size={16} title="" />} onClick={() => onChange({ ...filters, ehrs: toggle(filters.ehrs, e) })}>
@@ -229,6 +242,8 @@ export const ScheduleFilterPanel = ({
           </Option>
         ))}
       </Group>
+      )}
+      {groups.includes('status') && (
       <Group label="Status">
         {filterStatuses.map((s) => (
           <Option key={s} on={filters.statuses.includes(s)} invertIcon icon={<AppointmentStatusIcon status={s} size={16} title="" animate={false} />} onClick={() => onChange({ ...filters, statuses: toggle(filters.statuses, s) })}>
@@ -236,7 +251,8 @@ export const ScheduleFilterPanel = ({
           </Option>
         ))}
       </Group>
-      <hr className="is-sched-panel__separator" />
+      )}
+      {groups.length > 0 && <hr className="is-sched-panel__separator" />}
       <div className="is-sched-panel__submenu">
         <span>Departments{count(filters.departments.length)}</span>
         <IconButton
@@ -306,9 +322,9 @@ export const ScheduleFilterListPanel = ({ title, options, selected, onChange, on
       {selected.length > 0 && (
         <>
           <p className="is-sched-panel__list-label">Applied Filters</p>
-          {selected.map((o) => (
+          {selected.map((o, i) => (
             <Button
-              key={o}
+              key={`${o}-${i}`}
               variant="secondary"
               size="regular"
               iconRight={<Icon name="close" />}
@@ -322,8 +338,8 @@ export const ScheduleFilterListPanel = ({ title, options, selected, onChange, on
         </>
       )}
       <p className="is-sched-panel__list-label">{title}</p>
-      {shown.map((o) => (
-        <Button key={o} variant="secondary" size="regular" onClick={() => onChange([...selected, o])} className="is-sched-list-option">
+      {shown.map((o, i) => (
+        <Button key={`${o}-${i}`} variant="secondary" size="regular" onClick={() => onChange([...selected, o])} className="is-sched-list-option">
           {o}
         </Button>
       ))}
