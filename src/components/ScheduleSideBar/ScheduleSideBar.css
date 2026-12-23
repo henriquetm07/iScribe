@@ -490,6 +490,18 @@
 }
 .is-ssb--mobile .is-ssb__panel {
   top: 121px;
+  /* Ends 10px above the New Note bar (91px), so a long Departments / Providers list scrolls inside the screen */
+  bottom: 101px;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.is-ssb--mobile .is-ssb__panel > * {
+  min-height: 0;
+  pointer-events: auto;
+}
+.is-ssb--mobile .is-sched-panel--list {
+  max-height: 100%;
 }
 /* Bottom: the big New Note button, 20px sides, 30px under it (the home indicator) */
 .is-ssb--mobile .is-ssb__bottom {
