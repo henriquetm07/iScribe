@@ -483,8 +483,12 @@ export const ScheduleSideBar = ({
         daySwipe.current = null;
         return;
       }
-      e.currentTarget.setPointerCapture?.(e.pointerId);
       setDayDragging(true);
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        /* the pointer may already be gone */
+      }
     }
     setDayDx(dx);
   };

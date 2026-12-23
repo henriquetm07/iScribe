@@ -440,8 +440,12 @@ const useSwipeToDelete = (onDelete?: (id: string) => void, confirmDelete?: (id: 
         start.current = null;
         return;
       }
-      e.currentTarget.setPointerCapture?.(e.pointerId);
       dragged.current = true;
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        /* the pointer may already be gone */
+      }
       if (open && open !== s.id) setOpen(null);
     }
     // Left opens; past the button it moves with some resistance; right closes
