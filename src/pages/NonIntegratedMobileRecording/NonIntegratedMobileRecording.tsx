@@ -358,6 +358,14 @@ export const NonIntegratedMobileRecording = ({
   }, [mode]);
   // Pull to refresh on the Schedule: the spinner shows for a moment (a sample refresh)
   const [refreshing, setRefreshing] = useState(false);
+  // The Schedule's day: days after today have no appointments yet (the empty state)
+  const [scheduleDay, setScheduleDay] = useState<Date | null>(null);
+  const futureDay = (d: Date | null) => {
+    if (!d) return false;
+    const day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const today = new Date();
+    return day > new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  };
   const refreshSchedule = () => {
     setRefreshing(true);
     later(() => setRefreshing(false), 1200);
@@ -745,7 +753,10 @@ export const NonIntegratedMobileRecording = ({
             <NavigationBar device={device} title="Schedule" leftIcon="sandwich" rightIcon={false} onLeft={() => setMenuOpen((o) => !o)} />
             <ScheduleSideBar
               platform="mobile"
-              appointments={SCHEDULE}
+              appointments={futureDay(scheduleDay) ? [] : SCHEDULE}
+              onDateChange={setScheduleDay}
+              emptyTitle="No notes yet"
+              emptyText="Tap “New Note” to create today’s first note."
               pending={PENDING}
               today={now}
               onRefresh={refreshSchedule}

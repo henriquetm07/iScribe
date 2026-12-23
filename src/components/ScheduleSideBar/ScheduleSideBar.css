@@ -117,6 +117,31 @@
   color: var(--is-foreground-low-contrast-primary-foreground);
 }
 
+/* Mobile empty Schedule (Figma 1317:76500): white, the title and line centred in the list area above the bar */
+.is-ssb--mobile .is-ssb__list--empty {
+  background: var(--is-background-elevated-background);
+}
+.is-ssb__empty-state {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 20px 90px;
+  text-align: center;
+}
+.is-ssb__empty-title {
+  margin: 0;
+  font: var(--is-text-display-small);
+  color: var(--is-foreground-high-contrast-primary-foreground);
+}
+.is-ssb__empty-text {
+  margin: 0;
+  font: var(--is-text-body-default);
+  color: var(--is-foreground-medium-contrast-primary-foreground);
+}
+
 /* Chrome extension: New Note at the bottom, above a line */
 .is-ssb__bottom {
   flex: none;

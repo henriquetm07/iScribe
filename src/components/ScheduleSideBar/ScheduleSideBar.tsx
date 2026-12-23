@@ -64,6 +64,12 @@ export interface ScheduleSideBarProps {
   /** Chrome extension: the provider's name on top; onProviderMenu adds the ⋯ button */
   providerName?: string;
   onProviderMenu?: () => void;
+  /**
+   * Mobile: the Schedule tab's empty state (Figma 1317:76500): a Display title and a line under it, centred on white,
+   * and New Note turns Primary. Left out: the plain "No appointments" line
+   */
+  emptyTitle?: string;
+  emptyText?: string;
   /** New Note button */
   onNewNote?: () => void;
   /** Filter panel options */
@@ -205,6 +211,8 @@ export const ScheduleSideBar = ({
   providerName = 'Dr. Chris Bulkey-Jones',
   onProviderMenu,
   onNewNote,
+  emptyTitle,
+  emptyText,
   appointmentTypes,
   ehrs,
   filterGroups,
@@ -333,6 +341,8 @@ export const ScheduleSideBar = ({
     (next) => setFilters(filterByDepartmentAndProvider ? next : { ...next, departments: filters.departments, providers: filters.providers }),
   );
   const shown = filterAndSortAppointments(tab === 'pending' ? pending : appointments, filters, sort, filterByDepartmentAndProvider);
+  // Mobile empty Schedule (no appointments that day, no filters showing): the Figma empty state
+  const emptyState = mobile && !!emptyTitle && tab === 'schedule' && !loading && shown.length === 0 && chips.length === 0;
 
   const newNote = (
     <Button variant="secondary" size="small" iconLeft={<Icon name="add" />} onClick={onNewNote}>
@@ -444,7 +454,7 @@ export const ScheduleSideBar = ({
       )}
       <div
         ref={listRef}
-        className={`is-ssb__list${pulling ? ' is-ssb__list--pulling' : ''}`}
+        className={`is-ssb__list${pulling ? ' is-ssb__list--pulling' : ''}${emptyState ? ' is-ssb__list--empty' : ''}`}
         style={mobile ? { ['--ssb-pull' as string]: `${refreshing ? Math.max(pull, PULL_HOLD) : pull}px` } : undefined}
       >
         {pullShown && (
@@ -457,6 +467,11 @@ export const ScheduleSideBar = ({
           <ScheduleList appointments={[]} loading={skeletons} expanded={!collapsed} className="is-ssb__schedule is-ssb__schedule--loading" />
         ) : shown.length ? (
           <ScheduleList appointments={shown} expanded={!collapsed} selectedId={selectedState} onSelect={select} className="is-ssb__schedule" />
+        ) : emptyState ? (
+          <div className="is-ssb__empty-state">
+            <p className="is-ssb__empty-title">{emptyTitle}</p>
+            {emptyText && <p className="is-ssb__empty-text">{emptyText}</p>}
+          </div>
         ) : (
           <p className="is-ssb__empty">{tab === 'pending' ? 'No pending notes' : chips.length ? 'No appointments match these filters' : 'No appointments'}</p>
         )}
@@ -464,7 +479,7 @@ export const ScheduleSideBar = ({
       {chrome && (
         <div className="is-ssb__bottom">
           {mobile ? (
-            <Button variant="secondary" size="big" iconLeft={<Icon name="add" />} onClick={onNewNote} className="is-ssb__new-note">
+            <Button variant={emptyState ? 'primary' : 'secondary'} size="big" iconLeft={<Icon name="add" />} onClick={onNewNote} className="is-ssb__new-note">
               New Note
             </Button>
           ) : (
