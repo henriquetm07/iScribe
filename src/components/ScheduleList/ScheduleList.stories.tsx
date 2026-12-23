@@ -87,3 +87,14 @@ export const SlideToDelete: Story = {
     );
   },
 };
+
+/** Pending (Figma List=Pending): appointments grouped under their day — each entry's `group` heads its first appointment. */
+export const PendingByDay: Story = {
+  name: 'Pending (by day)',
+  parameters: { controls: { disable: true } },
+  render: () => {
+    const days = ['December, 18', 'December, 20', 'December, 12'];
+    const list = sampleAppointments.slice(0, 8).map((a, i) => ({ ...a, group: days[i < 3 ? 0 : i < 6 ? 1 : 2] }));
+    return <ScheduleList appointments={list} expanded />;
+  },
+};

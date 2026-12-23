@@ -194,6 +194,13 @@
 .is-schedule-list__row {
   display: flex;
 }
+/* A group's heading (Pending: the day), Label / Default / Medium, above its first appointment */
+.is-schedule-list__group {
+  flex: none;
+  margin: 0;
+  font: var(--is-text-label-default-medium);
+  color: var(--is-foreground-medium-contrast-primary-foreground);
+}
 /* A deleted row collapses (its height and the gap above it) and fades out */
 .is-schedule-list__row--removing {
   overflow: hidden;

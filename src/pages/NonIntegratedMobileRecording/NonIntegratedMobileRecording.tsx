@@ -18,7 +18,7 @@ import { formatRTNDate, formatRTNTime } from '../../components/RTNHeader/RTNHead
 import { ScheduleSideBar, type ScheduleSideBarAppointment } from '../../components/ScheduleSideBar/ScheduleSideBar';
 import type { AppointmentStatusValue } from '../../components/AppointmentStatus/AppointmentStatus';
 import { NON_INTEGRATED_DEPARTMENTS, NON_INTEGRATED_PROVIDERS } from './nonIntegratedFilters';
-import { scheduleForDay } from './scheduleSamples';
+import { SAMPLE_DAYS, scheduleForDay } from './scheduleSamples';
 import '../../components/RTNItems/RTNItems.css';
 import '../../components/RTNItems/PreviousNote.css';
 import '../../components/RTNItems/GeneratedNote.css';
@@ -341,7 +341,7 @@ export const NonIntegratedMobileRecording = ({
   const [confirming, setConfirming] = useState<{ name: string; answer: (yes: boolean) => void } | null>(null);
   const confirmDelete = (id: string) =>
     new Promise<boolean>((resolve) => {
-      const a = withStatus([...scheduleForDay(daysAgoRef.current), ...savedNotes]).find((x) => x.id === id);
+      const a = findNote(id);
       setConfirming({
         name: a?.name ?? 'this appointment',
         answer: (yes) => {
@@ -353,6 +353,20 @@ export const NonIntegratedMobileRecording = ({
   const withStatus = (list: ScheduleSideBarAppointment[]) =>
     list.filter((a) => !deleted.includes(a.id)).map((a) => (statusOf[a.id] ? { ...a, status: statusOf[a.id] } : a));
   const todayNotes = () => withStatus([...scheduleForDay(0), ...savedNotes]);
+  // Every note: today's (with the saved ones) and the days before
+  const allNotes = () => [...todayNotes(), ...Array.from({ length: SAMPLE_DAYS - 1 }, (_, n) => withStatus(scheduleForDay(n + 1))).flat()];
+  const findNote = (id: string) => allNotes().find((x) => x.id === id);
+  /**
+   * Pending: every note not yet copied to the EHR, today's and the days before, under its day ("December, 18"),
+   * most recent day first (Figma Schedule List, List=Pending)
+   */
+  const pendingByDay = () =>
+    Array.from({ length: SAMPLE_DAYS }, (_, n) => {
+      const day = new Date();
+      day.setDate(day.getDate() - n);
+      const group = `${day.toLocaleDateString('en-US', { month: 'long' })}, ${day.getDate()}`;
+      return (n === 0 ? todayNotes() : withStatus(scheduleForDay(n))).filter((a) => a.status !== 'copied-to-ehr').map((a) => ({ ...a, group }));
+    }).flat();
   const setNoteStatus = (id: string, status: AppointmentStatusValue) => setStatusOf((m) => ({ ...m, [id]: status }));
   const [nudge, setNudge] = useState(0);
   const openPatient = (warn = false) => {
@@ -420,8 +434,6 @@ export const NonIntegratedMobileRecording = ({
   // A day's appointments: none after today, today's own notes, or that day's samples
   const dayAppointments = (d: Date | null) =>
     futureDay(d) ? [] : daysAgo(d) === 0 ? todayNotes() : withStatus(scheduleForDay(daysAgo(d)));
-  const daysAgoRef = useRef(0);
-  daysAgoRef.current = daysAgo(scheduleDay);
   const refreshSchedule = () => {
     setRefreshing(true);
     later(() => setRefreshing(false), 1200);
@@ -461,8 +473,7 @@ export const NonIntegratedMobileRecording = ({
   // Open a note from the Schedule at its state: Note in Progress → the recording processed, Generate Note to slide;
   // Note in Review → the generated note, Mark as Complete to slide; Copied to EHR → the generated note, marked as complete
   const openNote = (id: string) => {
-    const all = [...withStatus(scheduleForDay(daysAgo(scheduleDay))), ...todayNotes()];
-    const a = all.find((x) => x.id === id);
+    const a = findNote(id);
     if (!a) return;
     reset();
     noteId.current = id;
@@ -901,7 +912,7 @@ export const NonIntegratedMobileRecording = ({
               onDateChange={setScheduleDay}
               emptyTitle="No notes yet"
               emptyText={(d) => `Tap “New Note” to create ${futureDay(d) ? 'this day’s' : 'today’s'} first note.`}
-              pending={todayNotes().filter((a) => a.status !== 'copied-to-ehr')}
+              pending={pendingByDay()}
               today={now}
               onRefresh={refreshSchedule}
               refreshing={refreshing}

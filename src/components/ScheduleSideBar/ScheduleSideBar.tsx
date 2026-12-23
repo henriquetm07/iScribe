@@ -152,8 +152,13 @@ export const filterAndSortAppointments = (
   );
   const dir = sort.direction === 'asc' ? 1 : -1;
   const key = (a: ScheduleSideBarAppointment) => (sort.by === 'time' ? minutes(a.time) : sort.by === 'status' ? statusOrder(a.status) : 0);
-  return [...shown].sort((a, b) =>
-    sort.by === 'name' ? dir * a.name.localeCompare(b.name) : dir * (key(a) - key(b)) || minutes(a.time) - minutes(b.time),
+  // Grouped lists (Pending, by day) keep their groups in the order given and sort inside each
+  const groups = new Map<string | undefined, number>();
+  for (const a of list) if (!groups.has(a.group)) groups.set(a.group, groups.size);
+  return [...shown].sort(
+    (a, b) =>
+      (groups.get(a.group) ?? 0) - (groups.get(b.group) ?? 0) ||
+      (sort.by === 'name' ? dir * a.name.localeCompare(b.name) : dir * (key(a) - key(b)) || minutes(a.time) - minutes(b.time)),
   );
 };
 

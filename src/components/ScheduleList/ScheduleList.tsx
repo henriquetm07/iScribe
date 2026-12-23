@@ -284,6 +284,11 @@ export interface ScheduleListEntry extends ScheduleAppointment {
   id: string;
   /** Show "Syncing note…" in place of this appointment */
   syncing?: boolean;
+  /**
+   * The group it belongs to, e.g. its day ("December, 18") on the Pending list (Figma List=Pending): a heading goes
+   * above the first appointment of each group. Keep a group's appointments together, in order
+   */
+  group?: string;
 }
 
 export interface ScheduleListProps {
@@ -381,7 +386,12 @@ export const ScheduleList = ({
           ))}
         </>
       ) : (
-        appointments.map(({ id, syncing, ...appointment }) => (
+        appointments.map(({ id, syncing, group, ...appointment }, i) => [
+          group && group !== appointments[i - 1]?.group ? (
+            <p key={`group-${group}`} className="is-schedule-list__group">
+              {group}
+            </p>
+          ) : null,
           <div
             key={id}
             role="listitem"
@@ -397,8 +407,8 @@ export const ScheduleList = ({
               onDelete={onDelete && !syncing ? () => swipe.remove(id) : undefined}
               offset={swipe.offsetOf(id)}
             />
-          </div>
-        ))
+          </div>,
+        ])
       )}
     </div>
   );
