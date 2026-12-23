@@ -4,20 +4,25 @@ import { NonIntegratedMobileRecording } from './NonIntegratedMobileRecording';
 const meta = {
   title: 'Pages/Non-integrated Mobile Recording',
   component: NonIntegratedMobileRecording,
-  args: { device: 'iphone' },
+  // The same app as the Mobile Test (the web app at /app/): it opens on the Schedule
+  args: { device: 'iphone', initialScreen: 'schedule' },
   argTypes: {
     device: { control: 'inline-radio', options: ['iphone', 'ipad'], labels: { iphone: 'iPhone', ipad: 'iPad' } },
+    initialScreen: { control: 'inline-radio', options: ['schedule', 'record'], labels: { schedule: 'Schedule', record: 'Record' } },
+    fullscreen: { table: { disable: true } },
   },
   parameters: { layout: 'centered', docs: { controls: false } },
   decorators: [(Story) => <div style={{ padding: 30 }}>{Story()}</div>],
-  render: (args) => <NonIntegratedMobileRecording key={args.device} {...args} />,
+  render: (args) => <NonIntegratedMobileRecording key={`${args.device}-${args.initialScreen}`} {...args} />,
 } satisfies Meta<typeof NonIntegratedMobileRecording>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * The iOS app recording a visit that isn't linked to an EHR appointment. Everything works as in its component:
+ * The iOS app for visits that aren't linked to an EHR appointment — the same app as the Mobile Test (the web app at
+ * /app/), in the device's frame. It opens on the Schedule: Schedule / Pending, slide the day left / right, pull to
+ * refresh, slide an appointment left to delete it (or Mark as Complete a Note in Review), and New Note opens the recorder:
  *
  * - **Record**: tap the mic in Focus Mode; tap stop, then play back, scrub, or tap the mic to record more.
  * - **Under 5 seconds**: stopping asks to keep recording a bit longer (Modal BG + Popup Message), and Generate Note waits.
