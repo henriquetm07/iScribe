@@ -549,6 +549,11 @@
 .is-ssb--mobile .is-tabs {
   width: 100%;
 }
+/* Mobile Schedule (Figma): the selected tab keeps its hairline edge but has no drop shadow, light or dark */
+.is-ssb--mobile .is-tabs .is-tab-item--selected,
+.is-ssb--mobile .is-tabs .is-tabs__glass {
+  --glass-shadow: 0 0 #0000;
+}
 .is-ssb--mobile .is-sli__side {
   box-sizing: border-box;
 }
