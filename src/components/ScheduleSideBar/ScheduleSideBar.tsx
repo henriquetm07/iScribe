@@ -73,7 +73,13 @@ export interface ScheduleSideBarProps {
    * and New Note turns Primary. Left out: the plain "No appointments" line
    */
   emptyTitle?: string;
-  emptyText?: string;
+  /** The line under it; a function gets the day shown (also the day sliding in) */
+  emptyText?: string | ((date: Date) => string);
+  /**
+   * Mobile: a day's appointments, for the day next to this one while the Schedule slides left / right — that day's
+   * list (or empty state) comes in with the finger. Left out: the slide still changes day, showing an empty day beside
+   */
+  appointmentsForDay?: (date: Date) => ScheduleSideBarAppointment[];
   /** New Note button */
   onNewNote?: () => void;
   /** Filter panel options */
@@ -195,7 +201,7 @@ export const ProviderName = ({ name, onMenu, className = '' }: ProviderNameProps
 /** Day slide (mobile): past DAY_SWIPE px it changes day; it can start on an appointment within DAY_EDGE px of the side */
 const DAY_SWIPE = 80;
 export const DAY_EDGE = 24;
-const DAY_OUT_MS = 200;
+const DAY_OUT_MS = 220;
 
 /** Pull to refresh (mobile): past PULL_REFRESH it refreshes; the spinner holds the list PULL_HOLD down meanwhile */
 const PULL_REFRESH = 70;
@@ -223,6 +229,7 @@ export const ScheduleSideBar = ({
   onProviderMenu,
   onNewNote,
   emptyTitle,
+  appointmentsForDay,
   emptyText,
   appointmentTypes,
   ehrs,
@@ -455,7 +462,7 @@ export const ScheduleSideBar = ({
    * Mobile: slide the Schedule left or right to go to the next or previous day. Kept apart from sliding an appointment
    * left to delete it: a day slide starts anywhere but on an appointment — the day bar, the gaps, the empty list — or
    * on the outer edge of the list (24px each side), even over an appointment. While it moves, the list follows the
-   * finger and the day it leads to peeks in at the side; let go past 80px and that day slides in.
+   * finger with the day it leads to right beside it; let go past 80px and that day slides in.
    */
   const daySwipe = useRef<{ x: number; y: number; horizontal: boolean | null; id: number } | null>(null);
   const [dayDx, setDayDx] = useState(0);
@@ -504,23 +511,29 @@ export const ScheduleSideBar = ({
       return;
     }
     // Left → the next day comes in from the right; right → the previous day from the left
+    // The day beside finishes sliding into view, then becomes the day shown (in place, so nothing jumps)
     const step = dx < 0 ? 1 : -1;
     const width = listRef.current?.clientWidth ?? 375;
     setDayDx(-step * width);
     window.setTimeout(() => {
-      setDate(addDays(date, step));
       setDayDragging(true);
-      setDayDx(step * width);
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          setDayDragging(false);
-          setDayDx(0);
-        }),
-      );
+      setDate(addDays(date, step));
+      setDayDx(0);
+      requestAnimationFrame(() => requestAnimationFrame(() => setDayDragging(false)));
     }, DAY_OUT_MS);
   };
-  const peekStep = dayDx < 0 ? 1 : -1;
-  const peekOpacity = dayDragging ? Math.min(1, Math.abs(dayDx) / DAY_SWIPE) : 0;
+  // The day beside, while the Schedule slides: its own list or empty state, moving with the finger
+  const sideStep = dayDx < 0 ? 1 : -1;
+  const sideDate = addDays(date, sideStep);
+  const sideShown =
+    mobile && dayDx !== 0 ? filterAndSortAppointments(appointmentsForDay?.(sideDate) ?? [], filters, sort, filterByDepartmentAndProvider) : [];
+  const emptyLine = (d: Date) => (typeof emptyText === 'function' ? emptyText(d) : emptyText);
+  const emptyNode = (d: Date) => (
+    <div className="is-ssb__empty-state">
+      <p className="is-ssb__empty-title">{emptyTitle}</p>
+      {emptyLine(d) && <p className="is-ssb__empty-text">{emptyLine(d)}</p>}
+    </div>
+  );
 
   return (
     <aside
@@ -559,11 +572,16 @@ export const ScheduleSideBar = ({
             : undefined
         }
       >
-        {mobile && peekOpacity > 0 && (
-          <div className={`is-ssb__day-peek is-ssb__day-peek--${peekStep > 0 ? 'next' : 'prev'}`} style={{ opacity: peekOpacity }} aria-hidden="true">
-            {peekStep < 0 && <Icon name="chevron-left" size={16} />}
-            {scheduleDayLabel(addDays(date, peekStep), today, 'short')}
-            {peekStep > 0 && <Icon name="chevron-right" size={16} />}
+        {mobile && dayDx !== 0 && (
+          <div className={`is-ssb__day-side is-ssb__day-side--${sideStep > 0 ? 'next' : 'prev'}`} aria-hidden="true">
+            <AppliedFilters chips={chips} />
+            {sideShown.length ? (
+              <ScheduleList appointments={sideShown} expanded={!collapsed} className="is-ssb__schedule" />
+            ) : emptyTitle && chips.length === 0 ? (
+              emptyNode(sideDate)
+            ) : (
+              <p className="is-ssb__empty">{chips.length ? 'No appointments match these filters' : 'No appointments'}</p>
+            )}
           </div>
         )}
         {pullShown && (
@@ -575,12 +593,18 @@ export const ScheduleSideBar = ({
         {loading ? (
           <ScheduleList appointments={[]} loading={skeletons} expanded={!collapsed} className="is-ssb__schedule is-ssb__schedule--loading" />
         ) : shown.length ? (
-          <ScheduleList appointments={shown} expanded={!collapsed} selectedId={selectedState} onSelect={select} onDelete={onDelete} confirmDelete={confirmDelete} className="is-ssb__schedule" />
+          <ScheduleList
+            key={mobile ? date.toDateString() : undefined}
+            appointments={shown}
+            expanded={!collapsed}
+            selectedId={selectedState}
+            onSelect={select}
+            onDelete={onDelete}
+            confirmDelete={confirmDelete}
+            className="is-ssb__schedule"
+          />
         ) : emptyState ? (
-          <div className="is-ssb__empty-state">
-            <p className="is-ssb__empty-title">{emptyTitle}</p>
-            {emptyText && <p className="is-ssb__empty-text">{emptyText}</p>}
-          </div>
+          emptyNode(date)
         ) : (
           <p className="is-ssb__empty">{tab === 'pending' ? 'No pending notes' : chips.length ? 'No appointments match these filters' : 'No appointments'}</p>
         )}

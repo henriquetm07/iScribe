@@ -417,6 +417,9 @@ export const NonIntegratedMobileRecording = ({
     return Math.round((Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - day) / 86400000);
   };
   const futureDay = (d: Date | null) => daysAgo(d) < 0;
+  // A day's appointments: none after today, today's own notes, or that day's samples
+  const dayAppointments = (d: Date | null) =>
+    futureDay(d) ? [] : daysAgo(d) === 0 ? todayNotes() : withStatus(scheduleForDay(daysAgo(d)));
   const daysAgoRef = useRef(0);
   daysAgoRef.current = daysAgo(scheduleDay);
   const refreshSchedule = () => {
@@ -890,13 +893,14 @@ export const NonIntegratedMobileRecording = ({
             <NavigationBar device={device} title="Schedule" leftIcon="sandwich" rightIcon={false} onLeft={() => setMenuOpen((o) => !o)} />
             <ScheduleSideBar
               platform="mobile"
-              appointments={futureDay(scheduleDay) ? [] : daysAgo(scheduleDay) === 0 ? todayNotes() : withStatus(scheduleForDay(daysAgo(scheduleDay)))}
+              appointments={dayAppointments(scheduleDay)}
+              appointmentsForDay={dayAppointments}
               onSelect={openNote}
               onDelete={deleteNote}
               confirmDelete={confirmDelete}
               onDateChange={setScheduleDay}
               emptyTitle="No notes yet"
-              emptyText={`Tap “New Note” to create ${futureDay(scheduleDay) ? 'this day’s' : 'today’s'} first note.`}
+              emptyText={(d) => `Tap “New Note” to create ${futureDay(d) ? 'this day’s' : 'today’s'} first note.`}
               pending={todayNotes().filter((a) => a.status !== 'copied-to-ehr')}
               today={now}
               onRefresh={refreshSchedule}
