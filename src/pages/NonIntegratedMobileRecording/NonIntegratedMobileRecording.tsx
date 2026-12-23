@@ -368,6 +368,44 @@ export const NonIntegratedMobileRecording = ({
       return (n === 0 ? todayNotes() : withStatus(scheduleForDay(n))).filter((a) => a.status !== 'copied-to-ehr').map((a) => ({ ...a, group }));
     }).flat();
   const setNoteStatus = (id: string, status: AppointmentStatusValue) => setStatusOf((m) => ({ ...m, [id]: status }));
+  // A saved note's patient fields; "New Patient" until the patient is captured or typed in
+  const noteEntry = (p: PatientInfo | null) => {
+    const age = p?.dob ? ageFromDob(p.dob) : null;
+    return {
+      name: patientName(p) || 'New Patient',
+      sex: p?.sex ? p.sex[0].toUpperCase() + p.sex.slice(1) : undefined,
+      dateOfBirth: p?.dob || undefined,
+      age: age ?? undefined,
+      patient: p,
+    };
+  };
+  const isSaved = (id: string | null): id is string => !!id && id.startsWith('note-');
+  // A new note goes on today's Schedule as soon as its recording starts (Note in Progress)
+  useEffect(() => {
+    if (rec.state !== 'recording' || noteId.current) return;
+    const id = `note-${Date.now()}`;
+    noteId.current = id;
+    setSavedNotes((list) => [
+      ...list,
+      {
+        id,
+        time: formatRTNTime(new Date()),
+        status: 'note-in-progress',
+        integrated: false,
+        appointmentType: 'Office Visit',
+        duration: 0,
+        ...noteEntry(patientRef.current),
+      } as ScheduleSideBarAppointment,
+    ]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rec.state]);
+  // …and keeps its patient up to date (captured from the recording, or edited in the Patient drawer)
+  useEffect(() => {
+    const id = noteId.current;
+    if (!isSaved(id)) return;
+    setSavedNotes((list) => list.map((a) => (a.id === id ? { ...a, ...noteEntry(patient) } : a)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [patient]);
   const [nudge, setNudge] = useState(0);
   const openPatient = (warn = false) => {
     setPatientWarning(warn);
@@ -450,6 +488,12 @@ export const NonIntegratedMobileRecording = ({
   /* ---- Generate Note → Note in Review (generated in 3s); Mark as Complete → a fresh recording ---- */
   const [round, setRound] = useState(0);
   const reset = () => {
+    // Leaving a saved note keeps its recording's length for when it's reopened
+    const left = noteId.current;
+    if (isSaved(left) && durationRef.current) {
+      const duration = durationRef.current;
+      setSavedNotes((list) => list.map((a) => (a.id === left ? { ...a, duration } : a)));
+    }
     timers.current.forEach(clearTimeout);
     timers.current = [];
     rec.discard();
@@ -478,7 +522,8 @@ export const NonIntegratedMobileRecording = ({
     reset();
     noteId.current = id;
     setReopened(true);
-    setPatient(patientFromAppointment(a));
+    // Saved notes keep the patient as entered (none yet: an empty Patient); samples have theirs from the Schedule
+    setPatient('patient' in a ? ((a as { patient?: PatientInfo | null }).patient ?? null) : patientFromAppointment(a));
     rec.load((a as { duration?: number }).duration || sampleDuration(id));
     setProcessed(true);
     setPicks({
@@ -510,26 +555,25 @@ export const NonIntegratedMobileRecording = ({
     later(onGenerated, GENERATE_MS);
   };
   const onGenerated = () => {
-    // The note goes on today's Schedule (or, reopened from it, moves on to Note in Review)
-    if (noteId.current) setNoteStatus(noteId.current, 'note-in-review');
-    else {
-      const p = patientRef.current ?? CAPTURED_PATIENT;
-      const id = `note-${Date.now()}`;
-      noteId.current = id;
-      const age = ageFromDob(p.dob);
+    // The note (on today's Schedule since its recording started) moves on to Note in Review
+    const id = noteId.current;
+    if (id) {
+      setNoteStatus(id, 'note-in-review');
+      const duration = durationRef.current;
+      if (isSaved(id)) setSavedNotes((list) => list.map((a) => (a.id === id ? { ...a, duration } : a)));
+    } else {
+      const nid = `note-${Date.now()}`;
+      noteId.current = nid;
       setSavedNotes((list) => [
         ...list,
         {
-          id,
-          name: patientName(p) || 'Patient',
+          id: nid,
           time: formatRTNTime(new Date()),
           status: 'note-in-review',
-          sex: p.sex ? p.sex[0].toUpperCase() + p.sex.slice(1) : undefined,
-          dateOfBirth: p.dob || undefined,
-          age: age ?? undefined,
           integrated: false,
           appointmentType: 'Office Visit',
           duration: durationRef.current,
+          ...noteEntry(patientRef.current ?? CAPTURED_PATIENT),
         } as ScheduleSideBarAppointment,
       ]);
     }
