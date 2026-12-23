@@ -300,6 +300,15 @@
   justify-content: space-between;
   font: var(--is-text-label-default-semibold);
 }
+/* The chosen departments / providers under their row: secondary buttons with ×, wrapping, 10px apart */
+.is-sched-panel__picked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.is-sched-panel__picked > .is-button {
+  max-width: 100%;
+}
 .is-sched-panel__footer {
   flex: none;
   padding: 20px;

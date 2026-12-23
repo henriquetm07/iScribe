@@ -207,7 +207,24 @@ export const ScheduleFilterPanel = ({
     />
   );
   if (list && listPlacement === 'replace') return listPanel(list, true);
-  const count = (n: number) => (n ? ` (${n})` : '');
+  // The chosen departments / providers, under their row: each with × to remove it
+  const picked = (which: 'departments' | 'providers') =>
+    filters[which].length > 0 && (
+      <div className="is-sched-panel__picked">
+        {filters[which].map((o, i) => (
+          <Button
+            key={`${o}-${i}`}
+            variant="secondary"
+            size="regular"
+            iconRight={<Icon name="close" />}
+            aria-label={`Remove ${o}`}
+            onClick={() => onChange({ ...filters, [which]: filters[which].filter((v) => v !== o) })}
+          >
+            {o}
+          </Button>
+        ))}
+      </div>
+    );
   const open = (which: 'departments' | 'providers') => setList((l) => (l === which ? null : which));
   const filterPanel = (
     <SchedulePanel
@@ -254,7 +271,7 @@ export const ScheduleFilterPanel = ({
       )}
       {groups.length > 0 && <hr className="is-sched-panel__separator" />}
       <div className="is-sched-panel__submenu">
-        <span>Departments{count(filters.departments.length)}</span>
+        <span>Departments</span>
         <IconButton
           variant="secondary"
           size="regular"
@@ -265,8 +282,9 @@ export const ScheduleFilterPanel = ({
           onClick={() => open('departments')}
         />
       </div>
+      {picked('departments')}
       <div className="is-sched-panel__submenu">
-        <span>Providers{count(filters.providers.length)}</span>
+        <span>Providers</span>
         <IconButton
           variant="secondary"
           size="regular"
@@ -277,6 +295,7 @@ export const ScheduleFilterPanel = ({
           onClick={() => open('providers')}
         />
       </div>
+      {picked('providers')}
     </SchedulePanel>
   );
   if (listPlacement === 'replace') return filterPanel;
