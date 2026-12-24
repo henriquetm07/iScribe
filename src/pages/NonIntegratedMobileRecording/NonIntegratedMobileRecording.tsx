@@ -849,7 +849,7 @@ export const NonIntegratedMobileRecording = ({
       {editTip && !dateOpen && !timeOpen && (
         <div className="is-nimr__edit-tip">
           <Tooltip tone="periwinkle" tip="top" title="Tap to edit" onClose={() => setEditTip(false)}>
-            Date and time are set to now by default.
+            The appointment is set to the current date and time.
           </Tooltip>
         </div>
       )}
