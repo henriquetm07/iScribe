@@ -39,17 +39,23 @@
   white-space: nowrap;
   color: var(--is-foreground-low-contrast-primary-foreground);
 }
-/* The date as a button (onDate): the same look, tappable */
-.is-nav-bar__date--button {
+/* The date as a button (onDate): the same look, tappable; only the date lights up while pressed or open */
+.is-nav-bar__date {
+  align-items: center;
+}
+.is-nav-bar__date-button {
+  margin: -6px -8px;
   padding: 6px 8px;
   border: 0;
   border-radius: var(--is-round-s);
   background: none;
+  font: inherit;
+  color: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.is-nav-bar__date--button:active,
-.is-nav-bar__date--button[aria-expanded='true'] {
+.is-nav-bar__date-button:active,
+.is-nav-bar__date-button[aria-expanded='true'] {
   background: var(--is-surface-super-soft-contrast-background);
 }
 .is-nav-bar--ipad .is-nav-bar__date {

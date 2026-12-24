@@ -24,7 +24,7 @@ export interface NavigationBarProps {
   rightIcon?: IconName | false;
   onLeft?: () => void;
   onRight?: () => void;
-  /** Makes the date and time a button (e.g. to open a calendar and change the note's date) */
+  /** Makes the date a button (e.g. to open a calendar and change the note's date); the time stays plain */
   onDate?: () => void;
   /** With onDate: whether what it opens is open (aria-expanded) */
   dateExpanded?: boolean;
@@ -60,18 +60,19 @@ export const NavigationBar = ({
     {title ? (
       <p className="is-nav-bar__title">{title}</p>
     ) : (
-      date !== false &&
-      (onDate ? (
-        <button type="button" className="is-nav-bar__date is-nav-bar__date--button" aria-expanded={dateExpanded} aria-label={`Change date, ${date}`} onClick={onDate}>
-          <span>{date}</span>
-          {time && <span>{time}</span>}
-        </button>
-      ) : (
+      date !== false && (
         <p className="is-nav-bar__date">
-          <span>{date}</span>
+          {/* With onDate only the date is the button (and lights up): the time stays as it is */}
+          {onDate ? (
+            <button type="button" className="is-nav-bar__date-button" aria-expanded={dateExpanded} aria-label={`Change date, ${date}`} onClick={onDate}>
+              {date}
+            </button>
+          ) : (
+            <span>{date}</span>
+          )}
           {time && <span>{time}</span>}
         </p>
-      ))
+      )
     )}
     <div className="is-nav-bar__side is-nav-bar__side--right">
       {rightIcon && (
