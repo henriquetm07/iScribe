@@ -3,6 +3,7 @@ import { Icon } from '../../icons/Icon';
 import { AnimatedIcon } from '../../icons/AnimatedIcon';
 import { appointmentStatuses } from '../AppointmentStatus/AppointmentStatus';
 import { Button } from '../Button/Button';
+import { CalendarMonthView } from '../Calendar/CalendarMonthView';
 import { IconButton } from '../IconButton/IconButton';
 import { ScheduleList, type ScheduleListEntry } from '../ScheduleList/ScheduleList';
 import { Tabs } from '../Tabs/Tabs';
@@ -403,7 +404,7 @@ export const ScheduleSideBar = ({
       <ScheduleFilterPanel filters={filters} onChange={setFilters} appointmentTypes={appointmentTypes} ehrs={ehrs} groups={filterGroups} departments={departments} providers={providers} listPlacement={chrome ? 'replace' : 'side'} onClose={close} />
     );
   if (panel === 'sort') panelNode = <ScheduleSortPanel sort={sort} onChange={setSort} onClose={close} />;
-  if (panel === 'calendar')
+  if (panel === 'calendar' && !mobile)
     panelNode = (
       <ScheduleCalendarPanel
         value={date}
@@ -583,6 +584,23 @@ export const ScheduleSideBar = ({
       {panelNode && (
         <div ref={panelRef} className="is-ssb__panel">
           {panelNode}
+        </div>
+      )}
+      {/* Mobile: the date opens Calendar / Month view (Record Screen V3 1332:15165), dropping down under the date over a dimmed list */}
+      {mobile && panel === 'calendar' && (
+        <div className="is-ssb__sheet">
+          <button type="button" className="is-ssb__sheet-scrim" aria-label="Close calendar" tabIndex={-1} onClick={close} />
+          <div ref={panelRef} className="is-ssb__sheet-body">
+            <CalendarMonthView
+              value={date}
+              today={today}
+              onChange={(d) => {
+                setDate(d);
+                close();
+              }}
+              onClose={close}
+            />
+          </div>
         </div>
       )}
       <div

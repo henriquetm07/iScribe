@@ -638,3 +638,39 @@
   color: var(--is-foreground-medium-contrast-primary-foreground);
   pointer-events: none;
 }
+
+/* Mobile calendar: Calendar / Month view drops down from under the header (121px) over the list, which dims */
+.is-ssb__sheet {
+  position: absolute;
+  z-index: 20;
+  top: 121px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+}
+.is-ssb__sheet-scrim {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--is-background-modal-background);
+  animation: is-ssb-sheet-fade 240ms ease-out;
+}
+.is-ssb__sheet-body {
+  position: relative;
+  border-radius: 0 0 var(--is-round-xxl) var(--is-round-xxl);
+  overflow: hidden;
+  animation: is-ssb-sheet-down 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes is-ssb-sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes is-ssb-sheet-down {
+  from {
+    transform: translateY(-100%);
+  }
+}

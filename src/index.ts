@@ -1,4 +1,5 @@
 export { Button, type ButtonProps } from './components/Button/Button';
+export { CalendarMonthView, type CalendarMonthViewProps } from './components/Calendar/CalendarMonthView';
 export {
   AppointmentStatus,
   AppointmentStatusIcon,
