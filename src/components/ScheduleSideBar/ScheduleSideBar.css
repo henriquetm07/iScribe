@@ -674,3 +674,21 @@
     transform: translateY(-100%);
   }
 }
+/* Dismissed: the reverse — the calendar slides back up and the dim fades out */
+.is-ssb__sheet--closing .is-ssb__sheet-body {
+  animation: is-ssb-sheet-up 260ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+.is-ssb__sheet--closing .is-ssb__sheet-scrim {
+  animation: is-ssb-sheet-fade-out 260ms ease-in forwards;
+  pointer-events: none;
+}
+@keyframes is-ssb-sheet-up {
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes is-ssb-sheet-fade-out {
+  to {
+    opacity: 0;
+  }
+}

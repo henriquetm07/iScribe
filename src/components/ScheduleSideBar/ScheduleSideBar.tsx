@@ -216,6 +216,8 @@ export const ProviderName = ({ name, onMenu, className = '' }: ProviderNameProps
 
 /** Day slide (mobile): past DAY_SWIPE px it changes day; it can start on an appointment within DAY_EDGE px of the side */
 const DAY_SWIPE = 80;
+/** How long the mobile calendar sheet takes to slide back up */
+const SHEET_CLOSE_MS = 260;
 export const DAY_EDGE = 24;
 const DAY_OUT_MS = 220;
 
@@ -366,9 +368,26 @@ export const ScheduleSideBar = ({
   }, [refreshing, pulling]);
   const pullShown = mobile && (pull > 0 || refreshing);
 
-  const close = useMemo(() => () => setPanel(null), []);
-  useDismiss(panel !== null, close, panelRef);
-  const toggle = (name: PanelName) => setPanel((p) => (p === name ? null : name));
+  // Mobile: the calendar sheet slides back up before it goes (the reverse of how it came down)
+  const [sheetClosing, setSheetClosing] = useState(false);
+  const sheetNow = useRef(false);
+  sheetNow.current = mobile && panel === 'calendar';
+  const close = useMemo(
+    () => () => {
+      if (!sheetNow.current) return setPanel(null);
+      setSheetClosing(true);
+      window.setTimeout(() => {
+        setPanel(null);
+        setSheetClosing(false);
+      }, SHEET_CLOSE_MS);
+    },
+    [],
+  );
+  useDismiss(panel !== null && !sheetClosing, close, panelRef);
+  const toggle = (name: PanelName) => {
+    if (panel === name) close();
+    else setPanel(name);
+  };
 
   const chips = appliedFilterChips(
     filterByDepartmentAndProvider ? filters : { ...filters, departments: [], providers: [] },
@@ -593,7 +612,7 @@ export const ScheduleSideBar = ({
       )}
       {/* Mobile: the date opens Calendar / Month view (Record Screen V3 1332:15165), dropping down under the date over a dimmed list */}
       {mobile && panel === 'calendar' && (
-        <div className="is-ssb__sheet">
+        <div className={`is-ssb__sheet${sheetClosing ? ' is-ssb__sheet--closing' : ''}`}>
           <button type="button" className="is-ssb__sheet-scrim" aria-label="Close calendar" tabIndex={-1} onClick={close} />
           <div ref={panelRef} className="is-ssb__sheet-body">
             <CalendarMonthView

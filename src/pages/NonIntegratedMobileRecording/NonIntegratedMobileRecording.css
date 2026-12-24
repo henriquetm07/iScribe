@@ -479,6 +479,15 @@
   flex: none;
   height: 0;
 }
+/* Clips the editor at the bar: it slides down from under it, and back up under it */
+.is-nimr__date-clip {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2000px;
+  overflow: hidden;
+}
 .is-nimr__date-scrim {
   position: absolute;
   top: 0;
@@ -507,7 +516,24 @@
 }
 @keyframes is-nimr-date-down {
   from {
-    transform: translateY(-24px);
+    transform: translateY(-100%);
+  }
+}
+/* Dismissed: the reverse — the editor slides back up and the dim fades out */
+.is-nimr__date-sheet--closing .is-nimr__date-body {
+  animation: is-nimr-date-up 260ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+.is-nimr__date-sheet--closing .is-nimr__date-scrim {
+  animation: is-nimr-date-fade-out 260ms ease-in forwards;
+  pointer-events: none;
+}
+@keyframes is-nimr-date-up {
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes is-nimr-date-fade-out {
+  to {
     opacity: 0;
   }
 }

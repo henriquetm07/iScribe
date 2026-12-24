@@ -48,6 +48,8 @@ const PROCESS_MS = 3000;
 /** How long the Patient button "listens" for the patient's demographics after a stop, before filling them in */
 const CAPTURE_MS = 2200;
 /** The demographics the recording "captures" (a sample) */
+/** How long the date and time editor takes to slide back up */
+const EDIT_CLOSE_MS = 260;
 const CAPTURED_PATIENT: PatientInfo = { firstName: 'John', lastName: 'Doe', dob: '04/12/1968', sex: 'male' };
 /** How long the note takes to generate (its skeleton shows meanwhile, with the Bottom Tab out of the way) */
 const GENERATE_MS = 3000;
@@ -399,7 +401,15 @@ export const NonIntegratedMobileRecording = ({
   // The time when the editor opened (to tell whether anything changed)
   const [timeStart, setTimeStart] = useState('');
   const timeInput = useRef<HTMLInputElement>(null);
-  const closeEdit = () => setEditOpen(false);
+  // Closing slides the editor back up (the reverse of how it came down), then it goes
+  const [editClosing, setEditClosing] = useState(false);
+  const closeEdit = () => {
+    setEditClosing(true);
+    later(() => {
+      setEditOpen(false);
+      setEditClosing(false);
+    }, EDIT_CLOSE_MS);
+  };
   const openEdit = (focusTime: boolean) => {
     const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec((noteWhen?.time ?? formatRTNTime(now)).trim());
     // The keyboard opens only if the field is focused in the tap itself: render it now, then focus it
@@ -409,6 +419,7 @@ export const NonIntegratedMobileRecording = ({
       setTimeDigits(m ? `${m[1].padStart(2, '0')}${m[2]}` : '');
       setTimeAmPm(m && m[3].toUpperCase() === 'PM' ? 'PM' : 'AM');
       setTimeStart(m ? `${m[1].padStart(2, '0')}${m[2]}${m[3].toUpperCase()}` : '');
+      setEditClosing(false);
       setEditOpen(true);
     });
     if (focusTime) timeInput.current?.focus();
@@ -432,7 +443,7 @@ export const NonIntegratedMobileRecording = ({
     setNoteWhen((w) => ({ date: day ? new Date(day) : (w?.date ?? new Date()), time: time ?? w?.time }));
     if (id && day) setMovedTo((m) => ({ ...m, [id]: day }));
     if (id && time) setTimeOf((m) => ({ ...m, [id]: time }));
-    setEditOpen(false);
+    closeEdit();
   };
   /**
    * Pending: every note not yet copied to the EHR, today's and the days before, under its day ("December, 18"),
@@ -846,7 +857,8 @@ export const NonIntegratedMobileRecording = ({
       )}
       {/* The date and time editor: the calendar, then the time and AM / PM, then (once something changed) Cancel · Update */}
       {editOpen && (
-        <div className="is-nimr__date-sheet">
+        <div className={`is-nimr__date-sheet${editClosing ? ' is-nimr__date-sheet--closing' : ''}`}>
+          <div className="is-nimr__date-clip">
           <button type="button" className="is-nimr__date-scrim" aria-label="Close" tabIndex={-1} onClick={closeEdit} />
           <div className="is-nimr__date-body is-nimr__when">
             <CalendarMonthView value={pickDate ?? shownDate} onChange={setPickDate} onClose={closeEdit} todayButton={false} handle={false} />
@@ -903,6 +915,7 @@ export const NonIntegratedMobileRecording = ({
                 </div>
               </>
             )}
+          </div>
           </div>
         </div>
       )}
