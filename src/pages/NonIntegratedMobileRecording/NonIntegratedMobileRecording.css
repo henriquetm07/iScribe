@@ -471,3 +471,43 @@
 .is-nimr__focus--live {
   transition: opacity 240ms var(--nimr-ease);
 }
+
+/* The date at the top opens Calendar / Month view: it drops down right under the Navigation Bar over the dimmed screen */
+.is-nimr__date-sheet {
+  position: relative;
+  z-index: 40;
+  flex: none;
+  height: 0;
+}
+.is-nimr__date-scrim {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2000px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--is-background-modal-background);
+  animation: is-nimr-date-fade 240ms ease-out;
+}
+.is-nimr__date-body {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  border-radius: 0 0 var(--is-round-xxl) var(--is-round-xxl);
+  animation: is-nimr-date-down 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes is-nimr-date-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes is-nimr-date-down {
+  from {
+    transform: translateY(-24px);
+    opacity: 0;
+  }
+}

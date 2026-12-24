@@ -39,6 +39,19 @@
   white-space: nowrap;
   color: var(--is-foreground-low-contrast-primary-foreground);
 }
+/* The date as a button (onDate): the same look, tappable */
+.is-nav-bar__date--button {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--is-round-s);
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.is-nav-bar__date--button:active,
+.is-nav-bar__date--button[aria-expanded='true'] {
+  background: var(--is-surface-super-soft-contrast-background);
+}
 .is-nav-bar--ipad .is-nav-bar__date {
   font: var(--is-text-body-default);
 }

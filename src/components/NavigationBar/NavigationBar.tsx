@@ -24,6 +24,10 @@ export interface NavigationBarProps {
   rightIcon?: IconName | false;
   onLeft?: () => void;
   onRight?: () => void;
+  /** Makes the date and time a button (e.g. to open a calendar and change the note's date) */
+  onDate?: () => void;
+  /** With onDate: whether what it opens is open (aria-expanded) */
+  dateExpanded?: boolean;
   className?: string;
 }
 
@@ -43,6 +47,8 @@ export const NavigationBar = ({
   rightIcon = 'meatballs',
   onLeft,
   onRight,
+  onDate,
+  dateExpanded,
   className = '',
 }: NavigationBarProps) => (
   <nav className={`is-nav-bar is-nav-bar--${device} ${className}`.trim()}>
@@ -54,12 +60,18 @@ export const NavigationBar = ({
     {title ? (
       <p className="is-nav-bar__title">{title}</p>
     ) : (
-      date !== false && (
+      date !== false &&
+      (onDate ? (
+        <button type="button" className="is-nav-bar__date is-nav-bar__date--button" aria-expanded={dateExpanded} aria-label={`Change date, ${date}`} onClick={onDate}>
+          <span>{date}</span>
+          {time && <span>{time}</span>}
+        </button>
+      ) : (
         <p className="is-nav-bar__date">
           <span>{date}</span>
           {time && <span>{time}</span>}
         </p>
-      )
+      ))
     )}
     <div className="is-nav-bar__side is-nav-bar__side--right">
       {rightIcon && (

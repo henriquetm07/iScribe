@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from 'react';
 import { Icon } from '../../icons/Icon';
 import { Button } from '../../components/Button/Button';
+import { CalendarMonthView } from '../../components/Calendar/CalendarMonthView';
 import { NavigationBar } from '../../components/NavigationBar/NavigationBar';
 import { RecordFocusMode } from '../../components/Record/RecordFocusMode';
 import { MiniRecordWidget } from '../../components/Record/MiniRecordWidget';
@@ -352,32 +353,52 @@ export const NonIntegratedMobileRecording = ({
     });
   const withStatus = (list: ScheduleSideBarAppointment[]) =>
     list.filter((a) => !deleted.includes(a.id)).map((a) => (statusOf[a.id] ? { ...a, status: statusOf[a.id] } : a));
-  const todayNotes = () => withStatus([...scheduleForDay(0), ...savedNotes]);
-  // Every note: today's (with the saved ones) and the days before
-  const allNotes = () => [...todayNotes(), ...Array.from({ length: SAMPLE_DAYS - 1 }, (_, n) => withStatus(scheduleForDay(n + 1))).flat()];
-  const findNote = (id: string) => allNotes().find((x) => x.id === id);
-  // The day a note belongs to: saved notes keep when they were made; the samples are today's or n days before
-  const noteDay = (id: string) => {
-    const a = findNote(id) as { createdAt?: number } | undefined;
-    if (a?.createdAt) return new Date(a.createdAt);
-    const n = Array.from({ length: SAMPLE_DAYS }, (_, k) => k).find((k) => scheduleForDay(k).some((x) => x.id === id)) ?? 0;
+  // Notes given another day on the record screen (its date at the top): id → that day
+  const [movedTo, setMovedTo] = useState<Record<string, number>>({});
+  // Every note, samples (today and the 4 days before) and saved ones
+  const everyNote = () => [...Array.from({ length: SAMPLE_DAYS }, (_, n) => scheduleForDay(n)).flat(), ...savedNotes];
+  // The day a note belongs to: the one it was given, else when it was made (saved) or its sample day
+  const noteDay = (a: ScheduleSideBarAppointment) => {
+    if (movedTo[a.id]) return new Date(movedTo[a.id]);
+    const made = (a as { createdAt?: number }).createdAt;
+    if (made) return new Date(made);
     const d = new Date();
-    d.setDate(d.getDate() - n);
+    d.setDate(d.getDate() - Number(/^d(\d+)-/.exec(a.id)?.[1] ?? 0));
     return d;
   };
-  // A note opened from the Schedule shows its own date and time at the top; a new note shows the current ones
-  const [noteWhen, setNoteWhen] = useState<{ date: Date; time: string } | null>(null);
+  // A day's notes, `k` days before today (negative: after today)
+  const notesForDay = (k: number) => withStatus(everyNote().filter((a) => daysAgo(noteDay(a)) === k));
+  const todayNotes = () => notesForDay(0);
+  const allNotes = () => withStatus(everyNote());
+  const findNote = (id: string) => allNotes().find((x) => x.id === id);
+  // A note opened from the Schedule shows its own date and time at the top; a new note shows the current ones (its
+  // date can be changed there, from the calendar: the note moves to that day)
+  const [noteWhen, setNoteWhen] = useState<{ date: Date; time?: string } | null>(null);
+  const [dateOpen, setDateOpen] = useState(false);
+  const setNoteDate = (d: Date) => {
+    const day = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).getTime();
+    setNoteWhen((w) => ({ date: new Date(day), time: w?.time }));
+    const id = noteId.current;
+    if (id) setMovedTo((m) => ({ ...m, [id]: day }));
+    setDateOpen(false);
+  };
   /**
    * Pending: every note not yet copied to the EHR, today's and the days before, under its day ("December, 18"),
    * most recent day first (Figma Schedule List, List=Pending)
    */
-  const pendingByDay = () =>
-    Array.from({ length: SAMPLE_DAYS }, (_, n) => {
-      const day = new Date();
-      day.setDate(day.getDate() - n);
-      const group = `${day.toLocaleDateString('en-US', { month: 'long' })}, ${day.getDate()}`;
-      return (n === 0 ? todayNotes() : withStatus(scheduleForDay(n))).filter((a) => a.status !== 'copied-to-ehr').map((a) => ({ ...a, group }));
-    }).flat();
+  const pendingByDay = () => {
+    const days = [...new Set(allNotes().map((a) => daysAgo(noteDay(a))))].sort((x, y) => x - y);
+    return days
+      .map((n) => {
+        const day = new Date();
+        day.setDate(day.getDate() - n);
+        const group = `${day.toLocaleDateString('en-US', { month: 'long' })}, ${day.getDate()}`;
+        return notesForDay(n)
+          .filter((a) => a.status !== 'copied-to-ehr')
+          .map((a) => ({ ...a, group }));
+      })
+      .flat();
+  };
   const setNoteStatus = (id: string, status: AppointmentStatusValue) => setStatusOf((m) => ({ ...m, [id]: status }));
   // A saved note's patient fields; "New Patient" until the patient is captured or typed in
   const noteEntry = (p: PatientInfo | null) => {
@@ -401,7 +422,8 @@ export const NonIntegratedMobileRecording = ({
       {
         id,
         time: formatRTNTime(new Date()),
-        createdAt: Date.now(),
+        // Today, or the day picked at the top before recording
+        createdAt: noteWhen ? new Date(noteWhen.date).setHours(new Date().getHours(), new Date().getMinutes()) : Date.now(),
         status: 'note-in-progress',
         integrated: false,
         appointmentType: 'Office Visit',
@@ -481,9 +503,8 @@ export const NonIntegratedMobileRecording = ({
     return Math.round((Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - day) / 86400000);
   };
   const futureDay = (d: Date | null) => daysAgo(d) < 0;
-  // A day's appointments: none after today, today's own notes, or that day's samples
-  const dayAppointments = (d: Date | null) =>
-    futureDay(d) ? [] : daysAgo(d) === 0 ? todayNotes() : withStatus(scheduleForDay(daysAgo(d)));
+  // A day's appointments: its samples and the notes made or moved there (none yet after today, unless moved there)
+  const dayAppointments = (d: Date | null) => notesForDay(daysAgo(d));
   const refreshSchedule = () => {
     setRefreshing(true);
     later(() => setRefreshing(false), 1200);
@@ -526,6 +547,7 @@ export const NonIntegratedMobileRecording = ({
     noteId.current = null;
     setReopened(false);
     setNoteWhen(null);
+    setDateOpen(false);
   };
   // Open a note from the Schedule at its state: Note in Progress → the recording processed, Generate Note to slide;
   // Note in Review → the generated note, Mark as Complete to slide; Copied to EHR → the generated note, marked as complete
@@ -535,7 +557,7 @@ export const NonIntegratedMobileRecording = ({
     reset();
     noteId.current = id;
     setReopened(true);
-    setNoteWhen({ date: noteDay(id), time: a.time });
+    setNoteWhen({ date: noteDay(a), time: a.time });
     // Saved notes keep the patient as entered (none yet: an empty Patient); samples have theirs from the Schedule
     setPatient('patient' in a ? ((a as { patient?: PatientInfo | null }).patient ?? null) : patientFromAppointment(a));
     rec.load((a as { duration?: number }).duration || sampleDuration(id));
@@ -745,7 +767,26 @@ export const NonIntegratedMobileRecording = ({
       className={`is-nimr is-nimr--${device} is-nimr--${sheet}${fullscreen ? ' is-nimr--fullscreen' : ''}`}
     >
       <div className="is-nimr__status" aria-hidden="true" />
-      <NavigationBar device={device} date={formatRTNDate(noteWhen?.date ?? now)} time={noteWhen?.time ?? formatRTNTime(now)} leftIcon="meatballs" rightIcon="close" onLeft={onMenu} onRight={onClose} />
+      <NavigationBar
+        device={device}
+        date={formatRTNDate(noteWhen?.date ?? now)}
+        time={noteWhen?.time ?? formatRTNTime(now)}
+        leftIcon="meatballs"
+        rightIcon="close"
+        onLeft={onMenu}
+        onRight={onClose}
+        onDate={() => setDateOpen((o) => !o)}
+        dateExpanded={dateOpen}
+      />
+      {/* The date at the top opens Calendar / Month view: the note's day can be changed (it moves there on the Schedule) */}
+      {dateOpen && (
+        <div className="is-nimr__date-sheet">
+          <button type="button" className="is-nimr__date-scrim" aria-label="Close calendar" tabIndex={-1} onClick={() => setDateOpen(false)} />
+          <div className="is-nimr__date-body">
+            <CalendarMonthView value={noteWhen?.date ?? now} onChange={setNoteDate} onClose={() => setDateOpen(false)} />
+          </div>
+        </div>
+      )}
 
       {/* Patient (Button), and the Mini Record Widget once the note covers the recorder */}
       <div className="is-nimr__patient">
