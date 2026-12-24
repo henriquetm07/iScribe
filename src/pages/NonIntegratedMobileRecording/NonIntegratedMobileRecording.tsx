@@ -1157,6 +1157,8 @@ export const NonIntegratedMobileRecording = ({
               onDelete={deleteNote}
               onComplete={(id) => setNoteStatus(id, 'copied-to-ehr')}
               confirmDelete={confirmDelete}
+              // The Schedule keeps its day when a note closes (the list and the date always agree)
+              date={scheduleDay ?? undefined}
               onDateChange={setScheduleDay}
               emptyTitle="No notes yet"
               emptyText={(d) => `Tap “New Note” to create ${futureDay(d) ? 'this day’s' : 'today’s'} first note.`}
