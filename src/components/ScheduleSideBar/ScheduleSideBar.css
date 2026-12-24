@@ -499,6 +499,11 @@
 .is-ssb--mobile .is-ssb__day {
   font: var(--is-text-label-ipad-semibold);
 }
+/* Mobile date row: the chevrons at the ends, the full date centred between them */
+.is-ssb__days--mobile {
+  flex: 1;
+  justify-content: space-between;
+}
 .is-ssb--mobile .is-ssb__list {
   gap: 0;
   padding: 0;

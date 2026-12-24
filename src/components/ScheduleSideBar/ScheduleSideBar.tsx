@@ -132,6 +132,9 @@ export const scheduleDayLabel = (date: Date, today = new Date(), month: 'long' |
   if (sameDay(date, addDays(today, 1))) return `Tomorrow, ${day}`;
   return `${date.toLocaleDateString('en-US', { weekday: 'long' })}, ${day}`;
 };
+/** "Thursday, December 24, 2026" (mobile) */
+export const scheduleFullDate = (date: Date) =>
+  date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 /** "Mar 4, 26" (collapsed) */
 export const scheduleShortDate = (date: Date) =>
   `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}, ${String(date.getFullYear()).slice(-2)}`;
@@ -455,12 +458,23 @@ export const ScheduleSideBar = ({
           ]}
         />
         <div className="is-ssb__row">
-          <div className="is-ssb__days">
-            <IconButton variant="ghost" size={toolSize} label="Previous day" icon={<Icon name="chevron-left" />} onClick={() => setDate(addDays(date, -1))} />
-            <IconButton variant="ghost" size={toolSize} label="Next day" icon={<Icon name="chevron-right" />} onClick={() => setDate(addDays(date, 1))} />
-            {dayButton(scheduleDayLabel(date, today, mobile ? 'short' : 'long'))}
-          </div>
-          {tools}
+          {mobile ? (
+            // Mobile (Record Screen V3 1330:104211): ‹ · the full date, centred · ›, and no filter
+            <div className="is-ssb__days is-ssb__days--mobile">
+              <IconButton variant="ghost" size={toolSize} label="Previous day" icon={<Icon name="chevron-left" />} onClick={() => setDate(addDays(date, -1))} />
+              {dayButton(scheduleFullDate(date))}
+              <IconButton variant="ghost" size={toolSize} label="Next day" icon={<Icon name="chevron-right" />} onClick={() => setDate(addDays(date, 1))} />
+            </div>
+          ) : (
+            <>
+              <div className="is-ssb__days">
+                <IconButton variant="ghost" size={toolSize} label="Previous day" icon={<Icon name="chevron-left" />} onClick={() => setDate(addDays(date, -1))} />
+                <IconButton variant="ghost" size={toolSize} label="Next day" icon={<Icon name="chevron-right" />} onClick={() => setDate(addDays(date, 1))} />
+                {dayButton(scheduleDayLabel(date, today, 'long'))}
+              </div>
+              {tools}
+            </>
+          )}
         </div>
       </div>
     );
