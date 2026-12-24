@@ -824,8 +824,9 @@ export const NonIntegratedMobileRecording = ({
         device={device}
         date={formatRTNDate(noteWhen?.date ?? now)}
         time={noteWhen?.time ?? formatRTNTime(now)}
-        leftIcon="meatballs"
-        rightIcon="close"
+        // While the date or the time is being edited, ⋯ and × step aside (the bar keeps its layout)
+        leftIcon={dateOpen || timeOpen ? false : 'meatballs'}
+        rightIcon={dateOpen || timeOpen ? false : 'close'}
         onLeft={onMenu}
         onRight={onClose}
         onDate={() => {
