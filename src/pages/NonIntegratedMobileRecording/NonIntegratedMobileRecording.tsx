@@ -408,20 +408,20 @@ export const NonIntegratedMobileRecording = ({
     // The keyboard opens only if the field is focused in the tap itself: render it now, then focus it
     flushSync(() => {
       setDateOpen(false);
-      setTimeDigits(m ? `${m[1]}${m[2]}` : '');
+      setTimeDigits(m ? `${m[1].padStart(2, '0')}${m[2]}` : '');
       setTimeAmPm(m && m[3].toUpperCase() === 'PM' ? 'PM' : 'AM');
       setTimeOpen(true);
     });
     timeInput.current?.focus();
   };
-  // "920" → 9:20, "1145" → 11:45 (the last two digits are the minutes)
+  // Typed into the mask hh:mm, left to right: "0920" → 09:20 (shown 9:20 AM); hours 01–12, minutes 00–59
   const typedTime = (() => {
-    if (timeDigits.length < 3) return null;
-    const h = Number(timeDigits.slice(0, -2));
-    const min = Number(timeDigits.slice(-2));
-    return h >= 1 && h <= 12 && min <= 59 ? `${h}:${String(min).padStart(2, '0')}` : null;
+    if (timeDigits.length < 4) return null;
+    const h = Number(timeDigits.slice(0, 2));
+    const min = Number(timeDigits.slice(2));
+    return h >= 1 && h <= 12 && min <= 59 ? `${h}:${timeDigits.slice(2)}` : null;
   })();
-  const shownTime = timeDigits.length > 2 ? `${timeDigits.slice(0, -2)}:${timeDigits.slice(-2)}` : timeDigits;
+  const shownTime = timeDigits.length > 2 ? `${timeDigits.slice(0, 2)}:${timeDigits.slice(2)}` : timeDigits;
   const confirmTime = () => {
     if (!typedTime) return;
     const time = `${typedTime} ${timeAmPm}`;
@@ -839,19 +839,29 @@ export const NonIntegratedMobileRecording = ({
           <button type="button" className="is-nimr__date-scrim" aria-label="Close" tabIndex={-1} onClick={() => setTimeOpen(false)} />
           <div className="is-nimr__date-body is-nimr__time-body">
             <div className="is-nimr__time-row">
-              <input
-                ref={timeInput}
-                className="is-nimr__time-input"
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                autoComplete="off"
-                aria-label="New time (hours and minutes)"
-                placeholder="h:mm"
-                value={shownTime}
-                onChange={(e) => setTimeDigits(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                onKeyDown={(e) => e.key === 'Enter' && confirmTime()}
-              />
+              {/* The mask hh:mm behind the field: what's still to type shows in it; emptied, the cursor is back at the start */}
+              <div className="is-nimr__time-field">
+                <span className="is-nimr__time-mask" aria-hidden="true">
+                  <span className="is-nimr__time-mask-typed">{shownTime}</span>
+                  {'hh:mm'.slice(shownTime.length)}
+                </span>
+                <input
+                  ref={timeInput}
+                  className="is-nimr__time-input"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="off"
+                  aria-label="New time, hh:mm"
+                  value={shownTime}
+                  onChange={(e) => setTimeDigits(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                  onFocus={(e) => {
+                    const end = e.currentTarget.value.length;
+                    e.currentTarget.setSelectionRange(end, end);
+                  }}
+                  onKeyDown={(e) => e.key === 'Enter' && confirmTime()}
+                />
+              </div>
               <Tabs
                 device="iphone"
                 width={120}
