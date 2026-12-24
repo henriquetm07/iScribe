@@ -475,13 +475,18 @@ export const ScheduleSideBar = ({
           device={mobile ? 'iphone' : 'web'}
           tint="white"
           value={tab}
-          onChange={setTab}
+          onChange={(v: string) => {
+            if (v === 'pending' && panel === 'calendar') setPanel(null);
+            setTab(v);
+          }}
           aria-label="Schedule or pending notes"
           options={[
             { value: 'schedule', label: 'Schedule' },
             { value: 'pending', label: 'Pending', count: pending.length || undefined },
           ]}
         />
+        {/* Mobile: Pending lists every past day, so the date line goes while it is open */}
+        {!(mobile && tab === 'pending') && (
         <div className="is-ssb__row">
           {mobile ? (
             // Mobile (Record Screen V3 1330:104211): ‹ · the full date (Yesterday / Today / Tomorrow, else the weekday), centred · ›, and no filter
@@ -501,6 +506,7 @@ export const ScheduleSideBar = ({
             </>
           )}
         </div>
+        )}
       </div>
     );
   }
