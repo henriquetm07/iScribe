@@ -133,9 +133,14 @@ export const scheduleDayLabel = (date: Date, today = new Date(), month: 'long' |
   if (sameDay(date, addDays(today, 1))) return `Tomorrow, ${day}`;
   return `${date.toLocaleDateString('en-US', { weekday: 'long' })}, ${day}`;
 };
-/** "Thursday, December 24, 2026" (mobile) */
-export const scheduleFullDate = (date: Date) =>
-  date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+/** Mobile: "Today, December 24, 2026" (or Yesterday / Tomorrow); any other day "Monday, December 21, 2026" */
+export const scheduleFullDate = (date: Date, today = new Date()) => {
+  const day = date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  if (sameDay(date, today)) return `Today, ${day}`;
+  if (sameDay(date, addDays(today, -1))) return `Yesterday, ${day}`;
+  if (sameDay(date, addDays(today, 1))) return `Tomorrow, ${day}`;
+  return `${date.toLocaleDateString('en-US', { weekday: 'long' })}, ${day}`;
+};
 /** "Mar 4, 26" (collapsed) */
 export const scheduleShortDate = (date: Date) =>
   `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}, ${String(date.getFullYear()).slice(-2)}`;
@@ -460,10 +465,10 @@ export const ScheduleSideBar = ({
         />
         <div className="is-ssb__row">
           {mobile ? (
-            // Mobile (Record Screen V3 1330:104211): ‹ · the full date, centred · ›, and no filter
+            // Mobile (Record Screen V3 1330:104211): ‹ · the full date (Yesterday / Today / Tomorrow, else the weekday), centred · ›, and no filter
             <div className="is-ssb__days is-ssb__days--mobile">
               <IconButton variant="ghost" size={toolSize} label="Previous day" icon={<Icon name="chevron-left" />} onClick={() => setDate(addDays(date, -1))} />
-              {dayButton(scheduleFullDate(date))}
+              {dayButton(scheduleFullDate(date, today))}
               <IconButton variant="ghost" size={toolSize} label="Next day" icon={<Icon name="chevron-right" />} onClick={() => setDate(addDays(date, 1))} />
             </div>
           ) : (
