@@ -485,8 +485,12 @@ export const ScheduleSideBar = ({
             { value: 'pending', label: 'Pending', count: pending.length || undefined },
           ]}
         />
-        {/* Mobile: Pending lists every past day, so the date line goes while it is open */}
-        {!(mobile && tab === 'pending') && (
+        {/* Mobile: Pending lists every past day, so the date line folds away while it is open, and unfolds back */}
+        <div
+          className={`is-ssb__date-line${mobile && tab === 'pending' ? ' is-ssb__date-line--hidden' : ''}`}
+          aria-hidden={mobile && tab === 'pending' ? true : undefined}
+          inert={mobile && tab === 'pending' ? true : undefined}
+        >
         <div className="is-ssb__row">
           {mobile ? (
             // Mobile (Record Screen V3 1330:104211): ‹ · the full date (Yesterday / Today / Tomorrow, else the weekday), centred · ›, and no filter
@@ -506,7 +510,7 @@ export const ScheduleSideBar = ({
             </>
           )}
         </div>
-        )}
+        </div>
       </div>
     );
   }
