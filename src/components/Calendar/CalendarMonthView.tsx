@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Button } from '../Button/Button';
 import './CalendarMonthView.css';
 
@@ -18,6 +18,10 @@ export interface CalendarMonthViewProps {
   today?: Date;
   /** Swipe up, or drag the bottom handle up: close the sheet */
   onClose?: () => void;
+  /** Show the Today button (default true) */
+  todayButton?: boolean;
+  /** Actions under the weeks (e.g. Cancel · Change appointment date), above the bottom handle */
+  actions?: ReactNode;
   className?: string;
 }
 
@@ -26,7 +30,7 @@ const SWIPE = 50;
 
 const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-export const CalendarMonthView = ({ value, onChange, today = new Date(), onClose, className = '' }: CalendarMonthViewProps) => {
+export const CalendarMonthView = ({ value, onChange, today = new Date(), onClose, todayButton = true, actions, className = '' }: CalendarMonthViewProps) => {
   const [month, setMonth] = useState(() => new Date(value.getFullYear(), value.getMonth(), 1));
   useEffect(() => setMonth(new Date(value.getFullYear(), value.getMonth(), 1)), [value]);
   const [turn, setTurn] = useState<'next' | 'prev' | null>(null);
@@ -121,11 +125,15 @@ export const CalendarMonthView = ({ value, onChange, today = new Date(), onClose
           ))}
         </div>
       </div>
-      <div className="is-cal-month__today">
-        <Button variant="secondary" size="regular" onClick={() => onChange(today)}>
-          Today
-        </Button>
-      </div>
+      {todayButton && (
+        <div className="is-cal-month__today">
+          <Button variant="secondary" size="regular" onClick={() => onChange(today)}>
+            Today
+          </Button>
+        </div>
+      )}
+      {actions && <div className="is-cal-month__actions">{actions}</div>}
+      {!todayButton && !actions && <div className="is-cal-month__spacer" />}
       <button type="button" className="is-cal-month__handle" aria-label="Close calendar" onClick={() => onClose?.()}>
         <span className="is-cal-month__dragger" />
       </button>

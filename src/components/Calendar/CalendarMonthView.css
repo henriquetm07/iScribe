@@ -130,6 +130,27 @@
   justify-content: center;
   height: 50px;
 }
+/* Actions (instead of / beside Today): right-aligned, 10px apart, 20px sides */
+.is-cal-month__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 50px;
+  padding: 5px 20px;
+  animation: is-cal-month-actions-in 200ms ease-out;
+}
+@keyframes is-cal-month-actions-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.is-cal-month__spacer {
+  height: 10px;
+}
 /* Bottom handle: the 40 × 3 dragger, Low Contrast at 55%, in 20px */
 .is-cal-month__handle {
   display: flex;

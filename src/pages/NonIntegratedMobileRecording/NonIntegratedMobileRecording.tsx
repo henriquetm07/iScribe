@@ -374,7 +374,13 @@ export const NonIntegratedMobileRecording = ({
   // A note opened from the Schedule shows its own date and time at the top; a new note shows the current ones (its
   // date can be changed there, from the calendar: the note moves to that day)
   const [noteWhen, setNoteWhen] = useState<{ date: Date; time?: string } | null>(null);
-  const [dateOpen, setDateOpen] = useState(false);
+  const [dateOpen, setDateOpenState] = useState(false);
+  // The day picked in the calendar, not applied until Change appointment date
+  const [pickDate, setPickDate] = useState<Date | null>(null);
+  const setDateOpen = (open: boolean | ((o: boolean) => boolean)) => {
+    setPickDate(null);
+    setDateOpenState(open);
+  };
   const setNoteDate = (d: Date) => {
     const day = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).getTime();
     setNoteWhen((w) => ({ date: new Date(day), time: w?.time }));
@@ -783,7 +789,25 @@ export const NonIntegratedMobileRecording = ({
         <div className="is-nimr__date-sheet">
           <button type="button" className="is-nimr__date-scrim" aria-label="Close calendar" tabIndex={-1} onClick={() => setDateOpen(false)} />
           <div className="is-nimr__date-body">
-            <CalendarMonthView value={noteWhen?.date ?? now} onChange={setNoteDate} onClose={() => setDateOpen(false)} />
+            {/* No Today here: a different day asks first — Cancel · Change appointment date (Primary), on the right */}
+            <CalendarMonthView
+              value={pickDate ?? noteWhen?.date ?? now}
+              onChange={setPickDate}
+              onClose={() => setDateOpen(false)}
+              todayButton={false}
+              actions={
+                pickDate && pickDate.toDateString() !== (noteWhen?.date ?? now).toDateString() ? (
+                  <>
+                    <Button variant="secondary" size="regular" onClick={() => setDateOpen(false)}>
+                      Cancel
+                    </Button>
+                    <Button variant="primary" size="regular" onClick={() => setNoteDate(pickDate)}>
+                      Change appointment date
+                    </Button>
+                  </>
+                ) : undefined
+              }
+            />
           </div>
         </div>
       )}
