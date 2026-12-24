@@ -41,7 +41,7 @@ export const bottomTabSpecLines = (p: Partial<BottomTabProps>) => {
   const name = { slide: 'Slide to Send', alert: 'Alert', 'alert-button': 'Alert + Button' }[content];
   const padding = {
     slide: ipad ? '40px 10px' : '10px 10px 30px',
-    alert: ipad ? '20px 10px' : '10px',
+    alert: ipad ? '20px 10px, at least 80px high' : '10px, at least 60px high',
     'alert-button': '20px 10px 30px, 20px gap',
   }[content];
   const lines = [
@@ -64,7 +64,7 @@ export const bottomTabSpecLines = (p: Partial<BottomTabProps>) => {
     );
   } else {
     lines.push(`  <BottomTabAlert device="${p.device ?? 'iphone'}">   <Icon name="alert-flat" /> ${ipad ? '22' : '16'}px + ${ipad ? 'List Item/iPad' : 'List Item/Default'},`);
-    lines.push('              var(--is-foreground-medium-contrast-primary-foreground), centered');
+    lines.push('              var(--is-foreground-high-contrast-primary-foreground), centered');
     if (content === 'alert-button')
       lines.push(`  <Button variant="secondary" size="${ipad ? 'xl' : 'big'}" rounded>${p.buttonLabel ?? 'Button CTA'}</Button>   ${ipad ? '60' : '50'}px, centered under the alert`);
   }

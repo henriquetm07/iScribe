@@ -18,12 +18,14 @@
 
 /* iPhone */
 .is-bottom-tab--iphone.is-bottom-tab--slide { align-items: center; padding: 10px 10px 30px; }
-.is-bottom-tab--iphone.is-bottom-tab--alert { justify-content: center; padding: 10px; }
+/* Alert (Figma 701:2300): at least 60px high, 10px in, the alert centred */
+.is-bottom-tab--iphone.is-bottom-tab--alert { justify-content: center; align-items: center; min-height: 60px; padding: 10px; }
 .is-bottom-tab--iphone.is-bottom-tab--alert-button { flex-direction: column; align-items: center; gap: 20px; padding: 20px 10px 30px; }
 
 /* iPad */
 .is-bottom-tab--ipad.is-bottom-tab--slide { justify-content: center; align-items: center; padding: 40px 10px; }
-.is-bottom-tab--ipad.is-bottom-tab--alert { flex-direction: column; align-items: center; padding: 20px 10px; }
+/* iPad Alert: at least 80px high, 20px top and bottom */
+.is-bottom-tab--ipad.is-bottom-tab--alert { flex-direction: column; align-items: center; justify-content: center; min-height: 80px; padding: 20px 10px; }
 .is-bottom-tab--ipad.is-bottom-tab--alert-button { flex-direction: column; align-items: center; gap: 20px; padding: 20px 10px 30px; }
 
 /* Slider + Review button row ("Send to EHR + Button") */
@@ -150,7 +152,7 @@
   gap: 5px;
   margin: 0;
   font: var(--is-text-list-item-default);
-  color: var(--is-foreground-medium-contrast-primary-foreground);
+  color: var(--is-foreground-high-contrast-primary-foreground);
 }
 .is-bottom-tab-alert__icon {
   flex-shrink: 0;

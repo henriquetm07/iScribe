@@ -67,8 +67,8 @@ const randomPicks = (kind: DrawerSampleKind, have: string[]) => {
 const dims = {
   // morphStart: how far the note is pulled down before it starts turning into the Add button; morphRange: how much
   // further it takes to become the button
-  iphone: { focus: 312, add: 110, tab: 100, addSize: 'big', patient: 'small', morphStart: 60, morphRange: 170 },
-  ipad: { focus: 630, add: 180, tab: 160, addSize: 'xxl', patient: 'big', morphStart: 80, morphRange: 240 },
+  iphone: { focus: 312, add: 110, tab: 100, alertTab: 60, addSize: 'big', patient: 'small', morphStart: 60, morphRange: 170 },
+  ipad: { focus: 630, add: 180, tab: 160, alertTab: 80, addSize: 'xxl', patient: 'big', morphStart: 80, morphRange: 240 },
 } as const;
 
 const popups = {
@@ -693,7 +693,8 @@ export const NonIntegratedMobileRecording = ({
     }, 2500);
   };
 
-  const bottom = canSend ? d.tab : 0;
+  // The Bottom Tab's height: Slide to Send, or the Alert (Marked as complete) when the note was opened complete
+  const bottom = canSend ? (doneOnOpen ? d.alertTab : d.tab) : 0;
   // Default: the sheet hugs its note (cards + 60px under the last one, plus the Bottom Tab when it shows) and sits on
   // the bottom of the screen, never higher than under the recorder; a longer note scrolls inside it.
   const mainRef = useRef<HTMLDivElement>(null);
