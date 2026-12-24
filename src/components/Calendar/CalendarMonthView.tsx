@@ -20,6 +20,8 @@ export interface CalendarMonthViewProps {
   onClose?: () => void;
   /** Show the Today button (default true) */
   todayButton?: boolean;
+  /** Show the bottom handle (default true); off when more follows under the calendar */
+  handle?: boolean;
   /** Actions under the weeks (e.g. Cancel · Change appointment date), above the bottom handle */
   actions?: ReactNode;
   className?: string;
@@ -30,7 +32,7 @@ const SWIPE = 50;
 
 const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-export const CalendarMonthView = ({ value, onChange, today = new Date(), onClose, todayButton = true, actions, className = '' }: CalendarMonthViewProps) => {
+export const CalendarMonthView = ({ value, onChange, today = new Date(), onClose, todayButton = true, handle = true, actions, className = '' }: CalendarMonthViewProps) => {
   const [month, setMonth] = useState(() => new Date(value.getFullYear(), value.getMonth(), 1));
   useEffect(() => setMonth(new Date(value.getFullYear(), value.getMonth(), 1)), [value]);
   const [turn, setTurn] = useState<'next' | 'prev' | null>(null);
@@ -134,9 +136,11 @@ export const CalendarMonthView = ({ value, onChange, today = new Date(), onClose
       )}
       {actions && <div className="is-cal-month__actions">{actions}</div>}
       {!todayButton && !actions && <div className="is-cal-month__spacer" />}
-      <button type="button" className="is-cal-month__handle" aria-label="Close calendar" onClick={() => onClose?.()}>
-        <span className="is-cal-month__dragger" />
-      </button>
+      {handle && (
+        <button type="button" className="is-cal-month__handle" aria-label="Close calendar" onClick={() => onClose?.()}>
+          <span className="is-cal-month__dragger" />
+        </button>
+      )}
     </div>
   );
 };

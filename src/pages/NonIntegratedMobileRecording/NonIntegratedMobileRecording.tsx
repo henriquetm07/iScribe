@@ -382,43 +382,34 @@ export const NonIntegratedMobileRecording = ({
   // A note opened from the Schedule shows its own date and time at the top; a new note shows the current ones (its
   // date can be changed there, from the calendar: the note moves to that day)
   const [noteWhen, setNoteWhen] = useState<{ date: Date; time?: string } | null>(null);
-  const [dateOpen, setDateOpenState] = useState(false);
-  // The day picked in the calendar, not applied until Change appointment date
-  const [pickDate, setPickDate] = useState<Date | null>(null);
-  const setDateOpen = (open: boolean | ((o: boolean) => boolean)) => {
-    setPickDate(null);
-    setDateOpenState(open);
-  };
-  const setNoteDate = (d: Date) => {
-    const day = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).getTime();
-    setNoteWhen((w) => ({ date: new Date(day), time: w?.time }));
-    const id = noteId.current;
-    if (id) setMovedTo((m) => ({ ...m, [id]: day }));
-    setDateOpen(false);
-  };
   /*
-   * The time at the top: tapping it opens the number keyboard to type a new time (h:mm), with AM / PM, and
-   * Cancel · Change appointment time. The note moves to that time on the Schedule.
+   * The date and the time at the top: either one opens the same editor (Record Screen V3 1332:15165) — Calendar /
+   * Month view, the time typed on the number keyboard into an hh:mm mask with AM / PM, and Cancel · Update date and
+   * time, shown only once something changed. Tapping the time focuses its field (the keyboard); the date, the calendar.
+   * The note moves to that day and time on the Schedule.
    */
-  const [timeOpen, setTimeOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   // New Note from a day other than today: a Tooltip under the date and time says they're now, and tap to edit
   const [editTip, setEditTip] = useState(false);
+  const [pickDate, setPickDate] = useState<Date | null>(null);
   const [timeDigits, setTimeDigits] = useState('');
   const [timeAmPm, setTimeAmPm] = useState<'AM' | 'PM'>('AM');
-  // What the time was when the editor opened: Cancel · Change appointment time show only once something changed
+  // The time when the editor opened (to tell whether anything changed)
   const [timeStart, setTimeStart] = useState('');
   const timeInput = useRef<HTMLInputElement>(null);
-  const openTime = (current: string) => {
-    const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(current.trim());
+  const closeEdit = () => setEditOpen(false);
+  const openEdit = (focusTime: boolean) => {
+    const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec((noteWhen?.time ?? formatRTNTime(now)).trim());
     // The keyboard opens only if the field is focused in the tap itself: render it now, then focus it
     flushSync(() => {
-      setDateOpen(false);
+      setEditTip(false);
+      setPickDate(null);
       setTimeDigits(m ? `${m[1].padStart(2, '0')}${m[2]}` : '');
       setTimeAmPm(m && m[3].toUpperCase() === 'PM' ? 'PM' : 'AM');
       setTimeStart(m ? `${m[1].padStart(2, '0')}${m[2]}${m[3].toUpperCase()}` : '');
-      setTimeOpen(true);
+      setEditOpen(true);
     });
-    timeInput.current?.focus();
+    if (focusTime) timeInput.current?.focus();
   };
   // Typed into the mask hh:mm, left to right: "0920" → 09:20 (shown 9:20 AM); hours 01–12, minutes 00–59
   const typedTime = (() => {
@@ -428,13 +419,18 @@ export const NonIntegratedMobileRecording = ({
     return h >= 1 && h <= 12 && min <= 59 ? `${h}:${timeDigits.slice(2)}` : null;
   })();
   const shownTime = timeDigits.length > 2 ? `${timeDigits.slice(0, 2)}:${timeDigits.slice(2)}` : timeDigits;
-  const confirmTime = () => {
-    if (!typedTime) return;
-    const time = `${typedTime} ${timeAmPm}`;
-    setNoteWhen((w) => ({ date: w?.date ?? new Date(), time }));
+  const shownDate = noteWhen?.date ?? now;
+  const dateChanged = !!pickDate && pickDate.toDateString() !== shownDate.toDateString();
+  const timeChanged = `${timeDigits}${timeAmPm}` !== timeStart;
+  const updateWhen = () => {
+    if (timeChanged && !typedTime) return;
     const id = noteId.current;
-    if (id) setTimeOf((m) => ({ ...m, [id]: time }));
-    setTimeOpen(false);
+    const day = dateChanged && pickDate ? new Date(pickDate.getFullYear(), pickDate.getMonth(), pickDate.getDate(), 12).getTime() : null;
+    const time = timeChanged && typedTime ? `${typedTime} ${timeAmPm}` : null;
+    setNoteWhen((w) => ({ date: day ? new Date(day) : (w?.date ?? new Date()), time: time ?? w?.time }));
+    if (id && day) setMovedTo((m) => ({ ...m, [id]: day }));
+    if (id && time) setTimeOf((m) => ({ ...m, [id]: time }));
+    setEditOpen(false);
   };
   /**
    * Pending: every note not yet copied to the EHR, today's and the days before, under its day ("December, 18"),
@@ -602,8 +598,7 @@ export const NonIntegratedMobileRecording = ({
     noteId.current = null;
     setReopened(false);
     setNoteWhen(null);
-    setDateOpen(false);
-    setTimeOpen(false);
+    setEditOpen(false);
     setEditTip(false);
   };
   // Open a note from the Schedule at its state: Note in Progress → the recording processed, Generate Note to slide;
@@ -829,108 +824,82 @@ export const NonIntegratedMobileRecording = ({
         date={formatRTNDate(noteWhen?.date ?? now)}
         time={noteWhen?.time ?? formatRTNTime(now)}
         // While the date or the time is being edited, ⋯ and × step aside (the bar keeps its layout)
-        leftIcon={dateOpen || timeOpen ? false : 'meatballs'}
-        rightIcon={dateOpen || timeOpen ? false : 'close'}
+        leftIcon={editOpen ? false : 'meatballs'}
+        rightIcon={editOpen ? false : 'close'}
         onLeft={onMenu}
         onRight={onClose}
-        onDate={() => {
-          setEditTip(false);
-          setTimeOpen(false);
-          setDateOpen((o) => !o);
-        }}
-        dateExpanded={dateOpen}
-        onTime={() => {
-          setEditTip(false);
-          if (timeOpen) setTimeOpen(false);
-          else openTime(noteWhen?.time ?? formatRTNTime(now));
-        }}
-        timeExpanded={timeOpen}
+        // Both open the one editor, and both light up while it's open
+        onDate={() => (editOpen ? closeEdit() : openEdit(false))}
+        dateExpanded={editOpen}
+        onTime={() => (editOpen ? timeInput.current?.focus() : openEdit(true))}
+        timeExpanded={editOpen}
       />
-      {editTip && !dateOpen && !timeOpen && (
+      {editTip && !editOpen && (
         <div className="is-nimr__edit-tip">
           <Tooltip tone="periwinkle" tip="top" title="Tap to edit" onClose={() => setEditTip(false)}>
             The appointment is set to the current date and time.
           </Tooltip>
         </div>
       )}
-      {/* The time at the top: type a new one on the number keyboard, AM / PM, then Cancel · Change appointment time */}
-      {timeOpen && (
+      {/* The date and time editor: the calendar, then the time and AM / PM, then (once something changed) Cancel · Update */}
+      {editOpen && (
         <div className="is-nimr__date-sheet">
-          <button type="button" className="is-nimr__date-scrim" aria-label="Close" tabIndex={-1} onClick={() => setTimeOpen(false)} />
-          <div className="is-nimr__date-body is-nimr__time-body">
+          <button type="button" className="is-nimr__date-scrim" aria-label="Close" tabIndex={-1} onClick={closeEdit} />
+          <div className="is-nimr__date-body is-nimr__when">
+            <CalendarMonthView value={pickDate ?? shownDate} onChange={setPickDate} onClose={closeEdit} todayButton={false} handle={false} />
+            <div className="is-nimr__when-rule" />
             <div className="is-nimr__time-row">
-              {/* The mask hh:mm behind the field: what's still to type shows in it; emptied, the cursor is back at the start */}
-              <div className="is-nimr__time-field">
-                <span className="is-nimr__time-mask" aria-hidden="true">
-                  <span className="is-nimr__time-mask-typed">{shownTime}</span>
-                  {'hh:mm'.slice(shownTime.length)}
-                </span>
-                <input
-                  ref={timeInput}
-                  className="is-nimr__time-input"
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  autoComplete="off"
-                  aria-label="New time, hh:mm"
-                  value={shownTime}
-                  onChange={(e) => setTimeDigits(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                  onFocus={(e) => {
-                    const end = e.currentTarget.value.length;
-                    e.currentTarget.setSelectionRange(end, end);
-                  }}
-                  onKeyDown={(e) => e.key === 'Enter' && confirmTime()}
+              <div className="is-nimr__time-box">
+                {/* The mask hh:mm behind the field: what's still to type shows in it; emptied, the cursor is back at the start */}
+                <div className="is-nimr__time-field">
+                  <span className="is-nimr__time-mask" aria-hidden="true">
+                    <span className="is-nimr__time-mask-typed">{shownTime}</span>
+                    {'hh:mm'.slice(shownTime.length)}
+                  </span>
+                  <input
+                    ref={timeInput}
+                    className="is-nimr__time-input"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    autoComplete="off"
+                    aria-label="Time, hh:mm"
+                    value={shownTime}
+                    onChange={(e) => setTimeDigits(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                    onFocus={(e) => {
+                      const end = e.currentTarget.value.length;
+                      e.currentTarget.setSelectionRange(end, end);
+                    }}
+                    onKeyDown={(e) => e.key === 'Enter' && updateWhen()}
+                  />
+                </div>
+                <Tabs
+                  device="iphone"
+                  width={120}
+                  tint="periwinkle"
+                  aria-label="AM or PM"
+                  value={timeAmPm}
+                  onChange={(v) => setTimeAmPm(v as 'AM' | 'PM')}
+                  options={[
+                    { value: 'AM', label: 'AM' },
+                    { value: 'PM', label: 'PM' },
+                  ]}
                 />
               </div>
-              <Tabs
-                device="iphone"
-                width={120}
-                aria-label="AM or PM"
-                value={timeAmPm}
-                onChange={(v) => setTimeAmPm(v as 'AM' | 'PM')}
-                options={[
-                  { value: 'AM', label: 'AM' },
-                  { value: 'PM', label: 'PM' },
-                ]}
-              />
             </div>
-            {`${timeDigits}${timeAmPm}` !== timeStart && (
-              <div className="is-nimr__time-actions">
-                <Button variant="secondary" size="regular" onClick={() => setTimeOpen(false)}>
-                  Cancel
-                </Button>
-                <Button variant="primary" size="regular" disabled={!typedTime} onClick={confirmTime}>
-                  Change appointment time
-                </Button>
-              </div>
+            {(dateChanged || timeChanged) && (
+              <>
+                <div className="is-nimr__when-rule" />
+                <div className="is-nimr__time-actions">
+                  <Button variant="secondary" size="regular" onClick={closeEdit}>
+                    Cancel
+                  </Button>
+                  <Button variant="primary" size="regular" disabled={timeChanged && !typedTime} onClick={updateWhen}>
+                    Update date and time
+                  </Button>
+                </div>
+              </>
             )}
-          </div>
-        </div>
-      )}
-      {/* The date at the top opens Calendar / Month view: the note's day can be changed (it moves there on the Schedule) */}
-      {dateOpen && (
-        <div className="is-nimr__date-sheet">
-          <button type="button" className="is-nimr__date-scrim" aria-label="Close calendar" tabIndex={-1} onClick={() => setDateOpen(false)} />
-          <div className="is-nimr__date-body">
-            {/* No Today here: a different day asks first — Cancel · Change appointment date (Primary), on the right */}
-            <CalendarMonthView
-              value={pickDate ?? noteWhen?.date ?? now}
-              onChange={setPickDate}
-              onClose={() => setDateOpen(false)}
-              todayButton={false}
-              actions={
-                pickDate && pickDate.toDateString() !== (noteWhen?.date ?? now).toDateString() ? (
-                  <>
-                    <Button variant="secondary" size="regular" onClick={() => setDateOpen(false)}>
-                      Cancel
-                    </Button>
-                    <Button variant="primary" size="regular" onClick={() => setNoteDate(pickDate)}>
-                      Change appointment date
-                    </Button>
-                  </>
-                ) : undefined
-              }
-            />
           </div>
         </div>
       )}
