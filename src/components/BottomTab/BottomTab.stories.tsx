@@ -52,6 +52,7 @@ const meta = {
     onSend: { table: { category: 'Slide to Send' } },
     onReview: { table: { category: 'Slide to Send' } },
     alert: { if: { arg: 'content', neq: 'slide' }, table: { category: 'Alert' } },
+    alertIcon: { control: 'inline-radio', options: ['alert-flat', 'check'], if: { arg: 'content', neq: 'slide' }, table: { category: 'Alert' } },
     buttonLabel: { if: { arg: 'content', eq: 'alert-button' }, table: { category: 'Alert' } },
     onButtonClick: { table: { category: 'Alert' } },
   },

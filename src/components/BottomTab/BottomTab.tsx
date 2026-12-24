@@ -1,3 +1,4 @@
+import type { IconName } from '../../icons/icons';
 import { Button } from '../Button/Button';
 import { BottomTabAlert } from './BottomTabAlert';
 import { SendSlider, type BottomTabDevice } from './SendSlider';
@@ -32,6 +33,8 @@ export interface BottomTabProps {
   /* ---- Alert / Alert + Button ---- */
   /** Alert message */
   alert?: string;
+  /** The alert's icon (default alert-flat; check for "Marked as complete") */
+  alertIcon?: IconName;
   /** Label of the button under the alert */
   buttonLabel?: string;
   onButtonClick?: () => void;
@@ -57,6 +60,7 @@ export const BottomTab = ({
   reviewLabel = 'Review',
   onReview,
   alert = 'Patient not checked in',
+  alertIcon,
   buttonLabel = 'Button CTA',
   onButtonClick,
 }: BottomTabProps) => {
@@ -74,7 +78,9 @@ export const BottomTab = ({
         </div>
       ) : (
         <>
-          <BottomTabAlert device={device}>{alert}</BottomTabAlert>
+          <BottomTabAlert device={device} icon={alertIcon}>
+            {alert}
+          </BottomTabAlert>
           {content === 'alert-button' && (
             <Button variant="secondary" size={ipad ? 'xl' : 'big'} rounded onClick={onButtonClick}>
               {buttonLabel}

@@ -334,6 +334,8 @@ export const NonIntegratedMobileRecording = ({
   const noteId = useRef<string | null>(null);
   // Opened from the Schedule: its bar shows as it was, without rising or replaying the slider
   const [reopened, setReopened] = useState(false);
+  // A note opened already Copied to EHR: the Bottom Tab is the Alert "Marked as complete" (check), no slider
+  const [doneOnOpen, setDoneOnOpen] = useState(false);
   const patientRef = useRef(patient);
   patientRef.current = patient;
   const durationRef = useRef(0);
@@ -597,6 +599,7 @@ export const NonIntegratedMobileRecording = ({
     setCapturing(false);
     noteId.current = null;
     setReopened(false);
+    setDoneOnOpen(false);
     setNoteWhen(null);
     setEditOpen(false);
     setEditTip(false);
@@ -624,6 +627,7 @@ export const NonIntegratedMobileRecording = ({
       setCompleteBar(true);
       setSheet('expanded');
       setCompleteSent(a.status === 'copied-to-ehr');
+      setDoneOnOpen(a.status === 'copied-to-ehr');
     }
     setMenuOpen(false);
     setScreen('record');
@@ -1041,7 +1045,9 @@ export const NonIntegratedMobileRecording = ({
           <BottomTab
             key={`g${round}-${take}-${nudge}-${completeBar ? 'complete' : 'generate'}`}
             device={device}
-            content="slide"
+            content={doneOnOpen ? 'alert' : 'slide'}
+            alert="Marked as complete"
+            alertIcon="check"
             sendLabel={completeBar ? 'Mark as Complete' : 'Generate Note'}
             sentLabel={completeBar ? 'Marked as Complete' : 'Note Generated'}
             showReview={false}
