@@ -511,3 +511,42 @@
     opacity: 0;
   }
 }
+
+/* The time sheet: the typed time (Mono / Timer) and AM / PM side by side, Cancel · Confirm new hour on the right */
+.is-nimr__time-body {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 20px;
+  background: var(--is-background-elevated-background);
+}
+.is-nimr__time-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+}
+.is-nimr__time-input {
+  box-sizing: border-box;
+  width: 140px;
+  height: 56px;
+  padding: 0 12px;
+  border: 1px solid var(--is-button-secondarystroke);
+  border-radius: var(--is-round-l);
+  background: var(--is-button-secondary-default-bg);
+  font: var(--is-text-mono-timer);
+  text-align: center;
+  color: var(--is-foreground-high-contrast-primary-foreground);
+  outline: none;
+}
+.is-nimr__time-input:focus {
+  border-color: var(--is-labels-accent);
+}
+.is-nimr__time-input::placeholder {
+  color: var(--is-foreground-low-contrast-primary-foreground);
+}
+.is-nimr__time-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

@@ -28,6 +28,10 @@ export interface NavigationBarProps {
   onDate?: () => void;
   /** With onDate: whether what it opens is open (aria-expanded) */
   dateExpanded?: boolean;
+  /** Makes the time a button too (e.g. to type a new time) */
+  onTime?: () => void;
+  /** With onTime: whether what it opens is open */
+  timeExpanded?: boolean;
   className?: string;
 }
 
@@ -49,6 +53,8 @@ export const NavigationBar = ({
   onRight,
   onDate,
   dateExpanded,
+  onTime,
+  timeExpanded,
   className = '',
 }: NavigationBarProps) => (
   <nav className={`is-nav-bar is-nav-bar--${device} ${className}`.trim()}>
@@ -70,7 +76,14 @@ export const NavigationBar = ({
           ) : (
             <span>{date}</span>
           )}
-          {time && <span>{time}</span>}
+          {time &&
+            (onTime ? (
+              <button type="button" className="is-nav-bar__date-button" aria-expanded={timeExpanded} aria-label={`Change time, ${time}`} onClick={onTime}>
+                {time}
+              </button>
+            ) : (
+              <span>{time}</span>
+            ))}
         </p>
       )
     )}

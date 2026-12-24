@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { Icon } from '../../icons/Icon';
 import { Button } from '../../components/Button/Button';
 import { CalendarMonthView } from '../../components/Calendar/CalendarMonthView';
 import { NavigationBar } from '../../components/NavigationBar/NavigationBar';
+import { Tabs } from '../../components/Tabs/Tabs';
 import { RecordFocusMode } from '../../components/Record/RecordFocusMode';
 import { MiniRecordWidget } from '../../components/Record/MiniRecordWidget';
 import { useRecorder, type RecordDevice } from '../../components/Record/RecordParts';
@@ -351,8 +353,13 @@ export const NonIntegratedMobileRecording = ({
         },
       });
     });
+  // Notes given another time on the record screen (its time at the top): id → "9:20 AM"
+  const [timeOf, setTimeOf] = useState<Record<string, string>>({});
   const withStatus = (list: ScheduleSideBarAppointment[]) =>
-    list.filter((a) => !deleted.includes(a.id)).map((a) => (statusOf[a.id] ? { ...a, status: statusOf[a.id] } : a));
+    list
+      .filter((a) => !deleted.includes(a.id))
+      .map((a) => (statusOf[a.id] ? { ...a, status: statusOf[a.id] } : a))
+      .map((a) => (timeOf[a.id] ? { ...a, time: timeOf[a.id] } : a));
   // Notes given another day on the record screen (its date at the top): id → that day
   const [movedTo, setMovedTo] = useState<Record<string, number>>({});
   // Every note, samples (today and the 4 days before) and saved ones
@@ -387,6 +394,41 @@ export const NonIntegratedMobileRecording = ({
     const id = noteId.current;
     if (id) setMovedTo((m) => ({ ...m, [id]: day }));
     setDateOpen(false);
+  };
+  /*
+   * The time at the top: tapping it opens the number keyboard to type a new time (h:mm), with AM / PM, and
+   * Cancel · Confirm new hour. The note moves to that time on the Schedule.
+   */
+  const [timeOpen, setTimeOpen] = useState(false);
+  const [timeDigits, setTimeDigits] = useState('');
+  const [timeAmPm, setTimeAmPm] = useState<'AM' | 'PM'>('AM');
+  const timeInput = useRef<HTMLInputElement>(null);
+  const openTime = (current: string) => {
+    const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(current.trim());
+    // The keyboard opens only if the field is focused in the tap itself: render it now, then focus it
+    flushSync(() => {
+      setDateOpen(false);
+      setTimeDigits(m ? `${m[1]}${m[2]}` : '');
+      setTimeAmPm(m && m[3].toUpperCase() === 'PM' ? 'PM' : 'AM');
+      setTimeOpen(true);
+    });
+    timeInput.current?.focus();
+  };
+  // "920" → 9:20, "1145" → 11:45 (the last two digits are the minutes)
+  const typedTime = (() => {
+    if (timeDigits.length < 3) return null;
+    const h = Number(timeDigits.slice(0, -2));
+    const min = Number(timeDigits.slice(-2));
+    return h >= 1 && h <= 12 && min <= 59 ? `${h}:${String(min).padStart(2, '0')}` : null;
+  })();
+  const shownTime = timeDigits.length > 2 ? `${timeDigits.slice(0, -2)}:${timeDigits.slice(-2)}` : timeDigits;
+  const confirmTime = () => {
+    if (!typedTime) return;
+    const time = `${typedTime} ${timeAmPm}`;
+    setNoteWhen((w) => ({ date: w?.date ?? new Date(), time }));
+    const id = noteId.current;
+    if (id) setTimeOf((m) => ({ ...m, [id]: time }));
+    setTimeOpen(false);
   };
   /**
    * Pending: every note not yet copied to the EHR, today's and the days before, under its day ("December, 18"),
@@ -427,7 +469,8 @@ export const NonIntegratedMobileRecording = ({
       ...list,
       {
         id,
-        time: formatRTNTime(new Date()),
+        // Now, or the time typed at the top before recording
+        time: noteWhen?.time ?? formatRTNTime(new Date()),
         // Today, or the day picked at the top before recording
         createdAt: noteWhen ? new Date(noteWhen.date).setHours(new Date().getHours(), new Date().getMinutes()) : Date.now(),
         status: 'note-in-progress',
@@ -554,6 +597,7 @@ export const NonIntegratedMobileRecording = ({
     setReopened(false);
     setNoteWhen(null);
     setDateOpen(false);
+    setTimeOpen(false);
   };
   // Open a note from the Schedule at its state: Note in Progress → the recording processed, Generate Note to slide;
   // Note in Review → the generated note, Mark as Complete to slide; Copied to EHR → the generated note, marked as complete
@@ -781,9 +825,56 @@ export const NonIntegratedMobileRecording = ({
         rightIcon="close"
         onLeft={onMenu}
         onRight={onClose}
-        onDate={() => setDateOpen((o) => !o)}
+        onDate={() => {
+          setTimeOpen(false);
+          setDateOpen((o) => !o);
+        }}
         dateExpanded={dateOpen}
+        onTime={() => (timeOpen ? setTimeOpen(false) : openTime(noteWhen?.time ?? formatRTNTime(now)))}
+        timeExpanded={timeOpen}
       />
+      {/* The time at the top: type a new one on the number keyboard, AM / PM, then Cancel · Confirm new hour */}
+      {timeOpen && (
+        <div className="is-nimr__date-sheet">
+          <button type="button" className="is-nimr__date-scrim" aria-label="Close" tabIndex={-1} onClick={() => setTimeOpen(false)} />
+          <div className="is-nimr__date-body is-nimr__time-body">
+            <div className="is-nimr__time-row">
+              <input
+                ref={timeInput}
+                className="is-nimr__time-input"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                autoComplete="off"
+                aria-label="New time (hours and minutes)"
+                placeholder="h:mm"
+                value={shownTime}
+                onChange={(e) => setTimeDigits(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                onKeyDown={(e) => e.key === 'Enter' && confirmTime()}
+              />
+              <Tabs
+                device="iphone"
+                width={120}
+                aria-label="AM or PM"
+                value={timeAmPm}
+                onChange={(v) => setTimeAmPm(v as 'AM' | 'PM')}
+                options={[
+                  { value: 'AM', label: 'AM' },
+                  { value: 'PM', label: 'PM' },
+                ]}
+              />
+            </div>
+            <div className="is-nimr__time-actions">
+              <Button variant="secondary" size="regular" onClick={() => setTimeOpen(false)}>
+                Cancel
+              </Button>
+              <Button variant="primary" size="regular" disabled={!typedTime} onClick={confirmTime}>
+                Confirm new hour
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
       {/* The date at the top opens Calendar / Month view: the note's day can be changed (it moves there on the Schedule) */}
       {dateOpen && (
         <div className="is-nimr__date-sheet">
