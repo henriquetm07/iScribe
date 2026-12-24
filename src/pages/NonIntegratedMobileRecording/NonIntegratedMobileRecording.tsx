@@ -356,6 +356,17 @@ export const NonIntegratedMobileRecording = ({
   // Every note: today's (with the saved ones) and the days before
   const allNotes = () => [...todayNotes(), ...Array.from({ length: SAMPLE_DAYS - 1 }, (_, n) => withStatus(scheduleForDay(n + 1))).flat()];
   const findNote = (id: string) => allNotes().find((x) => x.id === id);
+  // The day a note belongs to: saved notes keep when they were made; the samples are today's or n days before
+  const noteDay = (id: string) => {
+    const a = findNote(id) as { createdAt?: number } | undefined;
+    if (a?.createdAt) return new Date(a.createdAt);
+    const n = Array.from({ length: SAMPLE_DAYS }, (_, k) => k).find((k) => scheduleForDay(k).some((x) => x.id === id)) ?? 0;
+    const d = new Date();
+    d.setDate(d.getDate() - n);
+    return d;
+  };
+  // A note opened from the Schedule shows its own date and time at the top; a new note shows the current ones
+  const [noteWhen, setNoteWhen] = useState<{ date: Date; time: string } | null>(null);
   /**
    * Pending: every note not yet copied to the EHR, today's and the days before, under its day ("December, 18"),
    * most recent day first (Figma Schedule List, List=Pending)
@@ -390,6 +401,7 @@ export const NonIntegratedMobileRecording = ({
       {
         id,
         time: formatRTNTime(new Date()),
+        createdAt: Date.now(),
         status: 'note-in-progress',
         integrated: false,
         appointmentType: 'Office Visit',
@@ -513,6 +525,7 @@ export const NonIntegratedMobileRecording = ({
     setCapturing(false);
     noteId.current = null;
     setReopened(false);
+    setNoteWhen(null);
   };
   // Open a note from the Schedule at its state: Note in Progress → the recording processed, Generate Note to slide;
   // Note in Review → the generated note, Mark as Complete to slide; Copied to EHR → the generated note, marked as complete
@@ -522,6 +535,7 @@ export const NonIntegratedMobileRecording = ({
     reset();
     noteId.current = id;
     setReopened(true);
+    setNoteWhen({ date: noteDay(id), time: a.time });
     // Saved notes keep the patient as entered (none yet: an empty Patient); samples have theirs from the Schedule
     setPatient('patient' in a ? ((a as { patient?: PatientInfo | null }).patient ?? null) : patientFromAppointment(a));
     rec.load((a as { duration?: number }).duration || sampleDuration(id));
@@ -569,6 +583,7 @@ export const NonIntegratedMobileRecording = ({
         {
           id: nid,
           time: formatRTNTime(new Date()),
+          createdAt: Date.now(),
           status: 'note-in-review',
           integrated: false,
           appointmentType: 'Office Visit',
@@ -730,7 +745,7 @@ export const NonIntegratedMobileRecording = ({
       className={`is-nimr is-nimr--${device} is-nimr--${sheet}${fullscreen ? ' is-nimr--fullscreen' : ''}`}
     >
       <div className="is-nimr__status" aria-hidden="true" />
-      <NavigationBar device={device} date={formatRTNDate(now)} time={formatRTNTime(now)} leftIcon="meatballs" rightIcon="close" onLeft={onMenu} onRight={onClose} />
+      <NavigationBar device={device} date={formatRTNDate(noteWhen?.date ?? now)} time={noteWhen?.time ?? formatRTNTime(now)} leftIcon="meatballs" rightIcon="close" onLeft={onMenu} onRight={onClose} />
 
       {/* Patient (Button), and the Mini Record Widget once the note covers the recorder */}
       <div className="is-nimr__patient">
