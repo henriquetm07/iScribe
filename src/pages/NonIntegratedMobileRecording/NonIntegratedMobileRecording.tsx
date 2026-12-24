@@ -402,6 +402,8 @@ export const NonIntegratedMobileRecording = ({
   const [timeOpen, setTimeOpen] = useState(false);
   const [timeDigits, setTimeDigits] = useState('');
   const [timeAmPm, setTimeAmPm] = useState<'AM' | 'PM'>('AM');
+  // What the time was when the editor opened: Cancel · Change appointment time show only once something changed
+  const [timeStart, setTimeStart] = useState('');
   const timeInput = useRef<HTMLInputElement>(null);
   const openTime = (current: string) => {
     const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(current.trim());
@@ -410,6 +412,7 @@ export const NonIntegratedMobileRecording = ({
       setDateOpen(false);
       setTimeDigits(m ? `${m[1].padStart(2, '0')}${m[2]}` : '');
       setTimeAmPm(m && m[3].toUpperCase() === 'PM' ? 'PM' : 'AM');
+      setTimeStart(m ? `${m[1].padStart(2, '0')}${m[2]}${m[3].toUpperCase()}` : '');
       setTimeOpen(true);
     });
     timeInput.current?.focus();
@@ -874,14 +877,16 @@ export const NonIntegratedMobileRecording = ({
                 ]}
               />
             </div>
-            <div className="is-nimr__time-actions">
-              <Button variant="secondary" size="regular" onClick={() => setTimeOpen(false)}>
-                Cancel
-              </Button>
-              <Button variant="primary" size="regular" disabled={!typedTime} onClick={confirmTime}>
-                Change appointment time
-              </Button>
-            </div>
+            {`${timeDigits}${timeAmPm}` !== timeStart && (
+              <div className="is-nimr__time-actions">
+                <Button variant="secondary" size="regular" onClick={() => setTimeOpen(false)}>
+                  Cancel
+                </Button>
+                <Button variant="primary" size="regular" disabled={!typedTime} onClick={confirmTime}>
+                  Change appointment time
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -571,7 +571,14 @@
   visibility: hidden;
 }
 .is-nimr__time-actions {
+  animation: is-nimr-time-actions-in 200ms ease-out;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+}
+@keyframes is-nimr-time-actions-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
