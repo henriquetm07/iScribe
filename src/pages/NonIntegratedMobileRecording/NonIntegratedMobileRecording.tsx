@@ -5,6 +5,7 @@ import { Button } from '../../components/Button/Button';
 import { CalendarMonthView } from '../../components/Calendar/CalendarMonthView';
 import { NavigationBar } from '../../components/NavigationBar/NavigationBar';
 import { Tabs } from '../../components/Tabs/Tabs';
+import { Tooltip } from '../../components/Tooltip/Tooltip';
 import { RecordFocusMode } from '../../components/Record/RecordFocusMode';
 import { MiniRecordWidget } from '../../components/Record/MiniRecordWidget';
 import { useRecorder, type RecordDevice } from '../../components/Record/RecordParts';
@@ -400,6 +401,8 @@ export const NonIntegratedMobileRecording = ({
    * Cancel · Change appointment time. The note moves to that time on the Schedule.
    */
   const [timeOpen, setTimeOpen] = useState(false);
+  // New Note from a day other than today: a Tooltip under the date and time says they're now, and tap to edit
+  const [editTip, setEditTip] = useState(false);
   const [timeDigits, setTimeDigits] = useState('');
   const [timeAmPm, setTimeAmPm] = useState<'AM' | 'PM'>('AM');
   // What the time was when the editor opened: Cancel · Change appointment time show only once something changed
@@ -601,6 +604,7 @@ export const NonIntegratedMobileRecording = ({
     setNoteWhen(null);
     setDateOpen(false);
     setTimeOpen(false);
+    setEditTip(false);
   };
   // Open a note from the Schedule at its state: Note in Progress → the recording processed, Generate Note to slide;
   // Note in Review → the generated note, Mark as Complete to slide; Copied to EHR → the generated note, marked as complete
@@ -830,13 +834,25 @@ export const NonIntegratedMobileRecording = ({
         onLeft={onMenu}
         onRight={onClose}
         onDate={() => {
+          setEditTip(false);
           setTimeOpen(false);
           setDateOpen((o) => !o);
         }}
         dateExpanded={dateOpen}
-        onTime={() => (timeOpen ? setTimeOpen(false) : openTime(noteWhen?.time ?? formatRTNTime(now)))}
+        onTime={() => {
+          setEditTip(false);
+          if (timeOpen) setTimeOpen(false);
+          else openTime(noteWhen?.time ?? formatRTNTime(now));
+        }}
         timeExpanded={timeOpen}
       />
+      {editTip && !dateOpen && !timeOpen && (
+        <div className="is-nimr__edit-tip">
+          <Tooltip tone="periwinkle" tip="top" title="Tap to edit" onClose={() => setEditTip(false)}>
+            Date and time are set to now by default.
+          </Tooltip>
+        </div>
+      )}
       {/* The time at the top: type a new one on the number keyboard, AM / PM, then Cancel · Change appointment time */}
       {timeOpen && (
         <div className="is-nimr__date-sheet">
@@ -1154,6 +1170,7 @@ export const NonIntegratedMobileRecording = ({
               providers={NON_INTEGRATED_PROVIDERS}
               onNewNote={() => {
                 setMenuOpen(false);
+                setEditTip(daysAgo(scheduleDay) !== 0);
                 setScreen('record');
               }}
               className="is-nimr__schedule-list"

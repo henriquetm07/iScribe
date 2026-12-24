@@ -10,7 +10,7 @@ const caption = { fontFamily: 'var(--is-font-ui)', fontSize: 12, color: 'var(--i
 const TEXT = "Just say the patient's demographics during your recording. We'll fill these fields in automatically.";
 
 const meta = {
-  title: 'Components/Tooltip - Web',
+  title: 'Components/Tooltip',
   component: Tooltip,
   args: {
     tone: 'periwinkle',

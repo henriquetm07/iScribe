@@ -49,7 +49,7 @@ const DESCRIPTIONS: Record<string, string> = {
   'Components/Tabs/Tab Item': 'One tab, with an optional count.',
   'Components/Toast': 'A short confirmation after an action, with an optional Undo.',
   'Components/Toggle': 'An on / off switch.',
-  'Components/Tooltip - Web': 'A small label that explains an element.',
+  'Components/Tooltip': 'A small label that explains an element.',
   'Components/Web Nav Bar': 'The top navigation bar, for moving between pages.',
   'Components/Web Note Bottom Bar': 'The bar under the note, with the next step: Generate Note, Mark as Complete or Send to EHR.',
   'Pages/Non-integrated Mobile Recording': 'The iOS app recording a visit that isn\'t linked to an EHR appointment.',
@@ -92,7 +92,7 @@ const FIGMA_PAGES: Record<string, string> = {
   'Components/Tabs': '1061:21180',
   'Components/Toast': '778:7051',
   'Components/Toggle': '674:5045',
-  'Components/Tooltip - Web': '3404:17227',
+  'Components/Tooltip': '3404:17227',
   'Components/Web Nav Bar': '1031:7813',
   'Components/Web Note Bottom Bar': '3624:4200',
 };

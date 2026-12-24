@@ -582,3 +582,24 @@
     transform: translateY(4px);
   }
 }
+
+/* New Note from another day: the Tooltip (Periwinkle, tip on top) points up at the date and time */
+.is-nimr__edit-tip {
+  position: relative;
+  z-index: 35;
+  flex: none;
+  height: 0;
+}
+.is-nimr__edit-tip > .is-tooltip {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: is-nimr-edit-tip-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes is-nimr-edit-tip-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+}

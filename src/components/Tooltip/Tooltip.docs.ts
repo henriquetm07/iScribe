@@ -7,7 +7,7 @@ import type { TooltipTip, TooltipTone } from './Tooltip';
 export const tooltipSpecLines = ({ tone = 'periwinkle', tip }: { tone?: TooltipTone; tip?: TooltipTip }) =>
   tone === 'periwinkle'
     ? [
-        `Tooltip - Web · Periwinkle · tip ${tip ?? 'right'}`,
+        `Tooltip · Periwinkle · tip ${tip ?? 'right'}`,
         '',
         '  Box         180px wide, padding 12, corners 20px (Round XXL), positive (periwinkle) background',
         '  Header      Label/Default/SemiBold · × 12px on the right',
@@ -16,7 +16,7 @@ export const tooltipSpecLines = ({ tone = 'periwinkle', tip }: { tone?: TooltipT
         '  Shadow      drop shadow 0 0 10px basic shadow',
       ]
     : [
-        'Tooltip - Web · White',
+        'Tooltip · White',
         '',
         '  Box         padding 8, corners 10px (Round M), elevated background, one line',
         '  Text        Label/Default/Medium, high contrast',
