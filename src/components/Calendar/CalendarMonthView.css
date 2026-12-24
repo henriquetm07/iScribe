@@ -108,6 +108,14 @@
   background: var(--is-button-primary-default-bg);
   color: var(--is-foreground-high-contrast-secondary-foreground);
 }
+/* Today, when another day is chosen: a circle styled as the Today button (Button Secondary — its fill, its 1px
+   stroke and its label colour) */
+.is-cal-month__day--today {
+  border: 1px solid var(--is-button-secondarystroke);
+  border-radius: var(--is-full-round);
+  background: var(--is-button-secondary-default-bg);
+  color: var(--is-foreground-high-contrast-primary-foreground);
+}
 .is-cal-month__day--outside {
   cursor: default;
 }

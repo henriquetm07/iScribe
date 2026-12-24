@@ -4,7 +4,8 @@ import './CalendarMonthView.css';
 
 /*
  * Calendar / Month view (Record Screen V3 1332:15165): a Sunday-first month — the month (30px) and the year (mono),
- * the weekday labels, 44px days (weekends lighter, the chosen day in a black circle) and Today. A sheet that drops
+ * the weekday labels, 44px days (weekends lighter, the chosen day in a black circle, today — when another day is
+ * chosen — in a circle styled as the Today button) and Today. A sheet that drops
  * from the top: the bottom handle (drag or swipe up) closes it, and sliding the month left / right turns it.
  */
 
@@ -104,7 +105,7 @@ export const CalendarMonthView = ({ value, onChange, today = new Date(), onClose
                     key={i}
                     type="button"
                     role="gridcell"
-                    className={`is-cal-month__day${i === 0 || i === 6 ? ' is-cal-month__day--weekend' : ''}${sameDay(day, value) ? ' is-cal-month__day--selected' : ''}`}
+                    className={`is-cal-month__day${i === 0 || i === 6 ? ' is-cal-month__day--weekend' : ''}${sameDay(day, value) ? ' is-cal-month__day--selected' : sameDay(day, today) ? ' is-cal-month__day--today' : ''}`}
                     aria-selected={sameDay(day, value)}
                     aria-current={sameDay(day, today) ? 'date' : undefined}
                     aria-label={day.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
