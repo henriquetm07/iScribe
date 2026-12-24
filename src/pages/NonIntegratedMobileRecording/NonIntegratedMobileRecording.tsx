@@ -828,11 +828,9 @@ export const NonIntegratedMobileRecording = ({
         rightIcon={editOpen ? false : 'close'}
         onLeft={onMenu}
         onRight={onClose}
-        // Both open the one editor, and both light up while it's open
-        onDate={() => (editOpen ? closeEdit() : openEdit(false))}
-        dateExpanded={editOpen}
-        onTime={() => (editOpen ? timeInput.current?.focus() : openEdit(true))}
-        timeExpanded={editOpen}
+        // The date and time are one button: one highlight, one editor (nothing focused until a field is tapped)
+        onDateTime={() => (editOpen ? closeEdit() : openEdit(false))}
+        dateTimeExpanded={editOpen}
       />
       {editTip && !editOpen && (
         <div className="is-nimr__edit-tip">

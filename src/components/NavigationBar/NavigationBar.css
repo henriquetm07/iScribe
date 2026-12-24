@@ -75,3 +75,14 @@
 .is-nav-bar--ipad .is-nav-bar__title {
   font: var(--is-text-display-medium);
 }
+/* Date and time as one button (onDateTime): one highlight around both, not one each */
+button.is-nav-bar__date.is-nav-bar__date-button {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  font: var(--is-text-label-default-regular);
+  color: var(--is-foreground-low-contrast-primary-foreground);
+}
+.is-nav-bar--ipad button.is-nav-bar__date.is-nav-bar__date-button {
+  font: var(--is-text-body-default);
+}

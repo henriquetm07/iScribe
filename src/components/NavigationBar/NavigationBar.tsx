@@ -28,6 +28,10 @@ export interface NavigationBarProps {
   onDate?: () => void;
   /** With onDate: whether what it opens is open (aria-expanded) */
   dateExpanded?: boolean;
+  /** Makes the date and time one button (e.g. to open one date and time editor); takes over from onDate / onTime */
+  onDateTime?: () => void;
+  /** With onDateTime: whether what it opens is open (the one highlight covers both) */
+  dateTimeExpanded?: boolean;
   /** Makes the time a button too (e.g. to type a new time) */
   onTime?: () => void;
   /** With onTime: whether what it opens is open */
@@ -55,6 +59,8 @@ export const NavigationBar = ({
   dateExpanded,
   onTime,
   timeExpanded,
+  onDateTime,
+  dateTimeExpanded,
   className = '',
 }: NavigationBarProps) => (
   <nav className={`is-nav-bar is-nav-bar--${device} ${className}`.trim()}>
@@ -66,7 +72,13 @@ export const NavigationBar = ({
     {title ? (
       <p className="is-nav-bar__title">{title}</p>
     ) : (
-      date !== false && (
+      date !== false &&
+      (onDateTime ? (
+        <button type="button" className="is-nav-bar__date is-nav-bar__date-button" aria-expanded={dateTimeExpanded} aria-label={`Change date and time, ${date}${time ? ` ${time}` : ''}`} onClick={onDateTime}>
+          <span>{date}</span>
+          {time && <span>{time}</span>}
+        </button>
+      ) : (
         <p className="is-nav-bar__date">
           {/* With onDate only the date is the button (and lights up): the time stays as it is */}
           {onDate ? (
@@ -85,7 +97,7 @@ export const NavigationBar = ({
               <span>{time}</span>
             ))}
         </p>
-      )
+      ))
     )}
     <div className="is-nav-bar__side is-nav-bar__side--right">
       {rightIcon && (
