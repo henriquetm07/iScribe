@@ -397,7 +397,7 @@ export const NonIntegratedMobileRecording = ({
   };
   /*
    * The time at the top: tapping it opens the number keyboard to type a new time (h:mm), with AM / PM, and
-   * Cancel · Confirm new hour. The note moves to that time on the Schedule.
+   * Cancel · Change appointment time. The note moves to that time on the Schedule.
    */
   const [timeOpen, setTimeOpen] = useState(false);
   const [timeDigits, setTimeDigits] = useState('');
@@ -833,7 +833,7 @@ export const NonIntegratedMobileRecording = ({
         onTime={() => (timeOpen ? setTimeOpen(false) : openTime(noteWhen?.time ?? formatRTNTime(now)))}
         timeExpanded={timeOpen}
       />
-      {/* The time at the top: type a new one on the number keyboard, AM / PM, then Cancel · Confirm new hour */}
+      {/* The time at the top: type a new one on the number keyboard, AM / PM, then Cancel · Change appointment time */}
       {timeOpen && (
         <div className="is-nimr__date-sheet">
           <button type="button" className="is-nimr__date-scrim" aria-label="Close" tabIndex={-1} onClick={() => setTimeOpen(false)} />
@@ -879,7 +879,7 @@ export const NonIntegratedMobileRecording = ({
                 Cancel
               </Button>
               <Button variant="primary" size="regular" disabled={!typedTime} onClick={confirmTime}>
-                Confirm new hour
+                Change appointment time
               </Button>
             </div>
           </div>
