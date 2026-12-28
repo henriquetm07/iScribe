@@ -96,7 +96,7 @@
 .is-radio {
   border-color: var(--is-foreground-low-contrast-primary-foreground);
   border-radius: var(--is-full-round);
-  background: var(--is-surface-high-contrast-background);
+  background: var(--is-surface-super-soft-contrast-background);
 }
 .is-radio__dot {
   width: 12px;
@@ -120,11 +120,11 @@
 }
 @media (hover: hover) {
   .is-radio:not(.is-radio--on):not(:disabled):hover {
-    background: var(--is-button-secondary-default-bg);
+    background: var(--is-button-secondarystroke-2);
   }
 }
 .is-radio--hover:not(.is-radio--on) {
-  background: var(--is-button-secondary-default-bg);
+  background: var(--is-button-secondarystroke-2);
 }
 .is-radio:not(.is-radio--on):not(:disabled):active,
 .is-radio:not(.is-radio--on):focus-visible,
@@ -134,7 +134,7 @@
 }
 .is-radio:disabled {
   cursor: not-allowed;
-  background: var(--is-surface-medium-contrast-background);
+  background: var(--is-surface-high-contrast-background);
 }
 /* Selected: a clear ring with the green dot */
 .is-radio--on,
