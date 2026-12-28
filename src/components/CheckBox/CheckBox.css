@@ -1,6 +1,6 @@
 /*
  * Check Box and Radio Button — Figma "Check Box and Radio Button" (712:7334).
- * Small 20 × 20, Big 30 × 30. States: Default · Hover · Active · Disabled · Selected. Color: Green · Periwinkle.
+ * Small 20 × 20, Big 30 × 30. States: Default · Hover · Active · Disabled · Selected. Color: Green · Periwinkle · Light Green.
  * Hover only where there is a pointer (no hover on iPhone or iPad); Active is the press and keyboard focus.
  */
 .is-check,
@@ -81,6 +81,12 @@
 .is-check--periwinkle.is-check--on:disabled {
   background: var(--is-checkbox-and-radio-selected-background-pw);
 }
+/* Color=Light Green: light green fill, dark check (Light Green LM / DM, Grey 4 / Black 1) */
+.is-check--light-green.is-check--on,
+.is-check--light-green.is-check--on:disabled {
+  background: var(--is-checkbox-and-radio-selected-background-lg);
+  color: var(--is-checkbox-and-radio-selected-foreground-lg);
+}
 .is-check--on:focus-visible {
   outline: 2px solid var(--is-button-accent);
   outline-offset: 2px;
@@ -107,6 +113,10 @@
 /* Color=Periwinkle: the selected dot (Periwinkle Main LM / DM) */
 .is-radio--periwinkle .is-radio__dot {
   background: var(--is-checkbox-and-radio-selected-background-pw);
+}
+/* Color=Light Green: the dot follows High Contrast Primary Foreground (Grey 4 in light mode, white in dark) */
+.is-radio--light-green .is-radio__dot {
+  background: var(--is-foreground-high-contrast-primary-foreground);
 }
 @media (hover: hover) {
   .is-radio:not(.is-radio--on):not(:disabled):hover {

@@ -74,6 +74,8 @@
   --is-record-feature-wave-playbacknot-played: var(--is-color-grey-1);
   --is-checkbox-and-radio-selected-background: var(--is-color-green-dm);
   --is-checkbox-and-radio-selected-background-pw: var(--is-color-periwinkle-main-lm);
+  --is-checkbox-and-radio-selected-background-lg: var(--is-color-light-green-lm);
+  --is-checkbox-and-radio-selected-foreground-lg: var(--is-color-grey-4);
   --is-shadow-basic-shadow: rgba(0, 0, 0, 0.15);
   --is-shadow-glow: rgba(0, 0, 0, 0.15);
   --is-item-positive: var(--is-color-green-dm);
@@ -155,6 +157,8 @@
   --is-record-feature-wave-playbacknot-played: var(--is-color-grey-2);
   --is-checkbox-and-radio-selected-background: var(--is-color-green-dm);
   --is-checkbox-and-radio-selected-background-pw: var(--is-color-periwinkle-main-dm);
+  --is-checkbox-and-radio-selected-background-lg: var(--is-color-light-green-dm);
+  --is-checkbox-and-radio-selected-foreground-lg: var(--is-color-black-1);
   --is-shadow-basic-shadow: rgba(0, 0, 0, 0.5);
   --is-shadow-glow: rgba(84, 121, 255, 0.5);
   --is-item-positive: var(--is-color-green-dm);

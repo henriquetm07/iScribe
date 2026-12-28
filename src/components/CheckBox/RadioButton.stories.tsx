@@ -14,7 +14,7 @@ const meta = {
   args: { defaultChecked: false, size: 'small', color: 'green', disabled: false, label: 'Pick this option', onChange: fn() },
   argTypes: {
     size: { control: 'inline-radio', options: ['small', 'big'] },
-    color: { control: 'inline-radio', options: ['green', 'periwinkle'] },
+    color: { control: 'inline-radio', options: ['green', 'periwinkle', 'light-green'] },
     defaultChecked: { name: 'selected', control: 'boolean' },
     checked: { table: { disable: true } },
     onChange: { table: { disable: true } },
@@ -43,6 +43,8 @@ export const Selected: Story = { args: { defaultChecked: true } };
 export const Big: Story = { args: { size: 'big' } };
 
 export const Periwinkle: Story = { args: { color: 'periwinkle', defaultChecked: true } };
+
+export const LightGreen: Story = { name: 'Light Green', args: { color: 'light-green', defaultChecked: true } };
 
 /** Radios work as a group: picking one clears the others. */
 export const Group: Story = {

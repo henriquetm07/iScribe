@@ -12,7 +12,7 @@ export interface RadioButtonProps
   onChange?: (checked: boolean) => void;
   /** Figma Size: Small 20 × 20 · Big 30 × 30 */
   size?: CheckSize;
-  /** Figma Color: Green (default) or Periwinkle dot when selected */
+  /** Figma Color: Green (default), Periwinkle, or Light Green (a High Contrast Primary Foreground dot) when selected */
   color?: CheckColor;
   /** What the radio picks, for screen readers (the radio has no visible text) */
   label?: string;
@@ -56,7 +56,7 @@ export const RadioButton = ({
       className={[
         'is-radio',
         `is-radio--${size}`,
-        color === 'periwinkle' ? 'is-radio--periwinkle' : '',
+        color !== 'green' ? `is-radio--${color}` : '',
         on ? 'is-radio--on' : '',
         previewState ? `is-radio--${previewState}` : '',
         className,
