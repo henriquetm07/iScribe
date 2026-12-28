@@ -73,6 +73,7 @@
   --is-record-feature-wave-playback-play: var(--is-color-periwinkle-main-lm);
   --is-record-feature-wave-playbacknot-played: var(--is-color-grey-1);
   --is-checkbox-and-radio-selected-background: var(--is-color-green-dm);
+  --is-checkbox-and-radio-selected-background-pw: var(--is-color-periwinkle-main-lm);
   --is-shadow-basic-shadow: rgba(0, 0, 0, 0.15);
   --is-shadow-glow: rgba(0, 0, 0, 0.15);
   --is-item-positive: var(--is-color-green-dm);
@@ -153,6 +154,7 @@
   --is-record-feature-wave-playback-play: var(--is-color-periwinkle-main-dm);
   --is-record-feature-wave-playbacknot-played: var(--is-color-grey-2);
   --is-checkbox-and-radio-selected-background: var(--is-color-green-dm);
+  --is-checkbox-and-radio-selected-background-pw: var(--is-color-periwinkle-main-dm);
   --is-shadow-basic-shadow: rgba(0, 0, 0, 0.5);
   --is-shadow-glow: rgba(84, 121, 255, 0.5);
   --is-item-positive: var(--is-color-green-dm);

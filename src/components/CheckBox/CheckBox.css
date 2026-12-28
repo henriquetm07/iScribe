@@ -1,6 +1,6 @@
 /*
  * Check Box and Radio Button — Figma "Check Box and Radio Button" (712:7334).
- * Small 20 × 20, Big 30 × 30. States: Default · Hover · Active · Disabled · Selected.
+ * Small 20 × 20, Big 30 × 30. States: Default · Hover · Active · Disabled · Selected. Color: Green · Periwinkle.
  * Hover only where there is a pointer (no hover on iPhone or iPad); Active is the press and keyboard focus.
  */
 .is-check,
@@ -76,6 +76,11 @@
 .is-check--on:disabled {
   opacity: 0.4;
 }
+/* Color=Periwinkle: the selected fill (Periwinkle Main LM / DM) */
+.is-check--periwinkle.is-check--on,
+.is-check--periwinkle.is-check--on:disabled {
+  background: var(--is-checkbox-and-radio-selected-background-pw);
+}
 .is-check--on:focus-visible {
   outline: 2px solid var(--is-button-accent);
   outline-offset: 2px;
@@ -98,6 +103,10 @@
 .is-radio--big .is-radio__dot {
   width: 20px;
   height: 20px;
+}
+/* Color=Periwinkle: the selected dot (Periwinkle Main LM / DM) */
+.is-radio--periwinkle .is-radio__dot {
+  background: var(--is-checkbox-and-radio-selected-background-pw);
 }
 @media (hover: hover) {
   .is-radio:not(.is-radio--on):not(:disabled):hover {

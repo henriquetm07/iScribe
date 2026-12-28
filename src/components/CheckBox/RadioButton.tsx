@@ -1,5 +1,5 @@
 import { useState, type ButtonHTMLAttributes, type MouseEvent, type Ref } from 'react';
-import type { CheckPreviewState, CheckSize } from './CheckBox';
+import type { CheckColor, CheckPreviewState, CheckSize } from './CheckBox';
 import './CheckBox.css';
 
 export interface RadioButtonProps
@@ -12,6 +12,8 @@ export interface RadioButtonProps
   onChange?: (checked: boolean) => void;
   /** Figma Size: Small 20 × 20 · Big 30 × 30 */
   size?: CheckSize;
+  /** Figma Color: Green (default) or Periwinkle dot when selected */
+  color?: CheckColor;
   /** What the radio picks, for screen readers (the radio has no visible text) */
   label?: string;
   /** Figma Hover / Active, shown without the pointer */
@@ -21,13 +23,14 @@ export interface RadioButtonProps
 
 /**
  * Radio Button (Figma "Check Box and Radio Button" 718:108). A grey ring; picked, it shows a green dot inside a clear
- * ring. Tapping picks it (one of a group: picking it again keeps it picked). Hover only shows where there is a pointer.
+ * ring (periwinkle with color="periwinkle"). Tapping picks it (one of a group: picking it again keeps it picked). Hover only shows where there is a pointer.
  */
 export const RadioButton = ({
   checked,
   defaultChecked = false,
   onChange,
   size = 'small',
+  color = 'green',
   label,
   previewState,
   disabled,
@@ -53,6 +56,7 @@ export const RadioButton = ({
       className={[
         'is-radio',
         `is-radio--${size}`,
+        color === 'periwinkle' ? 'is-radio--periwinkle' : '',
         on ? 'is-radio--on' : '',
         previewState ? `is-radio--${previewState}` : '',
         className,

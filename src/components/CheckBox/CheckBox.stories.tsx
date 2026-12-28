@@ -8,9 +8,10 @@ const caption = { fontFamily: 'var(--is-font-ui)', fontSize: 12, color: 'var(--i
 const meta = {
   title: 'Components/Check Box and Radio Button/Check Box',
   component: CheckBox,
-  args: { defaultChecked: false, size: 'small', disabled: false, label: 'Include this item', onChange: fn() },
+  args: { defaultChecked: false, size: 'small', color: 'green', disabled: false, label: 'Include this item', onChange: fn() },
   argTypes: {
     size: { control: 'inline-radio', options: ['small', 'big'] },
+    color: { control: 'inline-radio', options: ['green', 'periwinkle'] },
     defaultChecked: { name: 'selected', control: 'boolean' },
     checked: { table: { disable: true } },
     onChange: { table: { disable: true } },
@@ -39,6 +40,8 @@ export const Selected: Story = { args: { defaultChecked: true } };
 
 export const Big: Story = { args: { size: 'big' } };
 
+export const Periwinkle: Story = { args: { color: 'periwinkle', defaultChecked: true } };
+
 const states: { name: string; preview?: CheckPreviewState; disabled?: boolean; on?: boolean }[] = [
   { name: 'Default' },
   { name: 'Hover', preview: 'hover' },
@@ -50,8 +53,8 @@ const states: { name: string; preview?: CheckPreviewState; disabled?: boolean; o
 /** Every size and state, as in the Figma "Check Box" sheet. Each box still flips when tapped. */
 export const AllStates: Story = {
   name: 'All sizes & states',
-  parameters: { controls: { disable: true } },
-  render: () => (
+  parameters: { controls: { include: ['color'] } },
+  render: (args) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'auto repeat(5, 70px)', gap: '16px 0', alignItems: 'center', justifyItems: 'center' }}>
       <span />
       {states.map((s) => (
@@ -61,7 +64,7 @@ export const AllStates: Story = {
         <div key={size} style={{ display: 'contents' }}>
           <span style={{ ...caption, justifySelf: 'end', paddingRight: 12 }}>{size === 'small' ? 'Small' : 'Big'}</span>
           {states.map((s) => (
-            <CheckBox key={s.name} size={size} previewState={s.preview} disabled={s.disabled} defaultChecked={s.on} label={`${size} ${s.name}`} />
+            <CheckBox key={s.name} size={size} color={args.color} previewState={s.preview} disabled={s.disabled} defaultChecked={s.on} label={`${size} ${s.name}`} />
           ))}
         </div>
       ))}

@@ -11,9 +11,10 @@ const text = { fontFamily: 'var(--is-font-ui)', fontSize: 15, color: 'var(--is-f
 const meta = {
   title: 'Components/Check Box and Radio Button/Radio Button',
   component: RadioButton,
-  args: { defaultChecked: false, size: 'small', disabled: false, label: 'Pick this option', onChange: fn() },
+  args: { defaultChecked: false, size: 'small', color: 'green', disabled: false, label: 'Pick this option', onChange: fn() },
   argTypes: {
     size: { control: 'inline-radio', options: ['small', 'big'] },
+    color: { control: 'inline-radio', options: ['green', 'periwinkle'] },
     defaultChecked: { name: 'selected', control: 'boolean' },
     checked: { table: { disable: true } },
     onChange: { table: { disable: true } },
@@ -41,9 +42,11 @@ export const Selected: Story = { args: { defaultChecked: true } };
 
 export const Big: Story = { args: { size: 'big' } };
 
+export const Periwinkle: Story = { args: { color: 'periwinkle', defaultChecked: true } };
+
 /** Radios work as a group: picking one clears the others. */
 export const Group: Story = {
-  parameters: { controls: { include: ['size', 'disabled'] } },
+  parameters: { controls: { include: ['size', 'color', 'disabled'] } },
   render: function GroupStory(args) {
     const options = ['Ascending', 'Descending'];
     const [picked, setPicked] = useState(options[0]);
@@ -51,7 +54,7 @@ export const Group: Story = {
       <div role="radiogroup" aria-label="Order" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {options.map((o) => (
           <label key={o} style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
-            <RadioButton size={args.size} disabled={args.disabled} checked={picked === o} onChange={() => setPicked(o)} label={o} />
+            <RadioButton size={args.size} color={args.color} disabled={args.disabled} checked={picked === o} onChange={() => setPicked(o)} label={o} />
             <span style={text}>{o}</span>
           </label>
         ))}
@@ -71,8 +74,8 @@ const states: { name: string; preview?: CheckPreviewState; disabled?: boolean; o
 /** Every size and state, as in the Figma "Radio Button" sheet. */
 export const AllStates: Story = {
   name: 'All sizes & states',
-  parameters: { controls: { disable: true } },
-  render: () => (
+  parameters: { controls: { include: ['color'] } },
+  render: (args) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'auto repeat(5, 70px)', gap: '16px 0', alignItems: 'center', justifyItems: 'center' }}>
       <span />
       {states.map((s) => (
@@ -82,7 +85,7 @@ export const AllStates: Story = {
         <div key={size} style={{ display: 'contents' }}>
           <span style={{ ...caption, justifySelf: 'end', paddingRight: 12 }}>{size === 'small' ? 'Small' : 'Big'}</span>
           {states.map((s) => (
-            <RadioButton key={s.name} size={size} previewState={s.preview} disabled={s.disabled} defaultChecked={s.on} label={`${size} ${s.name}`} />
+            <RadioButton key={s.name} size={size} color={args.color} previewState={s.preview} disabled={s.disabled} defaultChecked={s.on} label={`${size} ${s.name}`} />
           ))}
         </div>
       ))}

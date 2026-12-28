@@ -1,6 +1,6 @@
 export { Button, type ButtonProps } from './components/Button/Button';
 export { CalendarMonthView, type CalendarMonthViewProps } from './components/Calendar/CalendarMonthView';
-export { CheckBox, type CheckBoxProps, type CheckSize, type CheckPreviewState } from './components/CheckBox/CheckBox';
+export { CheckBox, type CheckBoxProps, type CheckSize, type CheckColor, type CheckPreviewState } from './components/CheckBox/CheckBox';
 export { RadioButton, type RadioButtonProps } from './components/CheckBox/RadioButton';
 export {
   AppointmentStatus,

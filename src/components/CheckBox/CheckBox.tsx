@@ -3,6 +3,8 @@ import { Icon } from '../../icons/Icon';
 import './CheckBox.css';
 
 export type CheckSize = 'small' | 'big';
+/** Figma Color: the fill when selected — Green (default) or Periwinkle */
+export type CheckColor = 'green' | 'periwinkle';
 /** Shows a Figma state without the pointer (Storybook sheets); leave it out in the product */
 export type CheckPreviewState = 'hover' | 'active';
 
@@ -16,6 +18,8 @@ export interface CheckBoxProps
   onChange?: (checked: boolean) => void;
   /** Figma Size: Small 20 × 20 · Big 30 × 30 */
   size?: CheckSize;
+  /** Figma Color: Green (default) or Periwinkle when selected */
+  color?: CheckColor;
   /** What the box ticks, for screen readers (the box has no visible text) */
   label?: string;
   /** Figma Hover / Active, shown without the pointer */
@@ -25,13 +29,14 @@ export interface CheckBoxProps
 
 /**
  * Check Box (Figma "Check Box and Radio Button" 712:7535). Unticked it shows a "+"; ticked it turns green with a
- * white check. Tapping flips it. Hover only shows where there is a pointer (no hover on iPhone or iPad).
+ * white check (or periwinkle, with color="periwinkle"). Tapping flips it. Hover only shows where there is a pointer (no hover on iPhone or iPad).
  */
 export const CheckBox = ({
   checked,
   defaultChecked = false,
   onChange,
   size = 'small',
+  color = 'green',
   label,
   previewState,
   disabled,
@@ -57,6 +62,7 @@ export const CheckBox = ({
       className={[
         'is-check',
         `is-check--${size}`,
+        color === 'periwinkle' ? 'is-check--periwinkle' : '',
         on ? 'is-check--on' : '',
         previewState ? `is-check--${previewState}` : '',
         className,
