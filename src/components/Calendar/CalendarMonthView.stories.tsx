@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CalendarMonthView } from './CalendarMonthView';
 
 const meta = {
-  title: 'Components/Legacy Calendar',
+  title: 'Components/Calendar/Legacy Calendar',
   component: CalendarMonthView,
   parameters: { layout: 'centered' },
   args: { value: new Date(), onChange: () => {} },
