@@ -1,0 +1,142 @@
+/*
+ * Check Box and Radio Button — Figma "Check Box and Radio Button" (712:7334).
+ * Small 20 × 20, Big 30 × 30. States: Default · Hover · Active · Disabled · Selected.
+ * Hover only where there is a pointer (no hover on iPhone or iPad); Active is the press and keyboard focus.
+ */
+.is-check,
+.is-radio {
+  --is-check-size: 20px;
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--is-check-size);
+  height: var(--is-check-size);
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  cursor: pointer;
+  vertical-align: middle;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+.is-check--big,
+.is-radio--big {
+  --is-check-size: 30px;
+}
+.is-check:focus-visible,
+.is-radio:focus-visible {
+  outline: none;
+}
+
+/* ---- Check Box ---- */
+.is-check {
+  border-radius: var(--is-round-xs);
+  background: var(--is-button-secondary-default-bg);
+  color: var(--is-foreground-high-contrast-primary-foreground);
+}
+.is-check--big {
+  border-radius: var(--is-round-s);
+}
+.is-check__icon {
+  flex: none;
+}
+@media (hover: hover) {
+  .is-check:not(.is-check--on):not(:disabled):hover {
+    border-color: var(--is-foreground-low-contrast-primary-foreground);
+    background: var(--is-button-outline-active-bg);
+  }
+}
+.is-check--hover:not(.is-check--on) {
+  border-color: var(--is-foreground-low-contrast-primary-foreground);
+  background: var(--is-button-outline-active-bg);
+}
+.is-check:not(.is-check--on):not(:disabled):active,
+.is-check:not(.is-check--on):focus-visible,
+.is-check--active:not(.is-check--on) {
+  border-color: var(--is-button-accent);
+  background: var(--is-button-secondary-default-bg);
+}
+.is-check:disabled {
+  cursor: not-allowed;
+  border-color: var(--is-foreground-low-contrast-primary-foreground);
+  background: var(--is-surface-medium-contrast-background);
+  color: var(--is-foreground-low-contrast-primary-foreground);
+}
+.is-check--on,
+.is-check--on:disabled {
+  border-color: transparent;
+  background: var(--is-checkbox-and-radio-selected-background);
+  color: var(--is-color-pure-white);
+}
+.is-check--on:disabled {
+  opacity: 0.4;
+}
+.is-check--on:focus-visible {
+  outline: 2px solid var(--is-button-accent);
+  outline-offset: 2px;
+}
+
+/* ---- Radio Button ---- */
+.is-radio {
+  border-color: var(--is-foreground-low-contrast-primary-foreground);
+  border-radius: var(--is-full-round);
+  background: var(--is-surface-high-contrast-background);
+}
+.is-radio__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--is-checkbox-and-radio-selected-background);
+  transform: scale(0);
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.is-radio--big .is-radio__dot {
+  width: 20px;
+  height: 20px;
+}
+@media (hover: hover) {
+  .is-radio:not(.is-radio--on):not(:disabled):hover {
+    background: var(--is-button-secondary-default-bg);
+  }
+}
+.is-radio--hover:not(.is-radio--on) {
+  background: var(--is-button-secondary-default-bg);
+}
+.is-radio:not(.is-radio--on):not(:disabled):active,
+.is-radio:not(.is-radio--on):focus-visible,
+.is-radio--active:not(.is-radio--on) {
+  border-color: var(--is-button-accent);
+  background: var(--is-button-secondary-default-bg);
+}
+.is-radio:disabled {
+  cursor: not-allowed;
+  background: var(--is-surface-medium-contrast-background);
+}
+/* Selected: a clear ring with the green dot */
+.is-radio--on,
+.is-radio--on:disabled {
+  background: transparent;
+}
+.is-radio--on .is-radio__dot {
+  transform: scale(1);
+}
+.is-radio--on:disabled {
+  opacity: 0.4;
+}
+.is-radio--on:focus-visible {
+  outline: 2px solid var(--is-button-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-check,
+  .is-radio,
+  .is-radio__dot {
+    transition: none;
+  }
+}
