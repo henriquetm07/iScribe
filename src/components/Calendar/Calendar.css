@@ -1,0 +1,130 @@
+/*
+ * Calendar (Figma "Calendar" page 914:17433): Calendar Header, Week Days, Days (Default / Value), Date Range.
+ * iPhone: 335 wide, 36px cells, Title / Default and Label / Default / SemiBold.
+ * iPad: 360 wide, 40px cells, Title / iPad and Label / iPad / SemiBold.
+ */
+.is-calendar {
+  --is-cal-cell: 36px;
+  --is-cal-header-pad: 20px;
+  --is-cal-title: var(--is-font-weight-semibold) var(--is-font-size-15) / var(--is-line-height-20) var(--is-font-family-sans);
+  --is-cal-weekday: var(--is-font-weight-semibold) var(--is-font-size-13) / var(--is-line-height-18) var(--is-font-family-sans);
+  --is-cal-day: var(--is-font-weight-semibold) var(--is-font-size-15) / var(--is-line-height-20) var(--is-font-family-sans);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 335px;
+  overflow: hidden;
+  border: 1px solid var(--is-surface-medium-contrast-background);
+  border-radius: var(--is-round-xxl);
+  background: var(--is-background-elevated-background);
+  box-shadow: 0 0 20px 0 var(--is-shadow-basic-shadow);
+  color: var(--is-foreground-high-contrast-primary-foreground);
+  -webkit-tap-highlight-color: transparent;
+}
+.is-calendar--ipad {
+  --is-cal-cell: 40px;
+  --is-cal-header-pad: 24px;
+  --is-cal-title: var(--is-font-weight-semibold) var(--is-font-size-17) / var(--is-line-height-22) var(--is-font-family-sans);
+  --is-cal-weekday: var(--is-font-weight-semibold) var(--is-font-size-15) / var(--is-line-height-20) var(--is-font-family-sans);
+  --is-cal-day: var(--is-font-weight-semibold) var(--is-font-size-17) / var(--is-line-height-22) var(--is-font-family-sans);
+  width: 360px;
+}
+
+/* Calendar Header: ‹ Month Year ›, spread across */
+.is-calendar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--is-cal-header-pad);
+}
+.is-calendar__title {
+  font: var(--is-cal-title);
+  text-align: center;
+  white-space: nowrap;
+}
+.is-calendar__turn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: -10px;
+  padding: 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.is-calendar__turn:focus-visible {
+  outline: 2px solid var(--is-button-accent);
+  outline-offset: -2px;
+  border-radius: var(--is-round-s);
+}
+
+/* Week Days and Days: 7 columns of 36 / 40px squares, 10px apart */
+.is-calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, var(--is-cal-cell));
+  gap: 10px;
+  justify-content: center;
+  padding: 0 10px 10px;
+}
+.is-calendar__weekday,
+.is-calendar__day,
+.is-calendar__blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--is-cal-cell);
+  height: var(--is-cal-cell);
+  border-radius: var(--is-round-s);
+}
+.is-calendar__weekday {
+  font: var(--is-cal-weekday);
+  color: var(--is-foreground-medium-contrast-secondary-foreground);
+}
+.is-calendar__day {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--is-cal-day);
+  color: var(--is-foreground-high-contrast-primary-foreground);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.is-calendar__day:focus-visible {
+  outline: 2px solid var(--is-button-accent);
+  outline-offset: 0;
+}
+/* Days / State=Value: the picked day */
+.is-calendar__day--value {
+  background: var(--is-foreground-high-contrast-primary-foreground-clickable);
+  color: var(--is-foreground-high-contrast-secondary-foreground);
+}
+
+/* Cancel (Outline) on the left, Apply (Primary) on the right */
+.is-calendar__buttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
+}
+.is-calendar--ipad .is-calendar__button {
+  min-width: 80px;
+}
+
+/* Date Range: two dates with an arrow between, 10px apart */
+.is-date-range {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 335px;
+}
+.is-date-range__date {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.is-date-range__arrow {
+  flex: none;
+  color: var(--is-foreground-high-contrast-primary-foreground);
+}

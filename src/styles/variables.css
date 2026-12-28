@@ -52,6 +52,7 @@
   --is-warning-banner-default-background: var(--is-color-pure-white);
   --is-foreground-medium-contrast-primary-foreground: var(--is-color-grey-3);
   --is-foreground-low-contrast-primary-foreground: var(--is-color-grey-2);
+  --is-foreground-high-contrast-primary-foreground-clickable: var(--is-color-blue-4);
   --is-foreground-high-contrast-secondary-foreground: var(--is-color-pure-white);
   --is-foreground-high-contrast-secondary-foreground-2: var(--is-color-pure-white);
   --is-foreground-medium-contrast-secondary-foreground: var(--is-color-grey-1);
@@ -135,6 +136,7 @@
   --is-warning-banner-default-background: var(--is-color-pure-black);
   --is-foreground-medium-contrast-primary-foreground: var(--is-color-grey-1);
   --is-foreground-low-contrast-primary-foreground: var(--is-color-grey-2);
+  --is-foreground-high-contrast-primary-foreground-clickable: var(--is-color-blue-1);
   --is-foreground-high-contrast-secondary-foreground: var(--is-color-grey-4);
   --is-foreground-high-contrast-secondary-foreground-2: var(--is-color-pure-white);
   --is-foreground-medium-contrast-secondary-foreground: var(--is-color-grey-3);

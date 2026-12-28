@@ -185,6 +185,24 @@ export const colorGroups: ColorGroup[] = [
     ]
   },
   {
+    "section": "Blues",
+    "group": "Blues",
+    "colors": [
+      {
+        "name": "Blue 1",
+        "token": "--is-color-blue-1",
+        "value": "#d1deeb",
+        "label": "#D1DEEB"
+      },
+      {
+        "name": "Blue 4",
+        "token": "--is-color-blue-4",
+        "value": "#1d2832",
+        "label": "#1D2832"
+      }
+    ]
+  },
+  {
     "section": "Periwinkles",
     "group": "Periwinkles",
     "colors": [

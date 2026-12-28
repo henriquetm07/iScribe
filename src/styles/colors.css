@@ -37,6 +37,10 @@
   --is-color-tgrey-22: rgba(29, 28, 30, 0.22);
   --is-color-tgrey-44: rgba(29, 28, 30, 0.44);
 
+  /* Blues · Blues */
+  --is-color-blue-1: #d1deeb;
+  --is-color-blue-4: #1d2832;
+
   /* Periwinkles · Periwinkles */
   --is-color-periwinkle-main-lm: #3966ff;
   --is-color-periwinkle-main-dm: #5479ff;
