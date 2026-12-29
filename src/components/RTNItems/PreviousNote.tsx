@@ -3,6 +3,7 @@ import { Icon } from '../../icons/Icon';
 import type { IconName } from '../../icons/icons';
 import { Button } from '../Button/Button';
 import { IconButton } from '../IconButton/IconButton';
+import { Notification } from '../Notification/Notification';
 import type { ButtonSize } from '../Button/Button';
 import { Tabs } from '../Tabs/Tabs';
 import { RtnLabel, rtnTabs, type RtnDevice, type RtnLabelTone } from './RTNItems';
@@ -64,7 +65,7 @@ export const CheckCounter = ({ device = 'web', count = 0, onClick }: CheckCounte
       label={count > 0 ? `${count} added to today’s note` : 'Add the whole note to today’s note'}
       onClick={onClick}
     />
-    {count > 0 && <span className="is-pn-counter__badge" aria-hidden="true">{count}</span>}
+    <Notification count={count} device={device} color="light-green" className="is-pn-counter__badge" aria-hidden="true" />
   </span>
 );
 

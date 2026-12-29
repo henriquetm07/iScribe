@@ -29,3 +29,13 @@
   min-width: 18px;
   padding: 0 2px;
 }
+/* Color=Light Green: Status / Background / Positive with High Contrast Primary Foreground 2 (the Check counter) */
+.is-notification--light-green {
+  background: var(--is-status-background-positive);
+  color: var(--is-foreground-high-contrast-primary-foreground-2);
+}
+/* Color=Primary: the Primary button's Default BG with High Contrast Secondary Foreground */
+.is-notification--primary {
+  background: var(--is-button-primary-default-bg);
+  color: var(--is-foreground-high-contrast-secondary-foreground);
+}
