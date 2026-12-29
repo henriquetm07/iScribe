@@ -2,6 +2,7 @@ import { useRef, useState, type HTMLAttributes } from 'react';
 import { Icon } from '../../icons/Icon';
 import type { IconName } from '../../icons/icons';
 import { IconButton } from '../IconButton/IconButton';
+import { Notification } from '../Notification/Notification';
 import './DrawerHeader.css';
 
 /*
@@ -157,11 +158,7 @@ export const DrawerHeader = ({
                 label={filterCount ? `Filters (${filterCount})` : 'Filters'}
                 onClick={onFilter}
               />
-              {!!filterCount && (
-                <span className="is-drawer-header__badge" aria-hidden="true">
-                  {filterCount}
-                </span>
-              )}
+              <Notification count={filterCount} device={big ? 'ipad' : 'iphone'} className="is-drawer-header__badge" aria-hidden="true" />
             </span>
           )}
         </div>

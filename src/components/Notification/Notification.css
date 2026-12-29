@@ -1,0 +1,31 @@
+/*
+ * Notification (Figma 813:17835): Status / Foreground / Positive PW pill, Foreground / High Contrast Secondary
+ * Foreground 2 text in Mono / Small (10 / 14), full round. iPhone 16 high (1px sides) · iPad 20 (2px) · Web 18 (2px).
+ */
+.is-notification {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 16px;
+  min-width: 16px;
+  padding: 0 1px;
+  border-radius: var(--is-full-round);
+  background: var(--is-status-foreground-positive-pw);
+  color: var(--is-foreground-high-contrast-secondary-foreground-2);
+  font: var(--is-text-mono-small);
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.is-notification--ipad {
+  height: 20px;
+  min-width: 20px;
+  padding: 0 2px;
+}
+.is-notification--web {
+  height: 18px;
+  min-width: 18px;
+  padding: 0 2px;
+}

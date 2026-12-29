@@ -88,19 +88,9 @@
 }
 
 /* Count badge (Figma "Notification"): 16px pill, Positive PW blue, white 9px mono numbers */
+/* The count is the Notification component (iPhone size) */
 .is-tab-item__badge {
-  box-sizing: border-box;
-  display: inline-flex;
   flex: none;
-  align-items: center;
-  justify-content: center;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: var(--is-full-round);
-  background: var(--is-status-foreground-positive-pw);
-  color: var(--is-foreground-high-contrast-secondary-foreground-2);
-  font: var(--is-text-mono-small);
 }
 
 .is-tab-item:focus-visible {

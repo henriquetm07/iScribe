@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
+import { Notification } from '../Notification/Notification';
 import './Tabs.css';
 
 export type TabsDevice = 'iphone' | 'ipad' | 'web';
@@ -48,7 +49,7 @@ export const TabItem = ({ children, device = 'iphone', selected = false, tint = 
 const TabItemContent = ({ children, count }: { children: ReactNode; count?: number | string }) => (
   <>
     <span className="is-tab-item__label">{children}</span>
-    {count !== undefined && count !== '' && <span className="is-tab-item__badge">{count}</span>}
+    <Notification count={count} className="is-tab-item__badge" />
   </>
 );
 
