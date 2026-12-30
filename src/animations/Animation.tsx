@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { animations, type AnimationData, type AnimationName } from './animations';
 import './Animation.css';
 
@@ -16,15 +16,45 @@ export interface AnimationProps {
   fit?: 'contain' | 'cover' | 'fill';
   /** Repeat forever (default true) */
   loop?: boolean;
+  /** Reshape the animation to the box it plays in (given its size in px), e.g. to keep a rim's corners round at any width */
+  adapt?: (data: object, box: { width: number; height: number }) => object;
   /** Accessible name. Leave empty for decorative animations. */
   title?: string;
   className?: string;
 }
 
 /** One Lottie player. The player is loaded on first use only. With reduced motion it shows a still frame. */
-const Player = ({ data, loop, fit, className }: { data: object; loop: boolean; fit: 'contain' | 'cover' | 'fill'; className: string }) => {
+const Player = ({
+  data: source,
+  loop,
+  fit,
+  adapt,
+  className,
+}: {
+  data: object;
+  loop: boolean;
+  fit: 'contain' | 'cover' | 'fill';
+  adapt?: AnimationProps['adapt'];
+  className: string;
+}) => {
   const box = useRef<HTMLSpanElement>(null);
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  // With adapt, wait for the box's size, then play the animation reshaped to it
   useEffect(() => {
+    if (!adapt || !box.current) return;
+    const el = box.current;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width && r.height) setSize((s) => (s && s.width === Math.round(r.width) && s.height === Math.round(r.height) ? s : { width: Math.round(r.width), height: Math.round(r.height) }));
+    };
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, [adapt]);
+  const data = useMemo(() => (adapt ? (size ? adapt(source, size) : null) : source), [adapt, source, size]);
+  useEffect(() => {
+    if (!data) return;
     let cancelled = false;
     let destroy = () => {};
     import('lottie-web')
@@ -55,7 +85,7 @@ const Player = ({ data, loop, fit, className }: { data: object; loop: boolean; f
  * Plays an iScribe animation (Lottie JSON) in its own colours. With theme="auto" it shows the light version, or
  * the dark one when the page (or a block around it) is in dark mode.
  */
-export const Animation = ({ name, theme = 'auto', width, height, fit = 'contain', loop = true, title, className = '' }: AnimationProps) => {
+export const Animation = ({ name, theme = 'auto', width, height, fit = 'contain', loop = true, adapt, title, className = '' }: AnimationProps) => {
   const animation: AnimationData = animations[name];
   const dark = animation.dark;
   const showLight = theme !== 'dark' || !dark;
@@ -68,8 +98,8 @@ export const Animation = ({ name, theme = 'auto', width, height, fit = 'contain'
       aria-label={title}
       aria-hidden={title ? undefined : true}
     >
-      {showLight && <Player data={animation.light} loop={loop} fit={fit} className="is-animation__light" />}
-      {showDark && dark && <Player data={dark} loop={loop} fit={fit} className="is-animation__dark" />}
+      {showLight && <Player data={animation.light} loop={loop} fit={fit} adapt={adapt} className="is-animation__light" />}
+      {showDark && dark && <Player data={dark} loop={loop} fit={fit} adapt={adapt} className="is-animation__dark" />}
     </span>
   );
 };

@@ -39,7 +39,7 @@ export const animations = {
     light: loadingAppointmentRimLight,
     dark: loadingAppointmentRimDark,
     description:
-      'A 2px periwinkle line (Periwinkle Main LM / DM, 60% opacity) runs once around the appointment\'s edge and fades. Played once on a new appointment as it lands in the schedule (e.g. synced from a mobile recording), stretched to the card. 360 × 100, 1 second.',
+      'A 2px periwinkle line (Periwinkle Main LM / DM, 60% opacity) runs once around the appointment\'s edge and fades. Played once on a new appointment as it lands in the schedule (e.g. synced from a mobile recording), resized to the card so its corners stay at Round XL (16px). Eases in and out. 360 × 100, 2.4 seconds.',
     width: 360,
     height: 100,
   },

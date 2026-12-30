@@ -115,6 +115,30 @@ export interface ScheduleListItemProps extends Partial<ScheduleAppointment> {
 }
 
 /** Figma "Schedule List Item Web and Chrome": one appointment, 100px tall, 16px corners */
+/**
+ * The rim animation, redrawn at the card's own size: its rectangle fills the card less 1px and keeps 16px
+ * corners (Round XL, the card's radius) instead of being stretched.
+ */
+const fitRimToCard = (data: object, { width, height }: { width: number; height: number }): object => {
+  const d = JSON.parse(JSON.stringify(data));
+  d.w = width;
+  d.h = height;
+  for (const layer of d.layers ?? []) {
+    if (layer.ks?.p?.k) layer.ks.p.k = [width / 2, height / 2, 0];
+    const visit = (items: any[]) => {
+      for (const it of items ?? []) {
+        if (it.ty === 'rc') {
+          it.s.k = [width - 1, height - 1];
+          it.r.k = 16;
+        }
+        if (it.it) visit(it.it);
+      }
+    };
+    visit(layer.shapes);
+  }
+  return d;
+};
+
 export const ScheduleListItem = ({
   state = 'active',
   size = 'compact',
@@ -290,7 +314,7 @@ const ScheduleListItemCard = ({
       {/* Arrived: the loading-appointment-rim animation (Foundations / Animations) runs once around the card */}
       {arrived && (
         <span className="is-sli__rim" aria-hidden="true">
-          <Animation name="loading-appointment-rim" width="100%" height="100%" fit="fill" loop={false} />
+          <Animation name="loading-appointment-rim" width="100%" height="100%" loop={false} adapt={fitRimToCard} />
         </span>
       )}
       {onMoreInfo && (

@@ -188,7 +188,7 @@
   }
 }
 
-/* Arrived: the loading-appointment-rim animation (a periwinkle line once around the edge), stretched over the card */
+/* Arrived: the loading-appointment-rim animation (a periwinkle line once around the edge), redrawn at the card's size */
 .is-sli__rim {
   position: absolute;
   inset: 0;
