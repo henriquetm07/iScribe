@@ -32,6 +32,8 @@ type Story = StoryObj<typeof meta>;
  *   bounce; tap it and it grows back into the note. + on Macros, Diagnoses or
  *   Orders opens its Drawer.
  * - **Menu while recording**: the sandwich asks to stop the recording first.
+ * - **Login Flow** (in the sandwich menu): the iScribe Flex sign-in screen and the free trial's email step
+ *   (Figma Log In Screen). Sign in, or Send the code with a valid email, comes back to the Schedule.
  * - **Stop**: as in the web app, the + on Macros, Diagnoses and Orders turns into a spinner while the recording is
  *   processed (3s), then the note fills in.
  * - **Generate Note**: once processed, slide the Bottom Tab; the note opens in review over the recorder (Transcript ·

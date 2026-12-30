@@ -23,6 +23,7 @@ import { ScheduleSideBar, type ScheduleSideBarAppointment } from '../../componen
 import type { AppointmentStatusValue } from '../../components/AppointmentStatus/AppointmentStatus';
 import { NON_INTEGRATED_DEPARTMENTS, NON_INTEGRATED_PROVIDERS } from './nonIntegratedFilters';
 import { SAMPLE_DAYS, scheduleForDay } from './scheduleSamples';
+import { LoginFlow } from './LoginFlow';
 import '../../components/RTNItems/RTNItems.css';
 import '../../components/RTNItems/PreviousNote.css';
 import '../../components/RTNItems/GeneratedNote.css';
@@ -540,6 +541,8 @@ export const NonIntegratedMobileRecording = ({
   const [screen, setScreen] = useState<'record' | 'schedule'>(initialScreen);
   // The side menu (Record Screen V3 "Menu"): the Schedule slides 256px right to show it underneath
   const [menuOpen, setMenuOpen] = useState(false);
+  // The Login Flow (Figma Log In Screen), opened from the menu's "Login Flow"; the app still opens on its Schedule
+  const [loginOpen, setLoginOpen] = useState(false);
   /*
    * Light / Dark: always opens in light mode. The menu's last item, "Switch Mode", switches
    * between light and dark. The page carries data-theme, and so does the document while the
@@ -1126,6 +1129,18 @@ export const NonIntegratedMobileRecording = ({
               <button
                 type="button"
                 className="is-nimr__menu-item"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setLoginOpen(true);
+                }}
+              >
+                Login Flow
+              </button>
+            </div>
+            <div className="is-nimr__menu-row">
+              <button
+                type="button"
+                className="is-nimr__menu-item"
                 aria-pressed={mode === 'dark'}
                 onClick={() => setMode((m) => (m === 'light' ? 'dark' : 'light'))}
               >
@@ -1169,6 +1184,8 @@ export const NonIntegratedMobileRecording = ({
           </div>
         </div>
       )}
+
+      {loginOpen && <LoginFlow device={device} onDone={() => setLoginOpen(false)} />}
 
       {confirming && (
         <ModalBackground onDismiss={() => confirming.answer(false)}>

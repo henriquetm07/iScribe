@@ -1,0 +1,168 @@
+/* Login Flow — Figma Record-Screen-V3 "Log In Screen - iOS 722" (1348:23946), drawn in dark mode. iPhone 375 × 812. */
+.is-login {
+  --login-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  background: var(--is-background-base-background);
+  color: var(--is-foreground-high-contrast-primary-foreground);
+  font-family: var(--is-font-family-sans);
+  animation: is-login-in 260ms var(--login-ease);
+}
+@keyframes is-login-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A screen fills the frame; the trial screen is pushed in from the right, the welcome one moves a third left under it */
+.is-login__screen {
+  position: absolute;
+  inset: 0;
+  background: var(--is-background-base-background);
+  transition: transform 420ms var(--login-ease);
+}
+.is-login__screen--behind {
+  transform: translateX(-30%);
+}
+.is-login__screen--trial {
+  transform: translateX(100%);
+  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.25);
+}
+.is-login__screen--in {
+  transform: none;
+}
+
+/* Top: from under the status bar (60px) down to 200px above the bottom; its content centred (Figma Frame 2, 552 tall) */
+.is-login__top {
+  position: absolute;
+  top: 60px;
+  right: 0;
+  bottom: 200px;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 20px;
+  box-sizing: border-box;
+}
+.is-login__logo {
+  display: block;
+}
+
+/* iScribe FLEX: the logo and the wordmark, 9px apart, on the same baseline */
+.is-login__brand {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+}
+.is-login__brand svg {
+  display: block;
+}
+.is-login__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 336px;
+  text-align: center;
+}
+/* Display / Medium */
+.is-login__title {
+  margin: 0;
+  font: var(--is-text-display-medium);
+  color: var(--is-foreground-high-contrast-primary-foreground);
+}
+/* Body / Default, medium contrast */
+.is-login__text {
+  margin: 0;
+  font: var(--is-text-body-default);
+  color: var(--is-foreground-medium-contrast-primary-foreground);
+}
+
+/* Bottom: 20px from the sides, its last line 120px above the bottom; 10px apart (Figma Frame 1) */
+.is-login__bottom {
+  position: absolute;
+  right: 0;
+  bottom: 120px;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 374px;
+  margin: 0 auto;
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+.is-login__button {
+  width: 100%;
+}
+
+/* Input (Figma Input block): 50px, Super Soft Contrast, a Soft Contrast line, corners 12px, 20px in; Label / Default / Medium */
+.is-login__input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 50px;
+  margin: 0;
+  padding: 5px 20px;
+  border: 1px solid var(--is-surface-soft-contrast-background);
+  border-radius: 12px;
+  background: var(--is-surface-super-soft-contrast-background);
+  font: var(--is-text-label-default-medium);
+  color: var(--is-foreground-high-contrast-primary-foreground);
+  caret-color: var(--is-foreground-high-contrast-primary-foreground);
+  outline: none;
+  appearance: none;
+}
+.is-login__input::placeholder {
+  color: var(--is-foreground-low-contrast-primary-foreground);
+  opacity: 1;
+}
+
+/* Separator: a 1px Soft Contrast line */
+.is-login__separator {
+  width: 100%;
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--is-surface-soft-contrast-background);
+}
+
+/* "New to iScribe Flex? Start your free trial." — Body / Default, then SemiBold underlined; 10px apart */
+.is-login__switch {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  font: var(--is-text-body-default);
+  color: var(--is-foreground-high-contrast-primary-foreground);
+  white-space: nowrap;
+}
+.is-login__link {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: var(--is-font-weight-semibold);
+  color: inherit;
+  text-decoration: underline;
+  text-underline-position: from-font;
+  cursor: pointer;
+}
+.is-login__link:active {
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-login,
+  .is-login__screen {
+    animation: none;
+    transition: none;
+  }
+}
