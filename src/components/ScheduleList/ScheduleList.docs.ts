@@ -23,7 +23,7 @@ export const scheduleListItemSpecLines = ({ state = 'active', size = 'compact' }
       : [
           '  Left        120px, 1px line on the right (soft contrast; medium when selected):',
           '              photo 30px (corners 10px) · time Mono/Default · visit type, 5px apart',
-          '  Right       10px / 20px padding: name Title/Default · sex, date of birth, age Caption/Regular',
+          '  Right       10px / 20px padding: name Title/Default · sex, date of birth, "Age 50" Caption/Regular',
           '              medium contrast, 10px apart · 8px · Appointment Status',
         ]),
   '  Visit type  EHR Icon 20px + label Caption/Medium, 4px apart',

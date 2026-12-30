@@ -76,6 +76,7 @@ export interface ScheduleAppointment {
   /** Shown when expanded: sex, date of birth and age */
   sex?: string;
   dateOfBirth?: string;
+  /** The patient's age, shown as "Age 50" */
   age?: number | string;
   /** Patient photo URL, shown when expanded; leave out when there is none */
   photo?: string;
@@ -251,7 +252,8 @@ const ScheduleListItemCard = ({
     );
   }
 
-  const info = [sex, dateOfBirth, age].filter((v) => v !== undefined && v !== '');
+  const ageLabel = age === undefined || age === '' ? undefined : /^age\b/i.test(String(age)) ? String(age) : `Age ${age}`;
+  const info = [sex, dateOfBirth, ageLabel].filter((v) => v !== undefined && v !== '');
   const visit = <VisitType label={visitType} ehr={ehr} integrated={integrated} />;
   const clock = <span className="is-sli__time">{time}</span>;
   const onKeyDown = (e: KeyboardEvent) => {
