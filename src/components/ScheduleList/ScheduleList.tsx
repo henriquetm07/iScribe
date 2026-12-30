@@ -107,6 +107,10 @@ export interface ScheduleListItemProps extends Partial<ScheduleAppointment> {
   onComplete?: () => void;
   /** How far the appointment is slid left, in px (0 closed, 100 or 240 open). Deleting / Completing show it open. */
   offset?: number;
+  /** Syncing: the words under the phone (default "Syncing note…"), e.g. "Mobile recording in progress…" */
+  syncingLabel?: string;
+  /** Just arrived (e.g. synced from the mobile app): a periwinkle rim runs once around the appointment */
+  arrived?: boolean;
   className?: string;
 }
 
@@ -129,6 +133,8 @@ export const ScheduleListItem = ({
   onDelete,
   onComplete,
   offset,
+  syncingLabel,
+  arrived,
   className = '',
 }: ScheduleListItemProps) => {
   // Deleting (Figma State=Deleting): the appointment slid 100px left over the Delete button. Completing (Figma
@@ -169,14 +175,18 @@ export const ScheduleListItem = ({
           )}
         </div>
         <ScheduleListItem
-          {...{ size, name, time, status, sex, dateOfBirth, age, photo, visitType, ehr, integrated, onMoreInfo, onClick }}
+          {...{ size, name, time, status, sex, dateOfBirth, age, photo, visitType, ehr, integrated, onMoreInfo, onClick, syncingLabel, arrived }}
           state={state === 'deleting' || state === 'completing' ? 'active' : state}
           className={`is-sli-swipe__item ${className}`}
         />
       </div>
     );
   }
-  return <ScheduleListItemCard {...{ state, size, name, time, status, sex, dateOfBirth, age, photo, visitType, ehr, integrated, onMoreInfo, onClick, className }} />;
+  return (
+    <ScheduleListItemCard
+      {...{ state, size, name, time, status, sex, dateOfBirth, age, photo, visitType, ehr, integrated, onMoreInfo, onClick, syncingLabel, arrived, className }}
+    />
+  );
 };
 
 const ScheduleListItemCard = ({
@@ -194,21 +204,25 @@ const ScheduleListItemCard = ({
   integrated = false,
   onMoreInfo,
   onClick,
+  syncingLabel = 'Syncing note…',
+  arrived = false,
   className = '',
 }: ScheduleListItemProps) => {
   const ref = useRef<HTMLDivElement>(null);
   const around = useThemeAround(ref);
-  const classes = `is-sli is-sli--${state} is-sli--${size} ${className}`;
+  const classes = `is-sli is-sli--${state} is-sli--${size}${arrived && state !== 'syncing' ? ' is-sli--arrived' : ''} ${className}`;
 
   if (state === 'syncing') {
     return (
-      <div ref={ref} className={classes} role="status" aria-label="Syncing note">
+      <div ref={ref} className={classes} role="status" aria-label={syncingLabel.replace(/…|\.\.\.$/, '')}>
         {/* The loading-appointment animation (Foundations / Animations) in place of Figma's two still circles */}
         <span className="is-sli__pulse" aria-hidden="true">
           <Animation name="loading-appointment" width={size === 'expanded' ? 360 : 240} height={size === 'expanded' ? 360 : 240} />
         </span>
         <SyncingNoteIcon />
-        <span className="is-sli__syncing-label">Syncing note…</span>
+        <span key={syncingLabel} className="is-sli__syncing-label">
+          {syncingLabel}
+        </span>
       </div>
     );
   }
@@ -312,6 +326,12 @@ export interface ScheduleListEntry extends ScheduleAppointment {
   id: string;
   /** Show "Syncing note…" in place of this appointment */
   syncing?: boolean;
+  /** Syncing: other words under the phone, e.g. "Mobile recording in progress…" */
+  syncingLabel?: string;
+  /** New in the list: its slot opens between the appointments around it instead of appearing at once */
+  entering?: boolean;
+  /** Just arrived: a periwinkle rim runs once around it */
+  arrived?: boolean;
   /**
    * The group it belongs to, e.g. its day ("December, 18") on the Pending list (Figma List=Pending): a heading goes
    * above the first appointment of each group. Keep a group's appointments together, in order
@@ -428,7 +448,7 @@ export const ScheduleList = ({
           ))}
         </>
       ) : (
-        appointments.map(({ id, syncing, group, ...appointment }, i) => [
+        appointments.map(({ id, syncing, syncingLabel, entering, arrived, group, ...appointment }, i) => [
           group && group !== appointments[i - 1]?.group ? (
             <p key={`group-${group}`} className="is-schedule-list__group">
               {group}
@@ -437,13 +457,15 @@ export const ScheduleList = ({
           <div
             key={id}
             role="listitem"
-            className={`is-schedule-list__row${swipe.removing === id ? ' is-schedule-list__row--removing' : ''}${swipe.dragging === id ? ' is-schedule-list__row--dragging' : ''}`}
+            className={`is-schedule-list__row${entering ? ' is-schedule-list__row--entering' : ''}${swipe.removing === id ? ' is-schedule-list__row--removing' : ''}${swipe.dragging === id ? ' is-schedule-list__row--dragging' : ''}`}
             {...((onDelete || (onComplete && appointment.status === 'note-in-review')) && !syncing ? swipe.handlers(id) : {})}
           >
             <ScheduleListItem
               {...appointment}
               size={expanded ? 'expanded' : 'compact'}
               state={syncing ? 'syncing' : id === selectedId ? 'selected' : 'active'}
+              syncingLabel={syncingLabel}
+              arrived={arrived}
               onClick={onSelect || onDelete || onComplete ? () => (swipe.consumeTap(id) ? undefined : onSelect?.(id)) : undefined}
               onMoreInfo={onMoreInfo ? () => onMoreInfo(id) : undefined}
               onDelete={onDelete && !syncing ? () => swipe.remove(id) : undefined}

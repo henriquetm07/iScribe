@@ -457,10 +457,69 @@ export interface WebAppProps {
   visitDate?: string;
   /** Chart Prep · Previous Note · Current Note stay at the top of the note area once it's scrolled past them */
   stickyTabs?: boolean;
+  /**
+   * A recording is in progress on the mobile app (prototype): a slot opens in the schedule at 8:50 AM with
+   * "Mobile recording in progress…", after 6 s it reads "Syncing note…", then the appointment lands with a rim.
+   */
+  mobileRecording?: boolean;
 }
 
+/** The appointment the mobile recording turns into (prototype) */
+const mobileAppointment: ScheduleSideBarAppointment = {
+  ...sampleSideBarAppointments[0],
+  id: 'mobile-recording',
+  name: 'Avery Collins',
+  time: '8:50 AM',
+  status: 'copied-to-ehr',
+  sex: 'Female',
+  age: 36,
+  dateOfBirth: '09/14/1988',
+  photo: undefined,
+  visitType: 'Visit',
+  integrated: false,
+};
+/** Mobile recording prototype: how long each step shows, in ms */
+const MOBILE_RECORDING_MS = 6000;
+const MOBILE_SYNCING_MS = 3000;
+type MobilePhase = 'off' | 'recording' | 'syncing' | 'arrived';
+
 /** Pages / Web App: the iScribe web app with a visit open (Figma "Web App V2" › Note Section). */
-export const WebApp = ({ defaultCollapsed = false, defaultSelectedId = '6', visitDate: startDay, stickyTabs = false }: WebAppProps) => {
+export const WebApp = ({
+  defaultCollapsed = false,
+  defaultSelectedId = '6',
+  visitDate: startDay,
+  stickyTabs = false,
+  mobileRecording = false,
+}: WebAppProps) => {
+  // Mobile recording in progress (prototype): recording 6 s → syncing → the appointment arrives
+  const [mobilePhase, setMobilePhase] = useState<MobilePhase>('off');
+  useEffect(() => {
+    if (!mobileRecording) {
+      setMobilePhase('off');
+      return;
+    }
+    setMobilePhase('recording');
+    const toSyncing = window.setTimeout(() => setMobilePhase('syncing'), MOBILE_RECORDING_MS);
+    const toArrived = window.setTimeout(() => setMobilePhase('arrived'), MOBILE_RECORDING_MS + MOBILE_SYNCING_MS);
+    return () => {
+      window.clearTimeout(toSyncing);
+      window.clearTimeout(toArrived);
+    };
+  }, [mobileRecording]);
+  const mobileEntry = useMemo<ScheduleSideBarAppointment | null>(
+    () =>
+      mobilePhase === 'off'
+        ? null
+        : mobilePhase === 'arrived'
+          ? { ...mobileAppointment, entering: true, arrived: true }
+          : {
+              ...mobileAppointment,
+              entering: true,
+              syncing: true,
+              syncingLabel: mobilePhase === 'recording' ? 'Mobile recording in progress…' : 'Syncing note…',
+            },
+    [mobilePhase],
+  );
   // The day shown in the schedule on the left; the open visit is on that day, so the header shows it too
   const [scheduleDay, setScheduleDay] = useState(() => (startDay ? new Date(startDay) : new Date()));
   const visitDate = formatRTNDate(scheduleDay);
@@ -480,8 +539,11 @@ export const WebApp = ({ defaultCollapsed = false, defaultSelectedId = '6', visi
   const [doneAt, setDoneAt] = useState<Record<string, Date>>(() => Object.fromEntries(Object.entries(past).map(([id, p]) => [id, p.doneAt])));
   const [doneStatus, setDoneStatus] = useState<Record<string, AppointmentStatusValue>>({});
   const appointments = useMemo(
-    () => [...startAppointments, ...newNotes.map(newNoteCard)].map((a) => (doneStatus[a.id] ? { ...a, status: doneStatus[a.id] } : a)),
-    [newNotes, doneStatus],
+    () =>
+      [...startAppointments, ...(mobileEntry ? [mobileEntry] : []), ...newNotes.map(newNoteCard)].map((a) =>
+        doneStatus[a.id] ? { ...a, status: doneStatus[a.id] } : a,
+      ),
+    [newNotes, doneStatus, mobileEntry],
   );
   const newNote = newNotes.find((n) => n.id === selectedId);
   const appointment = useMemo(

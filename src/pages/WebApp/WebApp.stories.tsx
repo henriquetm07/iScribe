@@ -67,9 +67,10 @@ const OpenFullWindow = ({ storyId, children }: { storyId: string; children: Reac
 const meta = {
   title: 'Pages/Web App',
   component: WebApp,
-  args: { defaultCollapsed: false, defaultSelectedId: '6' },
+  args: { defaultCollapsed: false, defaultSelectedId: '6', mobileRecording: false },
   argTypes: {
     defaultCollapsed: { name: 'side bar collapsed', control: 'boolean' },
+    mobileRecording: { name: 'mobile record in progress', control: 'boolean' },
     defaultSelectedId: { table: { disable: true } },
     visitDate: { table: { disable: true } },
     stickyTabs: { table: { disable: true } },
@@ -110,3 +111,10 @@ export const StickyTabs: Story = { name: 'Expanded (Sticky Tabs)', args: { stick
 
 /** Side bar collapsed to 180px; the note takes the extra room. */
 export const Collapsed: Story = { args: { defaultCollapsed: true } };
+
+/**
+ * A recording in progress on the mobile app: a slot opens in the schedule at 8:50 AM with the loading-appointment
+ * pulse and "Mobile recording in progress…". After 6 seconds it reads "Syncing note…", then the new appointment
+ * (Avery Collins) lands with a rim. Turn "mobile record in progress" off and on to play it again.
+ */
+export const MobileRecording: Story = { name: 'Mobile Recording in Progress', args: { mobileRecording: true } };
