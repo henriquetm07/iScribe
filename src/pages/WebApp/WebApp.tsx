@@ -470,7 +470,7 @@ const mobileAppointment: ScheduleSideBarAppointment = {
   id: 'mobile-recording',
   name: 'Avery Collins',
   time: '8:50 AM',
-  status: 'copied-to-ehr',
+  status: 'note-in-review',
   sex: 'Female',
   age: 36,
   dateOfBirth: '09/14/1988',
