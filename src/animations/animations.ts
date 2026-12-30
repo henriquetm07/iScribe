@@ -11,6 +11,8 @@ import scheduleListSkeletonLight from './schedule-list-skeleton-light.json';
 import scheduleListSkeletonDark from './schedule-list-skeleton-dark.json';
 import scheduleListSkeletonCompactLight from './schedule-list-skeleton-compact-light.json';
 import scheduleListSkeletonCompactDark from './schedule-list-skeleton-compact-dark.json';
+import loadingAppointmentRimLight from './loading-appointment-rim-light.json';
+import loadingAppointmentRimDark from './loading-appointment-rim-dark.json';
 
 export interface AnimationData {
   /** The Lottie JSON for light mode */
@@ -32,6 +34,14 @@ export const animations = {
       'Periwinkle circles pulse out from the centre, a new one every 2 seconds, fading as they grow past the edges. The background while an appointment loads. 360 × 360, loops every 4 seconds.',
     width: 360,
     height: 360,
+  },
+  'loading-appointment-rim': {
+    light: loadingAppointmentRimLight,
+    dark: loadingAppointmentRimDark,
+    description:
+      'A 2px periwinkle line (Periwinkle Main LM / DM, 60% opacity) runs once around the appointment\'s edge and fades. Played once on a new appointment as it lands in the schedule (e.g. synced from a mobile recording), stretched to the card. 360 × 100, 1 second.',
+    width: 360,
+    height: 100,
   },
   'generated-note-skeleton': {
     light: generatedNoteSkeletonLight,

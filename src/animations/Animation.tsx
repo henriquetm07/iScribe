@@ -12,8 +12,8 @@ export interface AnimationProps {
   /** Width and height in px (or any CSS length). Default: the size it was drawn at. */
   width?: number | string;
   height?: number | string;
-  /** contain shows all of it (default); cover fills the box and crops the rest, for backgrounds */
-  fit?: 'contain' | 'cover';
+  /** contain shows all of it (default); cover fills the box and crops the rest, for backgrounds; fill stretches it to the box (e.g. a rim around a card) */
+  fit?: 'contain' | 'cover' | 'fill';
   /** Repeat forever (default true) */
   loop?: boolean;
   /** Accessible name. Leave empty for decorative animations. */
@@ -22,7 +22,7 @@ export interface AnimationProps {
 }
 
 /** One Lottie player. The player is loaded on first use only. With reduced motion it shows a still frame. */
-const Player = ({ data, loop, fit, className }: { data: object; loop: boolean; fit: 'contain' | 'cover'; className: string }) => {
+const Player = ({ data, loop, fit, className }: { data: object; loop: boolean; fit: 'contain' | 'cover' | 'fill'; className: string }) => {
   const box = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     let cancelled = false;
@@ -37,7 +37,7 @@ const Player = ({ data, loop, fit, className }: { data: object; loop: boolean; f
           loop,
           autoplay: !still,
           animationData: data,
-          rendererSettings: { preserveAspectRatio: fit === 'cover' ? 'xMidYMid slice' : 'xMidYMid meet' },
+          rendererSettings: { preserveAspectRatio: fit === 'fill' ? 'none' : fit === 'cover' ? 'xMidYMid slice' : 'xMidYMid meet' },
         });
         if (still) anim.goToAndStop(Math.round(anim.totalFrames / 4), true);
         destroy = () => anim.destroy();

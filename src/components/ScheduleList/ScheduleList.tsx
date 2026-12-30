@@ -287,6 +287,12 @@ const ScheduleListItemCard = ({
       onKeyDown={onKeyDown}
     >
       {content}
+      {/* Arrived: the loading-appointment-rim animation (Foundations / Animations) runs once around the card */}
+      {arrived && (
+        <span className="is-sli__rim" aria-hidden="true">
+          <Animation name="loading-appointment-rim" width="100%" height="100%" fit="fill" loop={false} />
+        </span>
+      )}
       {onMoreInfo && (
         <IconButton
           variant="ghost"
