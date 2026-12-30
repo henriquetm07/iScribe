@@ -459,7 +459,7 @@ export interface WebAppProps {
   stickyTabs?: boolean;
   /**
    * A recording is in progress on the mobile app (prototype): a slot opens in the schedule at 8:50 AM with
-   * "Mobile recording in progress…", after 6 s it reads "Syncing note…", then the appointment lands with a rim.
+   * "Mobile recording in progress…", after 6 s it reads "Preparing your note…", then the appointment lands with a rim.
    */
   mobileRecording?: boolean;
 }
@@ -516,7 +516,7 @@ export const WebApp = ({
               ...mobileAppointment,
               entering: true,
               syncing: true,
-              syncingLabel: mobilePhase === 'recording' ? 'Mobile recording in progress…' : 'Syncing note…',
+              syncingLabel: mobilePhase === 'recording' ? 'Mobile recording in progress…' : 'Preparing your note…',
             },
     [mobilePhase],
   );
