@@ -231,6 +231,7 @@
 }
 /* A new row: its slot opens between the appointments around it */
 .is-schedule-list__row--entering {
+  flex: none;
   overflow: hidden;
   animation: is-schedule-list-row-open 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
